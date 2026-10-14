@@ -1,6 +1,6 @@
-# MeetTrace 公共接口契约 v1.0.0
+# MeetTrace 公共接口契约：既有结果v1.0.0 + 新增health v1.1.0
 
-2026-10-14：A 第1步冻结。本文是设计契约；仓库没有运行中的 HTTP 服务、解码器或处理管道。第2步实现后端入口，第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
+2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，仅health/docs/OpenAPI实际可用。SQLite、会议处理与解码尚未实现；第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
 ## 公共配置
 
@@ -38,7 +38,7 @@ JSON Schema 支持字段类型/枚举/取值范围，**不表达 Python 跨字�
 | ExportResult | meeting_id、transcript_revision、可空 summary_revision、format=json/txt、download_url；导出版本与已选择结果一致 |
 | ErrorResponse | code、message、可空 details（字符串键值）、request_id；不返回密钥、内部路径或堆栈 |
 
-所有对外对象和内部结果包含两个版本字段。请求 DTO（UploadMetadata、ListRequest、SummaryRetryRequest、ExportRequest）无需结果版本字段。AcceptedResponse、MeetingDetail、MeetingListResponse 是首批响应模型。
+所有对外对象和内部结果包含两个版本字段（既有对象1.0.0，新增health1.1.0）。请求 DTO（UploadMetadata、ListRequest、SummaryRetryRequest、ExportRequest）无需结果版本字段。AcceptedResponse、MeetingDetail、MeetingListResponse 是首批响应模型。
 
 Word/Segment 包含 text、alignment_status、start_sec/end_sec。`aligned` 要求成对有效时间；`failed` 要求两个时间都为 JSON `null`。失败词保留文字和位置顺序，不伪造零秒。已知区间不能越过 duration_sec；转写允许语音重叠，按已知起点排序。片段没有有效时间时界面不给回听跳转。
 
@@ -61,7 +61,7 @@ status：queued、processing、completed、partial_success、failed。stage：up
 
 ## HTTP 设计
 
-所有路径以下表 `/api/v1` 为前缀。JSON 响应 Content-Type 为 application/json、UTF-8，二进制下载除外。所有 JSON 错误使用 ErrorResponse；成功响应不包装为任意 `data`。尚无服务器，表中码是未来实现要求。
+所有路径以下表 `/api/v1` 为前缀。JSON 响应 Content-Type 为 application/json、UTF-8，二进制下载除外。所有 JSON 错误使用 ErrorResponse；成功响应不包装为任意 `data`。下表会议业务路由尚未实现，表中码是未来实现要求；当前访问这些路径返回基础路由404 invalid_request。
 
 | 方法与路径 | 请求 | 成功响应 | 主要错误 |
 | --- | --- | --- | --- |
@@ -82,6 +82,22 @@ status：queued、processing、completed、partial_success、failed。stage：up
 
 ## 版本兼容和验收
 
-/api/v1 表示 HTTP 主版本；两个 1.0.0 字段表示精确结构版本。增添/删除/改变字段、枚举或默认值需更新契约、schema、样例和调用方；不直接让严格消费者接受未知字段。结果 revision 为每个会议的内容序号，与 schema 版本独立。
+/api/v1 表示 HTTP 主版本；两个 1.0.0 字段表示精确结构版本。增添/删除/改变字段、枚举或默认值需更新契约、schema、样例和调用方；新增独立对象可使用新版本并保留已有对象的精确版本和结构；不直接让严格消费者接受未知字段。结果 revision 为每个会议的内容序号，与 schema 版本独立。
 
 本步验收：配置已验证、九类公共对象与首批请求/响应已定义、正常/静音/处理失败/摘要失败样例已验证、离线测试覆盖边界/时间/归属/引用/版本/schema漂移；不下载音频/模型、不调用收费 API。执行命令见[后端说明](../SystemCode/backend/README.md)。远程 CI 和合并状态以本次 PR 为准，不将本地测试说成在线服务验证。
+
+## 第2步已实现的基础HTTP契约
+
+新增HealthResponse（独立contract_version/result_schema_version=1.1.0），不会更改既有Wire、DTO、配置或模拟夹具的1.0.0结构/版本。OpenAPI info.version=1.1.0表示目前应用接口集合版本。schema导出追加HealthResponse；既有类型的结构通过冻结hash回归测试核对，不自动让旧消费者接受新字段。
+
+| 路由 | 实际行为 |
+| --- | --- |
+| GET /api/v1/health | 200 HealthResponse；service=MeetTrace、status=ok、backend=ready、processing_ready=false；capabilities固定包含database/audio/vad/asr/speaker/summary，每个state=not_implemented并带detail |
+| GET /docs | 200 Swagger UI；只展示实际路由，UI资源使用FastAPI默认CDN |
+| GET /openapi.json | 200实际OpenAPI文档，当前paths只有/api/v1/health；包含HealthResponse和公共ErrorResponse |
+
+CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；本次health没有实际数据库/模型检查，所有业务组件明确not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟业务路由。
+
+所有基础HTTP响应包含X-Request-ID。单个输入为1–64位字母数字/下划线/连字符且开头字母数字时沿用；其余生成req_加32位随机hex。错误body request_id与该头一致。404（未注册路径）和405返回invalid_request，405保留Allow；请求验证422返回invalid_request；意外500返回internal_error。HTTP异常其他合法码保留，4xx统一invalid_request、5xx统一internal_error，并保留适用headers；不回显任意detail、input/body/ctx或异常堆栈。
+
+当前入口默认127.0.0.1:8000，配置缺失/无效明确启动失败。运行命令、设置与日志/后台失败限制见[后端README](../SystemCode/backend/README.md)。业务接口状态仍以上方规划表为准，不据此宣称会议上传或处理已运行。

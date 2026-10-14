@@ -6,11 +6,12 @@ from . import (AudioRecord, SpeechIntervals, WordTimeline, SpeakerTimeline,
                ExportDocument, ErrorResponse, UploadMetadata, AcceptedResponse, MeetingDetail,
                ListRequest, MeetingListResponse, SummaryRetryRequest, ExportRequest)
 from .config import PublicConfig
+from .health import HealthResponse
 
 MODELS = (AudioRecord, SpeechIntervals, WordTimeline, SpeakerTimeline,
           TranscriptResult, SummaryResult, ProcessingStatus, ExportResult,
           ExportDocument, ErrorResponse, UploadMetadata, AcceptedResponse, MeetingDetail,
-          ListRequest, MeetingListResponse, SummaryRetryRequest, ExportRequest, PublicConfig)
+          ListRequest, MeetingListResponse, SummaryRetryRequest, ExportRequest, PublicConfig, HealthResponse)
 
 def schemas():
     return {model.__name__: model.model_json_schema() for model in MODELS}
