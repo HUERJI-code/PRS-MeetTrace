@@ -1,6 +1,6 @@
 # MeetTrace 公共接口契约：既有结果v1.0.0 + 新增health v1.1.0
 
-2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，仅health/docs/OpenAPI实际可用。SQLite、会议处理与解码尚未实现；第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
+2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，仅health/docs/OpenAPI实际可用。SQLite/内部文件与版本存储已实现；会议HTTP业务与解码尚未实现；第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
 ## 公共配置
 
@@ -92,12 +92,14 @@ status：queued、processing、completed、partial_success、failed。stage：up
 
 | 路由 | 实际行为 |
 | --- | --- |
-| GET /api/v1/health | 200 HealthResponse；service=MeetTrace、status=ok、backend=ready、processing_ready=false；capabilities固定包含database/audio/vad/asr/speaker/summary，每个state=not_implemented并带detail |
+| GET /api/v1/health | 200 HealthResponse；service=MeetTrace、status=ok、backend=ready、processing_ready=false；capabilities固定包含database/audio/vad/asr/speaker/summary，database在lifespan初始化且实际schema/FK校验通过时state=ready，其余state=not_implemented，并带detail |
 | GET /docs | 200 Swagger UI；只展示实际路由，UI资源使用FastAPI默认CDN |
 | GET /openapi.json | 200实际OpenAPI文档，当前paths只有/api/v1/health；包含HealthResponse和公共ErrorResponse |
 
-CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；本次health没有实际数据库/模型检查，所有业务组件明确not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟业务路由。
+CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；第3步health实际检查SQLite schema、外键及连接；数据库不可用为not_ready，模型/音频/摘要仍not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟业务路由。
 
 所有基础HTTP响应包含X-Request-ID。单个输入为1–64位字母数字/下划线/连字符且开头字母数字时沿用；其余生成req_加32位随机hex。错误body request_id与该头一致。404（未注册路径）和405返回invalid_request，405保留Allow；请求验证422返回invalid_request；意外500返回internal_error。HTTP异常其他合法码保留，4xx统一invalid_request、5xx统一internal_error，并按大小写无关白名单仅保留Allow、WWW-Authenticate、Proxy-Authenticate、Retry-After、Accept-Patch、Accept-Post、Cache-Control、Vary；旧实体metadata/framing及其余headers丢弃，Content-Type和正确Content-Length由JSONResponse生成，X-Request-ID由外层边界决定；不回显任意detail、input/body/ctx或异常堆栈。
 
 当前入口默认127.0.0.1:8000，配置缺失/无效明确启动失败。运行命令、设置与日志/后台失败限制见[后端README](../SystemCode/backend/README.md)。业务接口状态仍以上方规划表为准，不据此宣称会议上传或处理已运行。
+
+第3步只增加内部SQLite/文件服务，不新增HTTP路由或公共字段。原始bytes保存为文件，解码前会议audio为空；公共AudioRecord只在解码后保存。版本CAS/history/文件失败恢复说明见后端README。

@@ -24,8 +24,8 @@ from meettrace_contracts.health import HealthResponse
 ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture
-def app():
-    return create_app(RuntimeSettings())
+def app(tmp_path):
+    return create_app(RuntimeSettings(database_path=tmp_path/"test.sqlite3",storage_path=tmp_path/"meetings"))
 
 @pytest.fixture
 def client(app):
@@ -38,7 +38,8 @@ def test_health_only_claims_foundation_available(client):
     assert response.status_code == 200
     health = HealthResponse.model_validate_json(response.content)
     assert health.backend == 'ready' and not health.processing_ready
-    assert {value.state for value in vars(health.capabilities).values()} == {'not_implemented'}
+    assert health.capabilities.database.state == 'ready'
+    assert {value.state for name,value in vars(health.capabilities).items() if name!='database'} == {'not_implemented'}
     assert health.contract_version == '1.1.0'
 
 
@@ -248,7 +249,8 @@ def test_real_uvicorn_start_health_and_stop_from_another_cwd(tmp_path):
     command = [sys.executable,str(ROOT/'SystemCode/backend/run.py'),'--port',str(port)]
     flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
     with logfile.open('wb') as output:
-        process = subprocess.Popen(command,cwd=tmp_path,env=isolated_environment(),stdout=output,stderr=output,creationflags=flags)
+        env=isolated_environment();env.update(MEETTRACE_DATABASE_PATH=str(tmp_path/'runtime.sqlite3'),MEETTRACE_STORAGE_PATH=str(tmp_path/'meetings'))
+        process = subprocess.Popen(command,cwd=tmp_path,env=env,stdout=output,stderr=output,creationflags=flags)
         try:
             deadline = time.monotonic()+15
             response = None
@@ -277,7 +279,7 @@ def test_real_uvicorn_start_health_and_stop_from_another_cwd(tmp_path):
     assert process.poll() is not None
     assert 'SMOKE_SECRET' not in logfile.read_text(encoding='utf-8')
     # Foundation creates no database, upload directory or model files.
-    assert list(tmp_path.iterdir()) == [logfile]
+    assert {p.name for p in tmp_path.iterdir()} == {'server.log','runtime.sqlite3','meetings'}
 
 
 def test_documented_entry_point_rejects_missing_config(tmp_path):
@@ -300,7 +302,7 @@ def test_existing_v1_schema_shapes_are_unchanged():
 
 @pytest.mark.parametrize('status', [500,503])
 def test_controlled_http_server_error_logged_at_error_level(status):
-    app=create_app(RuntimeSettings(log_level='ERROR'))
+    app=create_app(RuntimeSettings(log_level='ERROR',database_path=DEFAULT_CONFIG.parent/'unused.sqlite3',storage_path=DEFAULT_CONFIG.parent/'unused-meetings'))
     output=capture_logs(app)
     @app.get('/controlled-failure-test')
     async def fail():

@@ -26,3 +26,9 @@
 第2步完成单一FastAPI工厂和本地启动入口，公共配置启动校验，真实health/docs/OpenAPI，统一安全错误、请求ID与基础日志。health独立1.1.0，既有配置/结果DTO1.0.0保持兼容。已有83项公共契约测试保留，新测试包括真实uvicorn跨cwd启动→health→停止与错误/日志/配置边界；远程CI和合并证据以当前PR记录为准。
 
 本步没有创建SQLite/上传目录、会议业务路由或mock推理流程；未下载AMI/权重、训练或调用收费API。第3/4步、完整M0/M1仍未完成。[启动与验证说明](../SystemCode/backend/README.md)。
+
+## 第3步验收（2026-10-14）
+
+SQLite有序事务迁移/生命周期、会议内部Repository、服务器命名的有界不可变FileStore、结果历史/current pointer/状态CAS事务已实现。数据库health真实检查schema与FK；1.0.0公共DTO/config和1.1.0 health结构保持。文件/DB不宣称全原子，恢复与局限见后端README。
+
+本地验证包括既有契约、后端/存储/并发测试、真实跨cwd uvicorn启动/健康检查/停止、坏schema实际启动失败脱敏、47项CI基础、仓库/依赖/diff。远程CI与合并证据以本次PR为准。第4步HTTP上传/查询、第5步解码仍未开始，未下载数据/音频/权重、训练或调用摘要API。

@@ -14,6 +14,8 @@ class StartupConfigurationError(RuntimeError):
 
 class RuntimeSettings(Contract):
     config_path: Path = Field(default=DEFAULT_CONFIG)
+    database_path: Path = Field(default=REPOSITORY_ROOT / "Dataset/runtime/meettrace.sqlite3")
+    storage_path: Path = Field(default=REPOSITORY_ROOT / "Dataset/runtime/meetings")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     @classmethod
@@ -23,10 +25,14 @@ class RuntimeSettings(Contract):
         try:
             if path is not None and not path.strip():
                 raise ValueError("blank configuration path")
-            return cls(config_path=Path(path) if path is not None else DEFAULT_CONFIG,
+            for name in ("MEETTRACE_DATABASE_PATH", "MEETTRACE_STORAGE_PATH"):
+                if name in values and not values[name].strip():
+                    raise ValueError("blank persistence path")
+            return cls(database_path=Path(values.get("MEETTRACE_DATABASE_PATH", "Dataset/runtime/meettrace.sqlite3")),
+                       storage_path=Path(values.get("MEETTRACE_STORAGE_PATH", "Dataset/runtime/meetings")), config_path=Path(path) if path is not None else DEFAULT_CONFIG,
                        log_level=values.get("MEETTRACE_LOG_LEVEL", "INFO"))
         except (ValueError, TypeError):
-            raise StartupConfigurationError("Invalid runtime settings; check MEETTRACE_CONFIG_PATH and MEETTRACE_LOG_LEVEL.") from None
+            raise StartupConfigurationError("Invalid runtime settings; check MEETTRACE runtime path and log level variables.") from None
 
     def resolved_config_path(self):
         path = self.config_path
@@ -41,3 +47,13 @@ class RuntimeSettings(Contract):
             raise StartupConfigurationError("Public configuration file cannot be read.") from None
         except (ValidationError, ValueError):
             raise StartupConfigurationError("Public configuration is invalid; validate its contract fields.") from None
+
+    def persistence_paths(self):
+        from .persistence.database import secure_path
+        try:
+            paths = [secure_path(p if p.is_absolute() else REPOSITORY_ROOT / p) for p in (self.database_path,self.storage_path)]
+            if paths[0] == paths[1] or paths[0].is_relative_to(paths[1]):
+                raise ValueError("database cannot be inside meetings storage")
+            return tuple(paths)
+        except (ValueError, OSError, RuntimeError):
+            raise StartupConfigurationError("Persistence paths are invalid or unsafe.") from None
