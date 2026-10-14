@@ -112,7 +112,7 @@ class AudioRunner:
                     with ACTIVE_LOCK:ACTIVE.add(token)
                     return row['meeting_id'],token
             return None
-    
+
         except BaseException:
             with ACTIVE_LOCK:ACTIVE.discard(token)
             raise
