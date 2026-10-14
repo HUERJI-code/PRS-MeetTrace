@@ -48,7 +48,7 @@ python SystemCode/backend/run.py
 
 ## B/C 对接与验证
 
-通过 `from meettrace_backend import create_app` 获取同一个应用，用 `app.include_router(router)` 注册后续路由，不另建应用。已验证配置位于 `app.state.public_config`，请求ID位于 `request.state.request_id`。探针/错误测试路由只存在tests。内部服务与生命周期资源等到对应模块实现。
+通过 `from meettrace_backend import create_app` 获取同一个应用，用 `app.include_router(router)` 注册后续路由，不另建应用。已验证配置位于 `app.state.public_config`，请求ID位于 `request.state.request_id`。探针/错误测试路由只存在tests。当前repository/files已接入lifespan并提供内部存储；其余音频/模型/摘要服务与资源按对应后续模块实现。
 
 公共 DTO 使用 `meettrace_contracts`；摘要调用 `validate_summary`，导出调用 `validate_export`。既有DTO/配置保持1.0.0；新增HealthResponse单独使用1.1.0，OpenAPI info.version=1.1.0。类型结构schema与Python跨对象校验边界见[契约](../../Miscellaneous/API_CONTRACT.md)。
 

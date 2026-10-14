@@ -278,7 +278,7 @@ def test_real_uvicorn_start_health_and_stop_from_another_cwd(tmp_path):
                 process.kill();process.wait(timeout=5)
     assert process.poll() is not None
     assert 'SMOKE_SECRET' not in logfile.read_text(encoding='utf-8')
-    # Foundation creates no database, upload directory or model files.
+    # Lifespan initializes only the database and storage root, with no model/business files.
     assert {p.name for p in tmp_path.iterdir()} == {'server.log','runtime.sqlite3','meetings'}
 
 

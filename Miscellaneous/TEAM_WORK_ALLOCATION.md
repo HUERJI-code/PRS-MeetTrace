@@ -77,9 +77,9 @@ A 负责集成和汇总；各模块的问题由对应负责人修复。B、C 不
 | --- | --- | --- |
 | `SystemCode/data/` 和数据清单 | A 维护共享划分，三人各自生成模型样本 | B 的说话人样本、C 的 VAD 标签引用同一清单，不覆盖划分 |
 | `SystemCode/models/asr/` | A | 保存 Whisper 微调配置、权重位置和评估入口 |
-| `SystemCode/models/vad/`、`backend/app/vad/` | C | 保存 VAD 标签准备、训练、推理、阈值配置和评估入口 |
+| `SystemCode/models/vad/`、`SystemCode/backend/meettrace_backend/vad/`（业务服务规划） | C | 保存 VAD 标签准备、训练、推理、阈值配置和评估入口 |
 | `SystemCode/models/speaker/` | B | 保存编码器训练、嵌入提取和模型说明 |
-| `SystemCode/backend/app/main.py`、公共配置、数据库、文件访问 | A | B、C 提供路由和服务，由 A 统一注册 |
+| `SystemCode/backend/run.py`、`meettrace_backend.create_app`、公共配置、`meettrace_backend/persistence/` | A | B、C 提供路由和服务，由 A 统一注册 |
 | `SystemCode/backend/meettrace_backend/audio/`、`alignment/`、`meetings/`、`pipeline/` | A | 维护输入、词时间、处理状态和结果版本 |
 | `SystemCode/backend/meettrace_backend/diarization/`、`transcript/` | B | 负责说话人区间与最终转写合并 |
 | `SystemCode/backend/meettrace_backend/summary/`、`exports/` | C | 从公共服务读取当前转写，不复制一套会议数据库 |
