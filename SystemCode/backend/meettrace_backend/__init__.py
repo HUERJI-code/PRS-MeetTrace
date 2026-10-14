@@ -12,6 +12,7 @@ from .api_errors import ApiError, api_error_handler
 from .meetings import meetings_router
 from .uploads import UploadLimits
 from .persistence import Database, Repository, FileStore
+from .audio.runner import AudioRunner
 
 # Preserve only headers whose meaning survives replacement of an error body.
 # Entity metadata, framing/hop-by-hop and arbitrary extension headers are dropped.
@@ -39,7 +40,7 @@ def error_response(request, status_code, code, message, headers=None):
     return JSONResponse(error.model_dump(mode="json"), status_code=status_code, headers=headers)
 
 
-def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: UploadLimits | None = None) -> FastAPI:
+def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: UploadLimits | None = None, _audio_enabled: bool = True, _audio_timeout: float = 120.0) -> FastAPI:
     runtime = settings if settings is not None else RuntimeSettings.from_environment()
     config = runtime.public_config()  # fail explicitly before serving or allocating resources
     database_path, storage_path = runtime.persistence_paths()
@@ -58,16 +59,26 @@ def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: Uploa
         app.state.database = database
         app.state.repository = repository
         app.state.files = files
+        runner=None
         try:
+            try:
+                runner=AudioRunner(repository,files,app.state.request_logger,timeout=_audio_timeout) if _audio_enabled else None
+                app.state.audio_runner=runner
+                if runner is not None:runner.start()
+            except Exception:
+                raise StartupConfigurationError('Audio preparation startup failed; check decoder and workspace.') from None
             yield
         finally:
-            database.close()
+            try:
+                if runner is not None:runner.close()
+            finally:database.close()
 
     app = FoundationApp(title="MeetTrace", version="1.1.0", debug=False, lifespan=lifespan,
-                        description="Meeting upload and saved-result queries are available. Decoding and processing workers are not implemented.",
+                        description="Meeting upload and saved-result queries are available. Audio preparation is asynchronous; model stages are not implemented.",
                         docs_url="/docs", redoc_url=None, openapi_url="/openapi.json", responses=ERROR_RESPONSES)
     app.state.upload_limits = _upload_limits if _upload_limits is not None else UploadLimits(file_bytes=config.audio.max_upload_bytes)
     app.add_exception_handler(ApiError,api_error_handler)
+    app.state.audio_runner = None
     app.state.database = None
     app.state.public_config = config
     app.state.runtime_settings = runtime
@@ -98,7 +109,9 @@ def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: Uploa
         missing = CapabilityStatus(state="not_implemented", detail="Not implemented in the backend foundation.")
         database_ready = app.state.database is not None and app.state.database.ready()
         db_status = CapabilityStatus(state="ready" if database_ready else "not_ready", detail="SQLite is available." if database_ready else "SQLite is not available.")
-        return HealthResponse(capabilities=HealthCapabilities(database=db_status, audio=missing, vad=missing,
+        audio_ready=app.state.audio_runner is not None and app.state.audio_runner.available and app.state.audio_runner.thread is not None and app.state.audio_runner.thread.is_alive()
+        audio_status=CapabilityStatus(state="ready" if audio_ready else "not_ready",detail="Audio decoder and preparation runner are available." if audio_ready else "Audio decoder or preparation runner is unavailable.")
+        return HealthResponse(capabilities=HealthCapabilities(database=db_status, audio=audio_status, vad=missing,
                                                                asr=missing, speaker=missing, summary=missing))
 
     app.include_router(router)

@@ -1,6 +1,6 @@
 # MeetTrace
 
-MeetTrace turns uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. This repository contains validated public contracts, one FastAPI backend foundation, team agreements and CI. Health, docs and OpenAPI are implemented; internal SQLite/file/version persistence is implemented; recording HTTP upload/query is available, while decoding and model processing remain planned.
+MeetTrace aims to turn uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. Public contracts, one FastAPI backend, SQLite/file/version persistence and HTTP upload/query are implemented. A dedicated audio runner now validates and decodes recordings into 16 kHz mono PCM16 WAV; successful jobs wait for VAD. Models, transcripts and summary generation remain planned. See the [backend guide](SystemCode/backend/README.md) for supported containers, pinned bundled decoder dependencies and local startup.
 
 Private repository: [HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/PRS-MeetTrace).
 

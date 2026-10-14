@@ -1,6 +1,6 @@
 # MeetTrace 公共接口契约：既有结果v1.0.0 + 新增health v1.1.0
 
-2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；解码/worker/摘要retry/export仍未实现；第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
+2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；第5步真实音频解码/标准化runner已实现；模型pipeline/摘要retry/export仍未实现。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
 ## 公共配置
 
@@ -16,7 +16,7 @@
 | 契约/结果 schema | `contract_version=1.0.0`、`result_schema_version=1.0.0` |
 | 文本/身份 | 英文；JSON snake_case；ID 为长度1–128的字母数字/下划线/连字符，开头字母或数字 |
 
-16kHz mono 与 [Whisper 官方加载源码](https://github.com/openai/whisper/blob/main/whisper/audio.py)及 [SpeechBrain ECAPA 官方模型卡](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb)的输入兼容要求一致（2026-10-14 核验）。上传格式、60分钟和200MiB是项目工程选择；Whisper 的模型窗口不能解释为录音总时长限制。MP3/M4A 等格式的真实支持需第5步通过解码验证，预期使用 FFmpeg；本步骤没有安装或调用解码器。
+16kHz mono 与 [Whisper 官方加载源码](https://github.com/openai/whisper/blob/main/whisper/audio.py)及 [SpeechBrain ECAPA 官方模型卡](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb)的输入兼容要求一致（2026-10-14 核验）。上传格式、60分钟和200MiB是项目工程选择；Whisper 的模型窗口不能解释为录音总时长限制。第5步使用固定PyAV18.1.0 wheel所带FFmpeg库真实验证/解码；无需系统FFmpeg CLI。具体容器编辑与编码兼容边界见后端README，不保证任意带这些扩展名的媒体均可处理。
 
 上传通道数不同于 AMI 麦克风选择。AMI 实际子集、房间麦克风通道与会议划分仍待数据步骤冻结；`data.microphone_channel`、`partition_manifest` 保持 `null`。对齐工具、VAD 结构/阈值、聚类阈值、摘要 API 型号与预算保持后续任务决策。
 
@@ -92,23 +92,27 @@ status：queued、processing、completed、partial_success、failed。stage：up
 
 | 路由 | 实际行为 |
 | --- | --- |
-| GET /api/v1/health | 200 HealthResponse；service=MeetTrace、status=ok、backend=ready、processing_ready=false；capabilities固定包含database/audio/vad/asr/speaker/summary，database在lifespan初始化且实际schema/FK校验通过时state=ready，其余state=not_implemented，并带detail |
+| GET /api/v1/health | 200 HealthResponse；service=MeetTrace、status=ok、backend=ready、processing_ready=false；capabilities固定包含database/audio/vad/asr/speaker/summary，database在lifespan初始化且实际schema/FK校验通过时state=ready，audio在解码基础及runner可用时ready，否则not_ready；模型state=not_implemented，并带detail |
 | GET /docs | 200 Swagger UI；展示实际路由，UI资源使用FastAPI默认CDN |
 | GET /openapi.json | 200实际OpenAPI文档，paths包含health及第4步实际上传/查询路径；包含HealthResponse和公共ErrorResponse |
 
-CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；第3步health实际检查SQLite schema、外键及连接；数据库不可用为not_ready，模型/音频/摘要仍not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟处理结果路由。
+CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；第3步health实际检查SQLite schema、外键及连接；数据库不可用为not_ready，audio由第5步runner如实检查；模型/摘要仍not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟处理结果路由。
 
 所有基础HTTP响应包含X-Request-ID。单个输入为1–64位字母数字/下划线/连字符且开头字母数字时沿用；其余生成req_加32位随机hex。错误body request_id与该头一致。404（未注册路径）和405返回invalid_request，405保留Allow；请求验证422返回invalid_request；意外500返回internal_error。HTTP异常其他合法码保留，4xx统一invalid_request、5xx统一internal_error，并按大小写无关白名单仅保留Allow、WWW-Authenticate、Proxy-Authenticate、Retry-After、Accept-Patch、Accept-Post、Cache-Control、Vary；旧实体metadata/framing及其余headers丢弃，Content-Type和正确Content-Length由JSONResponse生成，X-Request-ID由外层边界决定；不回显任意detail、input/body/ctx或异常堆栈。
 
-当前入口默认127.0.0.1:8000，配置缺失/无效明确启动失败。运行命令、设置与日志/后台失败限制见[后端README](../SystemCode/backend/README.md)。业务接口状态见上表和第4步说明；上传/查询已运行，但处理worker未实现。
+当前入口默认127.0.0.1:8000，配置缺失/无效明确启动失败。运行命令、设置与日志/后台失败限制见[后端README](../SystemCode/backend/README.md)。业务接口状态见上表和第4步说明；上传/查询与第5步音频runner已运行，模型pipeline未实现。
 
 第3步只增加内部SQLite/文件服务，不新增HTTP路由或公共字段。原始bytes保存为文件，解码前会议audio为空；公共AudioRecord只在解码后保存。版本CAS/history/文件失败恢复说明见后端README。
 
 ## 第4步已实现上传与常用查询
 
-POST/GET meetings与GET detail/status/transcript/summary/audio复用既有1.0.0 DTO，不改19个公共schema、配置或样例。202上传只表示原文件和queued会议同一SQL事务已登记，当前不启动解码/处理；未解码detail/audio409。扩展名仅预筛，MIME不替代第5步验证。summary/retry/export仍未实现。
+POST/GET meetings与GET detail/status/transcript/summary/audio复用既有1.0.0 DTO，不改19个公共schema、配置或样例。202上传只表示原文件和queued会议同一SQL事务已登记，第5步启动专用音频runner；尚未准备完成的detail/audio409。扩展名仅预筛，MIME不替代第5步验证。summary/retry/export仍未实现。
 
 上传字段/接收边界、规范query整数、错误、Range和资源关闭细节见[后端README第4步](../SystemCode/backend/README.md)。file必须唯一且带filename，title/language最多一次且不允许未知字段；title缺省取filename，显式空/纯空白422，无title且filename>200需显式合法title。文件实际字节>200MiB为413；metadata/headers/boundary/overhead错误422，与文件限额分开。断流关闭spool，无Content-Length仍执行实际byte cap。
+
+## 第5步音频准备
+
+保持既有19 schema/config/样例不变，不新增HTTP路由。202后processing/audio真实解码并标准化；成功AudioRecord与processed内部pointer同事务保存，queued/vad等待后续模型，is_demo=false，audio_url仍original；失败failed/audio包含公开unsupported_audio、duration_exceeded或audio_decode_failed，statusGET200。健康audio为解码基础及runner真实ready/not_ready，processing_ready仍false。M4A仅支持自包含正常零起点AAC，复杂/非零起点编辑拒绝；完整格式/PTS/padding/样本rounding与ClipMap末端容差见后端README第5步。专用runner不生成转写、摘要或假处理结果。
 
 列表offset额外受SQLite64位范围限制；所有query必须唯一且已声明，不支持的历史revision返回422。不存在会议为404 meeting_not_found。未有转写且任务failed为422 processing_failed；summary失败502、stale409。损坏数据/文件500且脱敏。
 

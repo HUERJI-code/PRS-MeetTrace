@@ -48,6 +48,41 @@ def save_summary(repo):
     return summary
 
 
+def test_v1_upgrade_preserves_audio_files_and_result_history(tmp_path):
+    path=tmp_path/'v1.sqlite3'
+    with closing(sqlite3.connect(path)) as c:
+        for statement in MIGRATIONS[1]:c.execute(statement)
+        c.execute('PRAGMA user_version=1');c.commit()
+    db=Database(path);repo=Repository(db);store=FileStore(tmp_path/'meetings',repo)
+    record,audio=meeting(repo,store);transcript=save_transcript(repo);summary=save_summary(repo)
+    # Recreate the exact old v1 schema around persisted v1 content, then migrate it.
+    with db.transaction() as c:
+        c.execute('DROP TABLE normalized_audio');c.execute('DROP TABLE audio_jobs');c.execute('PRAGMA user_version=1')
+    db.close();upgraded=Database(path)
+    try:
+        fresh=Repository(upgraded);files=FileStore(store.root,fresh)
+        assert upgraded.ready() and upgraded.connection.execute('PRAGMA user_version').fetchone()[0]==2
+        assert fresh.get_meeting('mt_demo')['audio']==audio
+        assert files.get_file('mt_demo',record['file_id'])==record
+        assert fresh.get_result('mt_demo','transcript',1)==transcript
+        assert fresh.get_result('mt_demo','summary',1)==summary
+    finally:upgraded.close()
+
+
+def test_v2_migration_failure_rolls_back_ddl_and_version(tmp_path,monkeypatch):
+    path=tmp_path/'v1.sqlite3'
+    with closing(sqlite3.connect(path)) as c:
+        for statement in MIGRATIONS[1]:c.execute(statement)
+        c.execute("INSERT INTO metadata VALUES('preserved','value')")
+        c.execute('PRAGMA user_version=1');c.commit()
+    monkeypatch.setitem(MIGRATIONS,2,(*MIGRATIONS[2], 'invalid migration SQL'))
+    with pytest.raises(PersistenceError):Database(path)
+    with closing(sqlite3.connect(path)) as c:
+        assert c.execute('PRAGMA user_version').fetchone()[0]==1
+        assert c.execute("SELECT value FROM metadata WHERE key='preserved'").fetchone()[0]=='value'
+        assert not c.execute("SELECT name FROM sqlite_master WHERE name IN ('audio_jobs','normalized_audio')").fetchall()
+
+
 def test_persist_restart_bytes_hash_no_blob(persistence):
     db,repo,store=persistence
     record,audio=meeting(repo,store);save_transcript(repo);save_summary(repo)
@@ -282,7 +317,7 @@ def test_stable_pagination_ties(persistence):
     assert [r['meeting_id'] for r in repo.list_meetings(limit=2)['items']]==['a','b']
     assert [r['meeting_id'] for r in repo.list_meetings(offset=2,limit=2)['items']]==['c']
 
-@pytest.mark.parametrize('version,table', [(2,None),(0,'CREATE TABLE unknown(x)'),(1,'CREATE TABLE meetings(meeting_id TEXT)')])
+@pytest.mark.parametrize('version,table', [(3,None),(0,'CREATE TABLE unknown(x)'),(1,'CREATE TABLE meetings(meeting_id TEXT)')])
 def test_unknown_future_or_partial_schema_never_reset(tmp_path,version,table):
     path=tmp_path/'db.sqlite3'
     with closing(sqlite3.connect(path)) as c:

@@ -21,7 +21,7 @@ from meettrace_contracts.examples import examples
 
 @pytest.fixture
 def app(tmp_path):
-    return create_app(RuntimeSettings(database_path=tmp_path/'db.sqlite3',storage_path=tmp_path/'meetings'))
+    return create_app(RuntimeSettings(database_path=tmp_path/'db.sqlite3',storage_path=tmp_path/'meetings'),_audio_enabled=False)
 
 @pytest.fixture
 def client(app):
@@ -73,7 +73,7 @@ def test_actual_upload_queued_raw_file_and_queries(client,app):
 @pytest.mark.parametrize('filename', ['mock.wav','mock.FLAC','mock.mp3','mock.m4a'])
 def test_extensions_are_prefilter_not_decode_or_mime(client,filename):
     assert upload(client,filename=filename,payload=b'not actually decoded media').status_code==202
-    assert client.get('/api/v1/health').json()['capabilities']['audio']['state']=='not_implemented'
+    assert client.get('/api/v1/health').json()['capabilities']['audio']['state']=='not_ready'
 
 @pytest.mark.parametrize('files,data,status,code', [
     ({}, {},422,'invalid_request'),
@@ -318,7 +318,7 @@ def test_upload_persistence_real_server_restart(tmp_path):
     env={k:v for k,v in os.environ.items() if not k.startswith('MEETTRACE_')}
     env.update(MEETTRACE_DATABASE_PATH=str(tmp_path/'db.sqlite3'),MEETTRACE_STORAGE_PATH=str(tmp_path/'meetings'))
     flags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
-    meeting_id=None
+    meeting_id=None;normalized_before=None;original_bytes=None
     for phase in range(2):
         with socket.socket() as reservation:
             reservation.bind(('127.0.0.1',0));port=reservation.getsockname()[1]
@@ -334,11 +334,30 @@ def test_upload_persistence_real_server_restart(tmp_path):
                     except (OSError,URLError):time.sleep(.05)
                 assert ready,'Local server failed to start.'
                 if phase==0:
-                    body=multipart(file=b'synthetic small bytes',title=b'Persisted meeting')
+                    import wave
+                    buffer=io.BytesIO()
+                    with wave.open(buffer,'wb') as wav:
+                        wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(16000);wav.writeframes(b'\0\0'*1600)
+                    original_bytes=buffer.getvalue()
+                    body=multipart(file=original_bytes,title=b'Persisted meeting')
                     request=Request(base+'/api/v1/meetings',data=body,method='POST',headers={'Content-Type':'multipart/form-data; boundary=BOUNDARY'})
                     with urlopen(request,timeout=3) as response:
                         assert response.status==202;meeting_id=json.load(response)['meeting_id']
-                with urlopen(base+'/api/v1/meetings/'+meeting_id+'/status',timeout=3) as response:assert json.load(response)['status']=='queued'
+                deadline=time.monotonic()+10
+                while True:
+                    with urlopen(base+'/api/v1/meetings/'+meeting_id+'/status',timeout=3) as response:status=json.load(response)
+                    if status['stage']=='vad' or status['status']=='failed':break
+                    assert time.monotonic()<deadline;time.sleep(.05)
+                assert status['status']=='queued' and status['stage']=='vad'
+                with urlopen(base+'/api/v1/meetings/'+meeting_id,timeout=3) as response:
+                    assert not json.load(response)['audio']['is_demo']
+                with urlopen(base+'/api/v1/meetings/'+meeting_id+'/audio',timeout=3) as response:
+                    assert response.read()==original_bytes
+                processed=list((tmp_path/'meetings'/meeting_id/'processed').iterdir())
+                assert len(processed)==1
+                snapshot=(processed[0].name,processed[0].stat().st_mtime_ns,processed[0].read_bytes())
+                if phase==0:normalized_before=snapshot
+                else:assert snapshot==normalized_before
                 with urlopen(base+'/api/v1/meetings',timeout=3) as response:
                     listing=json.load(response);assert listing['total']==1 and listing['items'][0]['meeting_id']==meeting_id
             finally:

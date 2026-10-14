@@ -38,3 +38,9 @@ SQLite有序事务迁移/生命周期、会议内部Repository、服务器命名
 上传/列表/详情/status/transcript/summary及有条件original audio HTTP已接SQLite/FileStore；有界multipart接收、原子SQL登记、snapshot查询、公开domain errors与单Range实现。19个既有schema/config/样例不变。真实本地服务上传→status/list→停止→同DB重启查询烟测通过，边界/失败/日志/FD关闭与基础CI检查按本次PR验收。
 
 上传202保持queued，没有解码worker；第5步解码、模型/pipeline/LLM、summary retry/export仍未实现。普通测试只用tmp合成bytes，不下载音频/数据/模型。远程CI/合并证据以当前PR为准。
+
+## 第5步验收（2026-10-14）
+
+真实容器/帧验证、16k mono PCM16标准化与原时间轴/裁剪offset已实现；固定PyAV18.1.0和NumPy2.3.4 wheel，不依赖系统FFmpeg CLI。专用audio runner接入202后准备、并发token fencing、停止与旧queued恢复；成功停queued/vad，失败保存audio error，无模型pipeline。health.audio如实ready/not_ready，processing_ready=false。内部schema v2迁移，19公共schema/config/样例不变。
+
+本地验收包含4格式现场编码/解码、mono/stereo/静音/脉冲、AAC尾padding及编辑拒绝、采样量化映射、截断/边界/子进程cleanup、两套DB连接互斥、v1历史迁移与rollback、默认CLI真实上传→准备→重启不重复产物，以及既有HTTP/存储/契约与47项infra。兼容范围与失败/恢复边界见后端README；远程CI和合并结果以本次PR为准。不下载AMI/媒体/权重，不训练，不调用LLM，不实现VAD/ASR/speaker/完整编排。

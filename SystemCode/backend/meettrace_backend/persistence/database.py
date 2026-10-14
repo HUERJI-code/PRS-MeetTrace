@@ -5,7 +5,7 @@ import sqlite3
 import re
 import threading
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 class PersistenceError(RuntimeError):
     pass
@@ -38,6 +38,9 @@ MIGRATIONS = {1:(
     "CREATE TABLE results (meeting_id TEXT NOT NULL REFERENCES meetings(meeting_id), kind TEXT NOT NULL CHECK(kind IN ('transcript','summary','vad','words','speaker')), revision INTEGER NOT NULL CHECK(revision>0), payload_json TEXT NOT NULL, PRIMARY KEY(meeting_id,kind,revision))",
     "CREATE TABLE current_results (meeting_id TEXT NOT NULL REFERENCES meetings(meeting_id), kind TEXT NOT NULL CHECK(kind IN ('transcript','summary','vad','words','speaker')), revision INTEGER NOT NULL, PRIMARY KEY(meeting_id,kind), FOREIGN KEY(meeting_id,kind,revision) REFERENCES results(meeting_id,kind,revision))",
     "CREATE INDEX meeting_order ON meetings(created_at DESC, meeting_id ASC)",
+),2:(
+    "CREATE TABLE audio_jobs (meeting_id TEXT PRIMARY KEY REFERENCES meetings(meeting_id), token TEXT, owner_pid INTEGER, owner_stamp TEXT, lease_until REAL, state TEXT NOT NULL CHECK(state IN ('queued','processing','prepared','failed')))",
+    "CREATE TABLE normalized_audio (meeting_id TEXT PRIMARY KEY REFERENCES meetings(meeting_id), file_id TEXT NOT NULL UNIQUE REFERENCES files(file_id), metadata_json TEXT NOT NULL)",
 )}
 
 class Database:
@@ -97,7 +100,7 @@ class Database:
     def validate_schema(self,c):
         if c.execute('PRAGMA foreign_keys').fetchone()[0] != 1:
             raise PersistenceError('Foreign keys are disabled.')
-        for statement in MIGRATIONS[1]:
+        for statement in [s for version in range(1,SCHEMA_VERSION+1) for s in MIGRATIONS[version]]:
             kind,name=re.match(r'CREATE (?:UNIQUE )?(TABLE|INDEX) (\w+)',statement).groups()
             row=c.execute('SELECT sql FROM sqlite_master WHERE type=? AND name=?',(kind.lower(),name)).fetchone()
             normalize=lambda sql:sql.strip().removesuffix(';').rstrip()
