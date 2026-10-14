@@ -67,7 +67,7 @@ python .github/scripts/check_repository.py
 
 ## 权限与运行限制
 
-CI 工作流只有 `contents: read`。自动合并 job 具有 `contents: write`、`pull-requests: read` 和 `actions: write`；写权限用于核对后合并及触发 main 检查。
+CI 工作流只有 `contents: read`。自动合并 job 具有 `contents: write`、`pull-requests: read` 和 `actions: write`；写权限用于核对后合并及触发 main 检查。仓库只允许 checkout、setup-python、setup-node 三个官方 Action 的已固定 SHA；升级工作流时同步维护白名单。
 
 仓库保持私有。[GitHub 私有仓库分支保护](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches)取决于账号套餐，远程配置实测状态见[仓库设置记录](REPOSITORY_SETTINGS.md)。支持时设置必须 PR、要求 `CI` 成功且分支最新、处理讨论，人工批准数量为零；不支持时流程约定无法强制拦截成员直接推 main。
 
