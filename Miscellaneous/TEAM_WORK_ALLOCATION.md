@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；解码和处理worker仍未实现。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频解码/标准化runner已实现，模型pipeline仍未实现。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
@@ -194,7 +194,7 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 | --- | --- | --- |
 | 成员姓名 | A 暂定为你，B/C 姓名待填 | 三人 |
 | 模型主责 | A：Whisper small；B：ECAPA-TDNN；C：轻量 VAD；每人交付训练、推理、评估和模型说明 | 三人分别负责自己的模型 |
-| 输入边界 | 已冻结英文WAV/FLAC/MP3/M4A、1–2通道、8–96kHz、3600秒/200MiB；内部16kHz mono；解码后续实现 | A，C 检查界面支持 |
+| 输入边界 | 已冻结英文WAV/FLAC/MP3/M4A、1–2通道、8–96kHz、3600秒/200MiB；内部16kHz mono；第5步真实解码实现，限制见后端README | A，C 检查界面支持 |
 | 实际数据规模 | 先选择可完成训练和测试的 AMI 子集，公开记录会议 ID、时长和标注覆盖 | A，B 核查身份和样本可用性 |
 | 对齐工具 | 选择现有工具，验证和 Whisper 文字的兼容性及时间映射 | A |
 | VAD 结构与阈值 | 选择轻量网络和音频特征；验证集确定阈值、区间后处理和最短语音长度 | C，A/B 检查下游影响 |
@@ -216,4 +216,4 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 
 第1步字段对接：TranscriptResult 的 Segment 是多词片段，含 segment_id，不强制单一 word_id；词身份仅在 WordTimeline 的 word_id 中。未知/重叠/不确定归属必须 needs_review=true，uncertain/overlap 分别表明原因。AudioRecord.is_demo 明确模拟状态。后续模型输出统一使用契约规定字段。
 
-实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；其余audio/alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；不启动解码worker。
+实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；audio/已实现；alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；第5步专用音频runner位于audio/，不执行模型pipeline。

@@ -9,3 +9,5 @@
 第3步新增test_persistence.py，所有DB/bytes在tmp路径，包含并发恢复/版本冲突、真实坏schema CLI脱敏；health生命周期测试现在核验实际DB ready，并保留处理未实现标记。Windows无symlink权限时真实链接测试跳过，Linux CI运行。
 
 第4步test_meetings_http.py覆盖真实multipart/ASGI接收限额与关闭、原子登记、snapshot/query/状态、原录音Range及错误/取消FD关闭、坏数据和真实服务上传/重启持久化。内部seed的结果明确is_demo，HTTP不自动生成mock处理结果。
+
+第5步test_audio_preparation.py现场生成真实WAV/FLAC/MP3/M4A并运行实际PyAV子进程；覆盖时间/codec padding/编辑拒绝、降混、边界、失败cleanup、独立DB连接领取与恢复。默认CLI烟测改为真实WAV准备→重启复用normalized；旧synthetic HTTP fixture私下禁用runner保持明确模拟隔离。v1→v2迁移保留历史与失败rollback。Windows/Linux的Python3.11固定wheel解码测试不能缺codec skip；仅已有Windows无权限symlink测试可跳过。

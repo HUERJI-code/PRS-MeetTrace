@@ -39,7 +39,8 @@ def test_health_only_claims_foundation_available(client):
     health = HealthResponse.model_validate_json(response.content)
     assert health.backend == 'ready' and not health.processing_ready
     assert health.capabilities.database.state == 'ready'
-    assert {value.state for name,value in vars(health.capabilities).items() if name!='database'} == {'not_implemented'}
+    assert health.capabilities.audio.state == 'ready'
+    assert {value.state for name,value in vars(health.capabilities).items() if name not in ('database','audio')} == {'not_implemented'}
     assert health.contract_version == '1.1.0'
 
 
