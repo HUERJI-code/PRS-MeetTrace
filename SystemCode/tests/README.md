@@ -7,3 +7,5 @@
 第2步新增test_backend_foundation.py：真实health/docs/OpenAPI、错误/脱敏/关联ID、启动配置、旧1.0.0结构hash和uvicorn进程跨cwd烟测。烟测仅绑定127.0.0.1并确保退出，测试专用路由不进入运行应用。Windows限制沙箱下asyncio的本地socketpair可能需本地网络执行权限。
 
 第3步新增test_persistence.py，所有DB/bytes在tmp路径，包含并发恢复/版本冲突、真实坏schema CLI脱敏；health生命周期测试现在核验实际DB ready，并保留处理未实现标记。Windows无symlink权限时真实链接测试跳过，Linux CI运行。
+
+第4步test_meetings_http.py覆盖真实multipart/ASGI接收限额与关闭、原子登记、snapshot/query/状态、原录音Range及错误/取消FD关闭、坏数据和真实服务上传/重启持久化。内部seed的结果明确is_demo，HTTP不自动生成mock处理结果。

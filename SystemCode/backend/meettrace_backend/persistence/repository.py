@@ -72,14 +72,19 @@ class Repository:
         if audio.meeting_id != meeting_id or hasattr(obj,'duration_sec') and audio.duration_sec != obj.duration_sec:
             raise ValueError('Result recording or duration differs.')
 
-    def create_meeting(self, title, original_filename, meeting_id=None):
+    def _insert_meeting(self,c,title,original_filename,meeting_id):
         if not isinstance(title,str) or not title.strip() or len(title)>200 or not isinstance(original_filename,str) or not original_filename.strip() or len(original_filename)>255:
             raise ValueError('Invalid meeting metadata.')
-        meeting_id = identifier(meeting_id if meeting_id is not None else 'mt_'+uuid4().hex)
+        meeting_id=identifier(meeting_id)
         status=ProcessingStatus(meeting_id=meeting_id,stage='upload',status='queued',summary_status='not_started',transcript_revision=None,summary_revision=None)
+        c.execute('INSERT INTO meetings VALUES(?,?,?,?,?,NULL)',(meeting_id,title,original_filename,datetime.now(timezone.utc).isoformat(),status.model_dump_json()))
+        return status
+
+    def create_meeting(self, title, original_filename, meeting_id=None):
+        meeting_id=identifier(meeting_id if meeting_id is not None else 'mt_'+uuid4().hex)
         try:
             with self.db.transaction() as c:
-                c.execute('INSERT INTO meetings VALUES(?,?,?,?,?,NULL)',(meeting_id,title,original_filename,datetime.now(timezone.utc).isoformat(),status.model_dump_json()))
+                self._insert_meeting(c,title,original_filename,meeting_id)
         except sqlite3.IntegrityError:
             raise Conflict('Meeting already exists.') from None
         return meeting_id
@@ -199,3 +204,51 @@ class Repository:
             c.execute('INSERT INTO current_results VALUES(?,?,?) ON CONFLICT(meeting_id,kind) DO UPDATE SET revision=excluded.revision',(result.meeting_id,kind,revision))
             self._save_status(c,ProcessingStatus.model_validate(status))
             return revision
+
+    def http_detail(self,meeting_id):
+        with self.db.read() as c:
+            row=self._meeting(c,meeting_id)
+            audio=self._audio(c,meeting_id)
+            if audio is None:
+                return None
+            return MeetingDetail(audio=audio,processing=self._status(c,meeting_id),
+                                 transcript=self._result(c,meeting_id,'transcript'),summary=self._result(c,meeting_id,'summary'))
+
+    def http_list(self,offset=0,limit=20):
+        from meettrace_contracts import ListRequest,MeetingListResponse,MeetingListItem
+        query=ListRequest(offset=offset,limit=limit)
+        with self.db.read() as c:
+            total=c.execute('SELECT count(*) FROM meetings').fetchone()[0]
+            rows=c.execute("""SELECT m.*, p_t.revision AS t_rev, p_s.revision AS s_rev,
+                        t.payload_json AS t_json, s.payload_json AS s_json, f.byte_size AS original_size
+                        FROM meetings m
+                        LEFT JOIN current_results p_t ON p_t.meeting_id=m.meeting_id AND p_t.kind='transcript'
+                        LEFT JOIN current_results p_s ON p_s.meeting_id=m.meeting_id AND p_s.kind='summary'
+                        LEFT JOIN results t ON t.meeting_id=p_t.meeting_id AND t.kind='transcript' AND t.revision=p_t.revision
+                        LEFT JOIN results s ON s.meeting_id=p_s.meeting_id AND s.kind='summary' AND s.revision=p_s.revision
+                        LEFT JOIN files f ON f.meeting_id=m.meeting_id AND f.kind='original'
+                        ORDER BY m.created_at DESC,m.meeting_id COLLATE BINARY ASC LIMIT ? OFFSET ?""",(query.limit,query.offset)).fetchall()
+            items=[]
+            for row in rows:
+                try:
+                    status=ProcessingStatus.model_validate_json(row['status_json'])
+                    if status.meeting_id!=row['meeting_id'] or status.transcript_revision!=row['t_rev'] or status.summary_revision!=row['s_rev'] or (status.summary_status=='completed')!=(row['s_rev'] is not None):
+                        raise ValueError('List status/pointers differ.')
+                    if row['audio_json'] is None:
+                        if row['t_rev'] is not None or row['s_rev'] is not None:raise ValueError('Results require audio.')
+                    else:
+                        audio=AudioRecord.model_validate_json(row['audio_json'])
+                        if audio.title!=row['title'] or audio.original_filename!=row['original_filename'] or audio.upload_bytes!=row['original_size'] or audio.audio_url!=f"/api/v1/meetings/{row['meeting_id']}/audio":
+                            raise ValueError('Audio metadata differs.')
+                        transcript=TranscriptResult.model_validate_json(row['t_json']) if row['t_json'] is not None else None
+                        summary=SummaryResult.model_validate_json(row['s_json']) if row['s_json'] is not None else None
+                        if (transcript is None)!=(row['t_rev'] is None) or (summary is None)!=(row['s_rev'] is None):raise ValueError('Result pointers are missing.')
+                        MeetingDetail(audio=audio,processing=status,transcript=transcript,summary=summary)
+                    items.append(MeetingListItem(meeting_id=row['meeting_id'],title=row['title'],processing=status))
+                except ValueError:
+                    raise Corrupt('Stored list records failed validation.') from None
+            return MeetingListResponse(items=items,total=total,offset=query.offset,limit=query.limit)
+
+    def http_result(self,meeting_id,kind):
+        with self.db.read() as c:
+            return self._status(c,meeting_id),self._result(c,meeting_id,kind)

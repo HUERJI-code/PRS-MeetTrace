@@ -1,0 +1,142 @@
+"""Actual step-4 meeting HTTP routes; no decoder or processing worker."""
+from functools import partial
+import re
+from fastapi import APIRouter, Request
+from starlette.concurrency import run_in_threadpool
+from starlette.responses import StreamingResponse
+from meettrace_contracts import (AcceptedResponse, MeetingListResponse, MeetingDetail, ProcessingStatus,
+                                 TranscriptResult, SummaryResult, ErrorResponse, ListRequest)
+from .api_errors import ApiError
+from .persistence import Missing, Corrupt
+from .persistence.repository import identifier
+from .uploads import parsed_upload
+
+MIME={'wav':'audio/wav','flac':'audio/flac','mp3':'audio/mpeg','m4a':'audio/mp4'}
+AUDIO_HEADERS={'Accept-Ranges':{'schema':{'type':'string','enum':['bytes']}},'Content-Length':{'schema':{'type':'integer','minimum':0},'description':'Returned body byte count.'}}
+ERRORS={status:{'model':ErrorResponse} for status in (404,409,413,415,416,422,500,502)}
+
+def query_values(request,allowed=()):
+    result={}
+    for key,value in request.query_params.multi_items():
+        if key not in allowed or key in result:raise ApiError(422,'invalid_request')
+        result[key]=value
+    return result
+
+def meeting_key(request,meeting_id):
+    query_values(request)
+    try:return identifier(meeting_id)
+    except (ValueError,TypeError):raise ApiError(422,'invalid_request') from None
+
+def lookup(operation,*args):
+    try:return operation(*args)
+    except Missing:raise ApiError(404,'meeting_not_found') from None
+
+
+def byte_range(value,size):
+    match=re.fullmatch(r'bytes=([0-9]*)-([0-9]*)',value)
+    if match is None or not any(match.groups()) or any(len(v)>19 for v in match.groups()):
+        raise ApiError(416,'range_not_satisfiable',{'Content-Range':f'bytes */{size}'})
+    first,last=match.groups()
+    if not first:
+        count=int(last)
+        if count<=0:raise ApiError(416,'range_not_satisfiable',{'Content-Range':f'bytes */{size}'})
+        return max(0,size-count),size-1
+    start=int(first);end=min(int(last),size-1) if last else size-1
+    if start>=size or end<start:
+        raise ApiError(416,'range_not_satisfiable',{'Content-Range':f'bytes */{size}'})
+    return start,end
+
+class AudioStream(StreamingResponse):
+    def __init__(self,file,start,end,media_type,status,headers):
+        self.file=file
+        def chunks():
+            remaining=end-start+1
+            file.seek(start)
+            while remaining:
+                block=file.read(min(65536,remaining))
+                if not block:raise Corrupt('Original audio ended unexpectedly.')
+                remaining-=len(block)
+                yield block
+        super().__init__(chunks(),status_code=status,media_type=media_type,headers=headers)
+
+    async def __call__(self,scope,receive,send):
+        try:
+            await super().__call__(scope,receive,send)
+        finally:
+            # Covers failure before generator iteration, streaming and cancellation.
+            self.file.close()
+
+def prepare_audio(repository,files,meeting_id,ranges):
+    file=None
+    try:
+        with repository.db.read() as c:
+            repository._meeting(c,meeting_id)
+            audio=repository._audio(c,meeting_id)
+            if audio is None:raise ApiError(409,'result_not_ready')
+            record=dict(c.execute("SELECT * FROM files WHERE meeting_id=? AND kind='original'",(meeting_id,)).fetchone())
+            path=files._validate_record(record)  # bounded hash/size check before headers
+            size=record['byte_size']
+            if len(ranges)>1:raise ApiError(416,'range_not_satisfiable',{'Content-Range':f'bytes */{size}'})
+            start,end=byte_range(ranges[0],size) if ranges else (0,size-1)
+            file=path.open('rb')
+            headers={'Accept-Ranges':'bytes','Content-Length':str(end-start+1)}
+            if ranges:headers['Content-Range']=f'bytes {start}-{end}/{size}'
+            return AudioStream(file,start,end,MIME[audio.format],206 if ranges else 200,headers)
+    except BaseException:
+        if file is not None:file.close()
+        raise
+
+
+def meetings_router(prefix):
+    router=APIRouter(prefix=prefix+'/meetings',tags=['meetings'],responses=ERRORS)
+
+    @router.post('',status_code=202,response_model=AcceptedResponse,openapi_extra={'requestBody':{'required':True,'content':{'multipart/form-data':{'schema':{'type':'object','additionalProperties':False,'required':['file'],'properties':{'file':{'type':'string','format':'binary'},'title':{'type':'string','minLength':1,'maxLength':200},'language':{'type':'string','enum':['en'],'default':'en'}}}}}}})
+    async def upload(request:Request):
+        query_values(request)
+        async with parsed_upload(request,request.app.state.upload_limits) as (file,title):
+            meeting_id,status=await run_in_threadpool(partial(request.app.state.files.create_uploaded,title,file.filename,file.file,max_bytes=request.app.state.upload_limits.file_bytes))
+        return AcceptedResponse(meeting_id=meeting_id,status=status,status_url=f'{prefix}/meetings/{meeting_id}/status')
+
+    @router.get('',response_model=MeetingListResponse,openapi_extra={'parameters':[{'name':'offset','in':'query','schema':{'type':'integer','minimum':0,'default':0}},{'name':'limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':100,'default':20}}]})
+    def listing(request:Request):
+        values=query_values(request,('offset','limit'))
+        for key,value in values.items():
+            if not re.fullmatch(r'0|[1-9][0-9]*',value) or len(value)>19 or int(value)>9223372036854775807:raise ApiError(422,'invalid_request')
+        try:query=ListRequest(**{key:int(value) for key,value in values.items()})
+        except ValueError:raise ApiError(422,'invalid_request') from None
+        return request.app.state.repository.http_list(query.offset,query.limit)
+
+    @router.get('/{meeting_id}',response_model=MeetingDetail)
+    def detail(request:Request,meeting_id:str):
+        meeting_key(request,meeting_id)
+        result=lookup(request.app.state.repository.http_detail,meeting_id)
+        if result is None:raise ApiError(409,'result_not_ready')
+        return result
+
+    @router.get('/{meeting_id}/status',response_model=ProcessingStatus)
+    def status(request:Request,meeting_id:str):
+        meeting_key(request,meeting_id)
+        return lookup(request.app.state.repository.get_status,meeting_id)
+
+    @router.get('/{meeting_id}/transcript',response_model=TranscriptResult)
+    def transcript(request:Request,meeting_id:str):
+        meeting_key(request,meeting_id)
+        status,result=lookup(request.app.state.repository.http_result,meeting_id,'transcript')
+        if result is None:raise ApiError(422,'processing_failed') if status.status=='failed' else ApiError(409,'result_not_ready')
+        return result
+
+    @router.get('/{meeting_id}/summary',response_model=SummaryResult)
+    def summary(request:Request,meeting_id:str):
+        meeting_key(request,meeting_id)
+        status,result=lookup(request.app.state.repository.http_result,meeting_id,'summary')
+        if status.summary_status=='failed':raise ApiError(502,'summary_failed')
+        if status.summary_status=='stale':raise ApiError(409,'version_conflict')
+        if result is None:raise ApiError(409,'result_not_ready')
+        return result
+
+    @router.get('/{meeting_id}/audio',response_class=StreamingResponse,openapi_extra={'parameters':[{'name':'Range','in':'header','required':False,'description':'Single bytes=start-end, bytes=start- or bytes=-suffix range.','schema':{'type':'string'}}]},responses={200:{'headers':AUDIO_HEADERS,'content':{mime:{'schema':{'type':'string','format':'binary'}} for mime in MIME.values()}},206:{'description':'Single byte range','headers':{**AUDIO_HEADERS,'Content-Range':{'schema':{'type':'string','pattern':r'^bytes [0-9]+-[0-9]+/[0-9]+$'}}},'content':{mime:{'schema':{'type':'string','format':'binary'}} for mime in MIME.values()}},416:{'model':ErrorResponse,'headers':{'Content-Range':{'schema':{'type':'string','pattern':r'^bytes \*/[0-9]+$'},'description':'Unsatisfied range: bytes */original_size.'},'Content-Length':{'schema':{'type':'integer','minimum':0},'description':'JSON error body length, not the original file length.'}}}})
+    def audio(request:Request,meeting_id:str):
+        meeting_key(request,meeting_id)
+        return lookup(prepare_audio,request.app.state.repository,request.app.state.files,meeting_id,request.headers.getlist('range'))
+
+    return router

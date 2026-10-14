@@ -46,14 +46,14 @@ def test_health_only_claims_foundation_available(client):
 def test_docs_and_actual_openapi(client):
     assert client.get('/docs').status_code == 200
     schema = client.get('/openapi.json').json()
-    assert set(schema['paths']) == {'/api/v1/health'}
+    assert set(schema['paths']) == {'/api/v1/health','/api/v1/meetings','/api/v1/meetings/{meeting_id}','/api/v1/meetings/{meeting_id}/status','/api/v1/meetings/{meeting_id}/transcript','/api/v1/meetings/{meeting_id}/summary','/api/v1/meetings/{meeting_id}/audio'}
     assert schema['info']['version'] == '1.1.0'
     responses = schema['paths']['/api/v1/health']['get']['responses']
     assert responses['200']['content']['application/json']['schema']['$ref'].endswith('HealthResponse')
     for status in ('404','405','422','500'):
         assert responses[status]['content']['application/json']['schema']['$ref'].endswith('ErrorResponse')
 
-@pytest.mark.parametrize('method,path,status', [('GET','/api/v1/meetings',404),('GET','/missing',404),('POST','/api/v1/health',405)])
+@pytest.mark.parametrize('method,path,status', [('GET','/api/v1/unknown',404),('GET','/missing',404),('POST','/api/v1/health',405)])
 def test_http_errors_use_public_model(client,method,path,status):
     response = client.request(method,path,headers={'X-Request-ID':'test_404'})
     assert response.status_code == status
@@ -265,7 +265,7 @@ def test_real_uvicorn_start_health_and_stop_from_another_cwd(tmp_path):
             assert response[0] == 200 and response[1]['backend'] == 'ready'
             assert not response[1]['processing_ready'] and response[2].startswith('req_')
             with urlopen(f'http://127.0.0.1:{port}/openapi.json',timeout=2) as result:
-                assert list(json.load(result)['paths']) == ['/api/v1/health']
+                assert '/api/v1/meetings' in json.load(result)['paths']
             with pytest.raises(HTTPError) as error:
                 urlopen(f'http://127.0.0.1:{port}/missing?token=SMOKE_SECRET',timeout=2)
             assert error.value.code == 404

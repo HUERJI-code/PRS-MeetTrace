@@ -4,7 +4,7 @@
 
 ## 项目基线与任务范围
 
-- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第3步SQLite与本地文件存储：单一FastAPI入口、内部Repository/FileStore和真实DB health已实现，既有DTO保持v1.0.0，新增health为v1.1.0，业务功能按明确交办的任务逐步实现。
+- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第4步HTTP上传与常用查询：单一FastAPI入口、内部Repository/FileStore和真实DB health已实现，既有DTO保持v1.0.0，新增health为v1.1.0，业务功能按明确交办的任务逐步实现。
 - 每次开始先读取本文、[项目范围](Miscellaneous/PROJECT_SCOPE.md)、[分工表](Miscellaneous/TEAM_WORK_ALLOCATION.md)和本次模块 README；查看分支及已有修改，保留其他人的工作。
 - 只实现当前授权任务。仓库初始化不包含启动训练、下载完整数据集、调用收费摘要服务或部署系统。
 - 角色能从任务确定时直接采用。已有授权内的实现、必要验证和修复持续完成，不重复要求确认。
@@ -27,7 +27,7 @@
 - Speaker 标签只在当前录音内有效。归属不清时保留未知值和回听提示，不自动识别真实姓名。
 - 转写有版本和稳定片段 ID；摘要引用当前版本中的片段。负责人或期限未知时为空；回听时间从转写查询。
 - 摘要失败仍保留转写，单独重试摘要。模拟结果明确标为模拟，不静默替代真实结果。
-- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。当前实际路由仅health/docs/OpenAPI；SQLite/文件存储为内部服务；上传/会议HTTP查询、解码、模型和摘要仍未实现。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI具体通道与数据划分仍待定。
+- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。当前实际路由含health/docs/OpenAPI、会议上传/列表/详情/状态/结果查询及有条件原录音读取；上传只入库queued，无解码worker；解码/模型/摘要生成/retry/export仍未实现。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI具体通道与数据划分仍待定。
 
 ## 环境与验证
 

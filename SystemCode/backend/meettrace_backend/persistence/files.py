@@ -1,5 +1,5 @@
 """Bounded immutable file publication serialized with SQLite writes/recovery."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import hashlib
 import os
 from pathlib import Path
@@ -55,14 +55,14 @@ class FileStore:
             self._path(Path(meeting_id)/name).mkdir(exist_ok=True)
         return self._path(Path(meeting_id)/kind)
 
-    def save_file(self,meeting_id,kind,source,*,max_bytes=209715200):
+    def save_file(self,meeting_id,kind,source,*,max_bytes=209715200,_connection=None):
         if type(max_bytes) is not int or not 1<=max_bytes<=209715200:
             raise ValueError('Invalid file byte limit.')
         temporary = published = None
         try:
             # Includes the entire write/publication/registration: startup recovery
             # cannot mistake a concurrent active writer's file for an orphan.
-            with self.db.transaction() as c:
+            with (self.db.transaction() if _connection is None else nullcontext(_connection)) as c:
                 directory=self._directory(c,meeting_id,kind)
                 if kind=='original' and c.execute("SELECT 1 FROM files WHERE meeting_id=? AND kind='original'",(meeting_id,)).fetchone():
                     raise Conflict('Original file is immutable.')
@@ -166,3 +166,24 @@ class FileStore:
     def reconcile(self):
         with self.db.transaction() as c:
             return self._reconcile(c)
+
+    def create_uploaded(self,title,original_filename,source,*,max_bytes=209715200):
+        """One SQL transaction creates meeting + original file registration."""
+        meeting_id='mt_'+uuid4().hex
+        record=None;owned_directory=False
+        try:
+            with self.db.transaction() as c:
+                status=self.repository._insert_meeting(c,title,original_filename,meeting_id)
+                owned_directory=not self._path(meeting_id).exists()
+                record=self.save_file(meeting_id,'original',source,max_bytes=max_bytes,_connection=c)
+            return meeting_id,status
+        except BaseException:
+            if record is not None:
+                self._path(record['relative_path']).unlink(missing_ok=True)
+            if owned_directory:
+                for kind in KINDS:
+                    try:self._path(Path(meeting_id)/kind).rmdir()
+                    except OSError:pass
+                try:self._path(meeting_id).rmdir()
+                except OSError:pass
+            raise

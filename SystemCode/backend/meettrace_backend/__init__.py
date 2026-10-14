@@ -8,6 +8,9 @@ from meettrace_contracts import ErrorResponse
 from meettrace_contracts.health import CapabilityStatus, HealthCapabilities, HealthResponse
 from .observability import RequestBoundary, app_logger
 from .settings import RuntimeSettings, StartupConfigurationError
+from .api_errors import ApiError, api_error_handler
+from .meetings import meetings_router
+from .uploads import UploadLimits
 from .persistence import Database, Repository, FileStore
 
 # Preserve only headers whose meaning survives replacement of an error body.
@@ -15,8 +18,13 @@ from .persistence import Database, Repository, FileStore
 ERROR_PROTOCOL_HEADERS = frozenset({"allow", "www-authenticate", "proxy-authenticate", "retry-after",
                                     "accept-patch", "accept-post", "cache-control", "vary"})
 
-def error_headers(headers):
-    return {name:value for name,value in (headers or {}).items() if name.lower() in ERROR_PROTOCOL_HEADERS}
+def error_headers(headers,status_code=None):
+    result={name:value for name,value in (headers or {}).items() if name.lower() in ERROR_PROTOCOL_HEADERS}
+    if status_code==416:
+        import re
+        for name,value in (headers or {}).items():
+            if name.lower()=='content-range' and re.fullmatch(r'bytes \*/[0-9]+',value):result['Content-Range']=value
+    return result
 
 ERROR_RESPONSES = {status:{"model":ErrorResponse} for status in (404, 405, 422, 500)}
 
@@ -31,7 +39,7 @@ def error_response(request, status_code, code, message, headers=None):
     return JSONResponse(error.model_dump(mode="json"), status_code=status_code, headers=headers)
 
 
-def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
+def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: UploadLimits | None = None) -> FastAPI:
     runtime = settings if settings is not None else RuntimeSettings.from_environment()
     config = runtime.public_config()  # fail explicitly before serving or allocating resources
     database_path, storage_path = runtime.persistence_paths()
@@ -56,8 +64,10 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
             database.close()
 
     app = FoundationApp(title="MeetTrace", version="1.1.0", debug=False, lifespan=lifespan,
-                        description="Backend foundation. Meeting processing endpoints are planned, not implemented.",
+                        description="Meeting upload and saved-result queries are available. Decoding and processing workers are not implemented.",
                         docs_url="/docs", redoc_url=None, openapi_url="/openapi.json", responses=ERROR_RESPONSES)
+    app.state.upload_limits = _upload_limits if _upload_limits is not None else UploadLimits(file_bytes=config.audio.max_upload_bytes)
+    app.add_exception_handler(ApiError,api_error_handler)
     app.state.database = None
     app.state.public_config = config
     app.state.runtime_settings = runtime
@@ -75,7 +85,7 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
                     "Request could not be completed." if exc.status_code < 500 else "Internal server error.")
         # Preserve protocol headers such as Allow, Retry-After, WWW-Authenticate.
         # Do not echo arbitrary exception detail (may include paths or credentials).
-        return error_response(request, exc.status_code, code, message, error_headers(exc.headers))
+        return error_response(request, exc.status_code, code, message, error_headers(exc.headers,exc.status_code))
 
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception):
@@ -92,4 +102,5 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
                                                                asr=missing, speaker=missing, summary=missing))
 
     app.include_router(router)
+    app.include_router(meetings_router(config.api_prefix))
     return app
