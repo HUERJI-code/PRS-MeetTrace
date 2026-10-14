@@ -1,0 +1,20 @@
+{
+  "AudioRecord": "52286228d474890b929801e65f6771abe57c21473934637d3de4bb05e580d411",
+  "SpeechIntervals": "266615a77cb3dbab11697ed64ba1058fd4b15d0193d12665b0dc4987256855f7",
+  "WordTimeline": "f90256e6c36ab3707271b64828bbeee7a9a4ed647997cb3f9baaf484743214d5",
+  "SpeakerTimeline": "5ce8c73379fd535886e983a5002186416394b53d54d3f74e0de6986f800b54b2",
+  "TranscriptResult": "def3983d813fcb3fcd0f523a8df6fe24f3d96560f8cb79940e4103e91f35d377",
+  "SummaryResult": "cac4fe1804ad59b69f21315c7ebcc74e7befd4427039196612fe8827df843bcc",
+  "ProcessingStatus": "cc7130149c5a36a60d60ca92c9c32d65b2405789424eec39256362eecacc4266",
+  "ExportResult": "4b0a78707cdafc4158cafbfc0dced9585bd64aff872b531c8a84a4bc37eae815",
+  "ExportDocument": "0ffd76ff4565728905c48afabdb725b0f8d894e890a332d8b2bc7221f2f86986",
+  "ErrorResponse": "998bd67017c100cea29ae6827c93b60325e342cfea0d7bc969f5475a0d2d5db5",
+  "UploadMetadata": "3db3cc5f9ea0c4500bee5f219ab3ad8d7f0f46f5d8ed1f4745b495ca55c5b19a",
+  "AcceptedResponse": "11d6415318591d3db581e27faca8c6b84c6e67f6a2c3c2002d71efa71472056e",
+  "MeetingDetail": "5dffc2dce6be9cddc5300e770c0d05430a4069ddf9f8786f7c3412138b80cd1a",
+  "ListRequest": "fc468b14a7211f28cdf487d8ba1128055d38dd4e9295dd9f268fbddbd45d8f50",
+  "MeetingListResponse": "c1f64005bab942941229b07a18fff1982acc384bbda46199a34c9a0ff867bd99",
+  "SummaryRetryRequest": "0761e3fe8fb04ea074622bccf9199274a5923bee4defbc2e3d53604cbe25ed90",
+  "ExportRequest": "23fb88ee61b82638a16a3adfb0397ec8f43fb05068f0663bc187b9a51047d236",
+  "PublicConfig": "5246e5f76a5fe05b33b406fd3ece952cce9938ba760fa7357532f81a426fd11e"
+}

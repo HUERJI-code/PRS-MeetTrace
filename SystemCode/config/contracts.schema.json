@@ -3144,5 +3144,115 @@
     ],
     "title": "PublicConfig",
     "type": "object"
+  },
+  "HealthResponse": {
+    "$defs": {
+      "CapabilityStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "enum": [
+              "ready",
+              "not_ready",
+              "not_implemented"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "detail": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "detail"
+        ],
+        "title": "CapabilityStatus",
+        "type": "object"
+      },
+      "HealthCapabilities": {
+        "additionalProperties": false,
+        "properties": {
+          "database": {
+            "$ref": "#/$defs/CapabilityStatus"
+          },
+          "audio": {
+            "$ref": "#/$defs/CapabilityStatus"
+          },
+          "vad": {
+            "$ref": "#/$defs/CapabilityStatus"
+          },
+          "asr": {
+            "$ref": "#/$defs/CapabilityStatus"
+          },
+          "speaker": {
+            "$ref": "#/$defs/CapabilityStatus"
+          },
+          "summary": {
+            "$ref": "#/$defs/CapabilityStatus"
+          }
+        },
+        "required": [
+          "database",
+          "audio",
+          "vad",
+          "asr",
+          "speaker",
+          "summary"
+        ],
+        "title": "HealthCapabilities",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.1.0",
+        "default": "1.1.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.1.0",
+        "default": "1.1.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "service": {
+        "const": "MeetTrace",
+        "default": "MeetTrace",
+        "title": "Service",
+        "type": "string"
+      },
+      "status": {
+        "const": "ok",
+        "default": "ok",
+        "title": "Status",
+        "type": "string"
+      },
+      "backend": {
+        "const": "ready",
+        "default": "ready",
+        "title": "Backend",
+        "type": "string"
+      },
+      "processing_ready": {
+        "const": false,
+        "default": false,
+        "title": "Processing Ready",
+        "type": "boolean"
+      },
+      "capabilities": {
+        "$ref": "#/$defs/HealthCapabilities"
+      }
+    },
+    "required": [
+      "capabilities"
+    ],
+    "title": "HealthResponse",
+    "type": "object"
   }
 }

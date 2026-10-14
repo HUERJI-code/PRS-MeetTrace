@@ -1,0 +1,69 @@
+"""One FastAPI application factory: health and shared HTTP infrastructure only."""
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException
+from starlette.responses import JSONResponse
+from meettrace_contracts import ErrorResponse
+from meettrace_contracts.health import CapabilityStatus, HealthCapabilities, HealthResponse
+from .observability import RequestBoundary, app_logger
+from .settings import RuntimeSettings
+
+# Preserve only headers whose meaning survives replacement of an error body.
+# Entity metadata, framing/hop-by-hop and arbitrary extension headers are dropped.
+ERROR_PROTOCOL_HEADERS = frozenset({"allow", "www-authenticate", "proxy-authenticate", "retry-after",
+                                    "accept-patch", "accept-post", "cache-control", "vary"})
+
+def error_headers(headers):
+    return {name:value for name,value in (headers or {}).items() if name.lower() in ERROR_PROTOCOL_HEADERS}
+
+ERROR_RESPONSES = {status:{"model":ErrorResponse} for status in (404, 405, 422, 500)}
+
+class FoundationApp(FastAPI):
+    async def __call__(self, scope, receive, send):
+        # This boundary encloses Starlette's outer ServerErrorMiddleware too.
+        await RequestBoundary(super().__call__, self.state.request_logger)(scope, receive, send)
+
+
+def error_response(request, status_code, code, message, headers=None):
+    error = ErrorResponse(code=code, message=message, request_id=getattr(request.state, "request_id", None))
+    return JSONResponse(error.model_dump(mode="json"), status_code=status_code, headers=headers)
+
+
+def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
+    runtime = settings if settings is not None else RuntimeSettings.from_environment()
+    config = runtime.public_config()  # fail explicitly before serving or allocating resources
+    app = FoundationApp(title="MeetTrace", version="1.1.0", debug=False,
+                        description="Backend foundation. Meeting processing endpoints are planned, not implemented.",
+                        docs_url="/docs", redoc_url=None, openapi_url="/openapi.json", responses=ERROR_RESPONSES)
+    app.state.public_config = config
+    app.state.runtime_settings = runtime
+    app.state.request_logger = app_logger(runtime.log_level)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        # No errors()/input/ctx/body: validation errors can contain secrets.
+        return error_response(request, 422, "invalid_request", "Request validation failed.")
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException):
+        code = "internal_error" if exc.status_code >= 500 else "invalid_request"
+        message = {404:"Route or resource not found.", 405:"Method not allowed."}.get(exc.status_code,
+                    "Request could not be completed." if exc.status_code < 500 else "Internal server error.")
+        # Preserve protocol headers such as Allow, Retry-After, WWW-Authenticate.
+        # Do not echo arbitrary exception detail (may include paths or credentials).
+        return error_response(request, exc.status_code, code, message, error_headers(exc.headers))
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(request: Request, exc: Exception):
+        return error_response(request, 500, "internal_error", "Internal server error.")
+
+    router = APIRouter(prefix=config.api_prefix)
+
+    @router.get("/health", response_model=HealthResponse, tags=["foundation"])
+    async def health():
+        missing = CapabilityStatus(state="not_implemented", detail="Not implemented in the backend foundation.")
+        return HealthResponse(capabilities=HealthCapabilities(database=missing, audio=missing, vad=missing,
+                                                               asr=missing, speaker=missing, summary=missing))
+
+    app.include_router(router)
+    return app

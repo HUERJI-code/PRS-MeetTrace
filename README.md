@@ -1,6 +1,6 @@
 # MeetTrace
 
-MeetTrace turns uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. This repository contains the project scaffold, team agreements and CI; application development and model training follow the implementation plan.
+MeetTrace turns uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. This repository contains validated public contracts, one FastAPI backend foundation, team agreements and CI. Health, docs and OpenAPI are implemented; recording upload, storage, decoding and model processing remain planned.
 
 Private repository: [HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/PRS-MeetTrace).
 
@@ -59,7 +59,14 @@ python -m unittest discover -s .github/scripts -p "test_*.py" -v
 python .github/scripts/check_repository.py
 ```
 
-GitHub CI uses Python **3.11**, Node **22** and **npm**. It automatically enables Python tests or frontend lint/tests/build when implementation appears. Application launch commands will be added by the responsible member with the first implementation.
+GitHub CI uses Python **3.11**, Node **22** and **npm**. It automatically enables Python tests or frontend lint/tests/build when implementation appears. The backend foundation starts locally using the command below after activating a project virtual environment. See [backend setup](SystemCode/backend/README.md) for environment creation, settings and tests.
+
+```bash
+python -m pip install -r SystemCode/backend/requirements.txt
+python SystemCode/backend/run.py
+```
+
+The default address is `127.0.0.1:8000`. `/api/v1/health` reports the backend ready and processing capabilities not implemented; `/docs` and `/openapi.json` expose only actual routes. No database or upload directory is created.
 
 ## SECTION 6 REPORT
 
@@ -68,9 +75,9 @@ Use [the report outline](ProjectReport/REPORT_OUTLINE.md). The [proposal](Projec
 ## SECTION 7 COLLABORATION MATERIALS
 
 - [Project scope](Miscellaneous/PROJECT_SCOPE.md)
-- [Team allocation and interface draft](Miscellaneous/TEAM_WORK_ALLOCATION.md)
+- [Team allocation and interface agreement](Miscellaneous/TEAM_WORK_ALLOCATION.md)
 - [GitHub branches, PRs and CI](Miscellaneous/GITHUB_WORKFLOW.md)
-- [API contract draft](Miscellaneous/API_CONTRACT.md)
+- [Public contracts and HTTP plans](Miscellaneous/API_CONTRACT.md)
 - [Implementation plan](Miscellaneous/IMPLEMENTATION_PLAN.md)
 - [Submission checklist](Miscellaneous/SUBMISSION_CHECKLIST.md)
 - [Course coverage](ProjectReport/COURSE_MAPPING.md)
