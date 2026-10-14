@@ -1,6 +1,6 @@
-# 共用后端：基础入口与持久化（第3步）
+# 共用后端：上传与查询（第4步）
 
-一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前仅 `/api/v1/health`、`/docs`、`/openapi.json` 可用。SQLite/本地文件内部存储已实现，上传/会议HTTP查询、音频解码、模型/摘要尚未实现；规划接口不会返回模拟成功结果。
+一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；解码、处理worker、摘要retry/export仍未实现；规划接口不会返回模拟成功结果。
 
 ## 安装与启动
 
@@ -78,7 +78,7 @@ Dataset/runtime/meetings/{meeting_id}/exports/{server_uuid}.bin
 
 可设置MEETTRACE_DATABASE_PATH和MEETTRACE_STORAGE_PATH，相对路径始终以仓库根解析。数据库不能放在meetings root内部；路径中的已有symlink/Windows junction/reparse point拒绝。空/非法路径、未知/未来DB版本、无版本非空库、残缺或改变DDL的伪版本库、root所有权冲突均安全失败，不重置已有库。运行目录需由服务独占管理；不支持另一个本地进程恶意替换目录/链接的权限边界，不把用户原filename用于任何真实路径。数据库与存储root互相绑定，换位置/恢复备份需离线迁移与重新核对所有权，不能直接改一个路径绕过校验。
 
-内部入口为app.state.repository和app.state.files（仅lifespan内），B/C无需单独连接SQLite。Repository支持create_meeting/get_meeting/list_meetings、save_audio、save_status/get_status和save_result/get_result。FileStore支持save_file/get_file/open_file/reconcile。没有新增上传或会议HTTP路由；这些方法供第4步和后续内部模块使用。
+内部入口为app.state.repository和app.state.files（仅lifespan内），B/C无需单独连接SQLite。Repository支持create_meeting/get_meeting/list_meetings、save_audio、save_status/get_status和save_result/get_result。FileStore支持save_file/get_file/open_file/reconcile。第4步已将上传/常用查询接到这些内部方法；解码及后续模块继续使用内部服务。
 
 ```python
 import io
@@ -103,3 +103,27 @@ result种类为transcript/summary/vad/words/speaker，payload为经公共Pydanti
 文件系统和SQLite**不是同一事务**。每次写文件/发布/DB登记及reconcile共享同一SQLite写锁，恢复不会删除另一连接正在写入的文件。普通异常回滚DB并仅清理本次成功创建的临时/新文件；UUID碰撞不会删除既有文件。进程崩溃可能留下.part或已发布但未登记的.bin。启动和显式reconcile只在已核对root所有权且拿到DB写锁后，清理服务器命名空间中的未登记.part/UUID.bin；保留未知命名文件。已有登记文件丢失/损坏则拒绝启动/读取，不删除DB记录；需停止所有实例、恢复匹配文件/DB备份并核对哈希。硬件掉电持久性、网络文件系统和服务目录外部恶意并发修改不在首版保证内；没有宣称跨系统全原子。
 
 测试新增重启/真实字节哈希/无BLOB、迁移回滚/并发、版本CAS与历史、错误引用/坏JSON、分页tie、文件失败/碰撞/恢复、隔离和路径链接、lifespan及真实CLI启动失败脱敏。Windows无symlink权限时该实测跳过，Linux CI执行；既有18模型schema hash保持。所有DB和小文件测试使用临时位置；现有真实run.py烟测显式覆盖DB/storage路径，不写默认Dataset。
+
+## 第4步：实际上传与查询HTTP
+
+现在实现POST/GET `/api/v1/meetings`，以及GET `/{meeting_id}`、`/status`、`/transcript`、`/summary`、`/audio`。摘要retry和export生成/下载仍规划，未注册路由；解码/模型/pipeline/LLM仍未实现。上传202只表示原文件+会议记录同一SQL事务入库并保持queued，**没有解码worker**。health.processing_ready=false，audio等处理能力仍not_implemented。
+
+```bash
+curl -F "file=@small-meeting.wav" -F "language=en" -F "title=Meeting demo" http://127.0.0.1:8000/api/v1/meetings
+curl "http://127.0.0.1:8000/api/v1/meetings?offset=0&limit=20"
+curl http://127.0.0.1:8000/api/v1/meetings/RETURNED_ID/status
+```
+
+multipart必须恰好一个带filename的file；只允许另有title/language，各最多一次。language缺省en且仅支持en；title缺省用原filename，显式空字符串/纯空白拒绝422。filename最多255字符、非空、不含控制字符；若未传title且filename超过200字符，返回422，C须提交一个合法显式title，不能静默截断。原filename只作为metadata存储。WAV/FLAC/MP3/M4A扩展名大小写无关预筛；声明MIME不证明真实格式，字节是否有效及通道/时长验证留给第5步。
+
+接收期间实际file内容上限200MiB，超限413 upload_too_large，不信Content-Length，也支持无长度/chunked接收；普通multipart开销不计入文件限额。独立防护：累计非file overhead最多32KiB、每个文本字段4KiB、每part headers8KiB/16个、boundary1–70个ASCII字符、Content-Type头512字符；结构/重复/未知字段、空文件、头/文本/overhead超限、坏boundary/截断返回422 invalid_request，扩展名415 unsupported_audio。必须识别结束boundary；流断开时关闭所有临时spool，断连本身不能保证客户端收到响应。内部测试可通过私有factory参数注入更小cap，不提供HTTP或环境修改生产上限的入口。
+
+有界parser按最多64KiB片段解析，在callback中先计实际文件bytes再spool，防止先落任意大文件再拒绝。默认内存spool最多1MiB，其余受file cap限制落临时磁盘；验证/解析失败、取消及完成都关闭spool。临时副本与最终存储可能同时存在，200MiB合法上传需要足够本地临时/存储空间。阻塞SQLite/fs/hash工作在threadpool，事件循环不执行200MiB拷贝。普通失败回滚meeting+file登记并只清本次文件/空目录；SQLite与文件系统崩溃边界仍采用第3步恢复，不宣称完全原子。
+
+查询仅接受声明参数。offset/limit是规范十进制整数（0或非零开头正整数，不接受符号/前导零/空格），offset最多SQLite有符号64位上限，limit1–100；重复和未知query422。详情/状态/结果/音频不接受任何query，历史revision参数422。path ID使用公共校验并拒绝设备名；不存在ID404 meeting_not_found，路由本身未注册仍foundation404 invalid_request。列表total/排序/每项processing由一次read snapshot与bulk joins返回，不混并发版本；详情通过MeetingDetail校验。
+
+未解码时详情和audio409 result_not_ready；status仍200 queued。没有当前转写时transcript409，若任务failed则422 processing_failed；summary未生成409、失败502 summary_failed、过期409 version_conflict。摘要失败仍可读转写；已有/静音结果来自内部保存DTO，HTTP不会自动生成或返回模拟结果。损坏DB/file500 internal_error且消息/日志脱敏，API不返回实际storage路径。
+
+原录音audio只在已存validated AudioRecord后可读，返回original文件；MIME由实际AudioRecord.format决定（audio/wav、audio/flac、audio/mpeg、audio/mp4）。每次响应前核验归属、大小和SHA256，失败在发送头前返回500。无Range为200，单bytes=start-end/start-/-suffix为206，返回正确Content-Length、Accept-Ranges: bytes和Content-Range。end超过文件长度会截到最后一字节，suffix超过长度返回全文件206。多Range/多头、非法或不满足范围416公共JSON错误并附Content-Range: bytes */size；JSON长度/类型由JSONResponse决定，不透传旧encoding/framing。Range不重置音频时间轴。仅GET支持，HEAD405；FD在响应ASGI生命周期finally关闭，包含发送头之前、途中异常及取消。
+
+OpenAPI声明真实multipart请求、公开错误和音频Range/response headers；19个公共schema/config/模拟样例保持不变。测试覆盖真实multipart与ASGI receive早终止/关闭、正常失败rollback、多会议与版本状态、字节/MIME/Range、corruption、日志和真实run.py上传→status/list→停服→同DB重启可查询。所有测试用tmp小文件，不写默认Dataset或留下服务。

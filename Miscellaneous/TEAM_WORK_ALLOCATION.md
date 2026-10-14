@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，会议业务服务尚未实现。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；解码和处理worker仍未实现。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
@@ -106,7 +106,7 @@ ID 使用字符串；所有音频起止时间使用相对原录音开头的秒�
 
 ## 7 服务和 HTTP 接口责任
 
-使用 `/api/v1` 前缀；首版严格字段、时间/版本校验和请求响应以[公共契约](API_CONTRACT.md)与导出schema为准。本表为职责摘要，不重复完整字段字典。当前只有health/docs/OpenAPI实际实现，其他接口为后续规划。A 负责公共服务和会议结果存储，B、C 实现自己的处理服务。后端内部优先通过服务函数共享对象，避免为了内部调用重复上传录音。
+使用 `/api/v1` 前缀；首版严格字段、时间/版本校验和请求响应以[公共契约](API_CONTRACT.md)与导出schema为准。本表为职责摘要，不重复完整字段字典。当前health/docs/OpenAPI与第4步上传/常用查询实际实现；summary retry/export为后续规划。A 负责公共服务和会议结果存储，B、C 实现自己的处理服务。后端内部优先通过服务函数共享对象，避免为了内部调用重复上传录音。
 
 | 内部服务 | 负责人 | 调用方 | 输入与输出 |
 | --- | --- | --- | --- |
@@ -216,4 +216,4 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 
 第1步字段对接：TranscriptResult 的 Segment 是多词片段，含 segment_id，不强制单一 word_id；词身份仅在 WordTimeline 的 word_id 中。未知/重叠/不确定归属必须 needs_review=true，uncertain/overlap 分别表明原因。AudioRecord.is_demo 明确模拟状态。后续模型输出统一使用契约规定字段。
 
-实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；其余audio/alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。SQLite/文件服务未增加会议HTTP路由。
+实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；其余audio/alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；不启动解码worker。

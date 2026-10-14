@@ -1,6 +1,6 @@
 # MeetTrace
 
-MeetTrace turns uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. This repository contains validated public contracts, one FastAPI backend foundation, team agreements and CI. Health, docs and OpenAPI are implemented; internal SQLite/file/version persistence is implemented; recording HTTP upload/query, decoding and model processing remain planned.
+MeetTrace turns uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. This repository contains validated public contracts, one FastAPI backend foundation, team agreements and CI. Health, docs and OpenAPI are implemented; internal SQLite/file/version persistence is implemented; recording HTTP upload/query is available, while decoding and model processing remain planned.
 
 Private repository: [HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/PRS-MeetTrace).
 
@@ -66,7 +66,7 @@ python -m pip install -r SystemCode/backend/requirements.txt
 python SystemCode/backend/run.py
 ```
 
-The default address is `127.0.0.1:8000`. `/api/v1/health` reports the backend ready and processing capabilities not implemented; `/docs` and `/openapi.json` expose only actual routes. The application lifespan initializes ignored local SQLite/file storage. Database health is checked; audio/model/summary processing remains not implemented.
+The default address is `127.0.0.1:8000`. `/api/v1/health` reports the backend ready and processing capabilities not implemented; `/docs` and `/openapi.json` expose actual upload/query routes. Uploaded records remain queued until the later decoding/processing steps. The application lifespan initializes ignored local SQLite/file storage. Database health is checked; audio/model/summary processing remains not implemented.
 
 ## SECTION 6 REPORT
 

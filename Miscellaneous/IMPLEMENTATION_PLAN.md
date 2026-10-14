@@ -32,3 +32,9 @@
 SQLite有序事务迁移/生命周期、会议内部Repository、服务器命名的有界不可变FileStore、结果历史/current pointer/状态CAS事务已实现。数据库health真实检查schema与FK；1.0.0公共DTO/config和1.1.0 health结构保持。文件/DB不宣称全原子，恢复与局限见后端README。
 
 本地验证包括既有契约、后端/存储/并发测试、真实跨cwd uvicorn启动/健康检查/停止、坏schema实际启动失败脱敏、47项CI基础、仓库/依赖/diff。远程CI与合并证据以本次PR为准。第4步HTTP上传/查询、第5步解码仍未开始，未下载数据/音频/权重、训练或调用摘要API。
+
+## 第4步验收（2026-10-14）
+
+上传/列表/详情/status/transcript/summary及有条件original audio HTTP已接SQLite/FileStore；有界multipart接收、原子SQL登记、snapshot查询、公开domain errors与单Range实现。19个既有schema/config/样例不变。真实本地服务上传→status/list→停止→同DB重启查询烟测通过，边界/失败/日志/FD关闭与基础CI检查按本次PR验收。
+
+上传202保持queued，没有解码worker；第5步解码、模型/pipeline/LLM、summary retry/export仍未实现。普通测试只用tmp合成bytes，不下载音频/数据/模型。远程CI/合并证据以当前PR为准。

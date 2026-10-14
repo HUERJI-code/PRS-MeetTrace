@@ -1,6 +1,6 @@
 # MeetTrace 公共接口契约：既有结果v1.0.0 + 新增health v1.1.0
 
-2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，仅health/docs/OpenAPI实际可用。SQLite/内部文件与版本存储已实现；会议HTTP业务与解码尚未实现；第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
+2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；解码/worker/摘要retry/export仍未实现；第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
 ## 公共配置
 
@@ -61,7 +61,7 @@ status：queued、processing、completed、partial_success、failed。stage：up
 
 ## HTTP 设计
 
-所有路径以下表 `/api/v1` 为前缀。JSON 响应 Content-Type 为 application/json、UTF-8，二进制下载除外。所有 JSON 错误使用 ErrorResponse；成功响应不包装为任意 `data`。下表会议业务路由尚未实现，表中码是未来实现要求；当前访问这些路径返回基础路由404 invalid_request。
+所有路径以下表 `/api/v1` 为前缀。JSON 响应 Content-Type 为 application/json、UTF-8，二进制下载除外。所有 JSON 错误使用 ErrorResponse；成功响应不包装为任意 `data`。第4步已实现上传、列表、详情、status、audio、transcript、summary路由（audio需已解码元数据）；表中summary/retry和两类export路由仍为规划，访问它们返回基础路由404 invalid_request。
 
 | 方法与路径 | 请求 | 成功响应 | 主要错误 |
 | --- | --- | --- | --- |
@@ -93,13 +93,23 @@ status：queued、processing、completed、partial_success、failed。stage：up
 | 路由 | 实际行为 |
 | --- | --- |
 | GET /api/v1/health | 200 HealthResponse；service=MeetTrace、status=ok、backend=ready、processing_ready=false；capabilities固定包含database/audio/vad/asr/speaker/summary，database在lifespan初始化且实际schema/FK校验通过时state=ready，其余state=not_implemented，并带detail |
-| GET /docs | 200 Swagger UI；只展示实际路由，UI资源使用FastAPI默认CDN |
-| GET /openapi.json | 200实际OpenAPI文档，当前paths只有/api/v1/health；包含HealthResponse和公共ErrorResponse |
+| GET /docs | 200 Swagger UI；展示实际路由，UI资源使用FastAPI默认CDN |
+| GET /openapi.json | 200实际OpenAPI文档，paths包含health及第4步实际上传/查询路径；包含HealthResponse和公共ErrorResponse |
 
-CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；第3步health实际检查SQLite schema、外键及连接；数据库不可用为not_ready，模型/音频/摘要仍not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟业务路由。
+CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；第3步health实际检查SQLite schema、外键及连接；数据库不可用为not_ready，模型/音频/摘要仍not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟处理结果路由。
 
 所有基础HTTP响应包含X-Request-ID。单个输入为1–64位字母数字/下划线/连字符且开头字母数字时沿用；其余生成req_加32位随机hex。错误body request_id与该头一致。404（未注册路径）和405返回invalid_request，405保留Allow；请求验证422返回invalid_request；意外500返回internal_error。HTTP异常其他合法码保留，4xx统一invalid_request、5xx统一internal_error，并按大小写无关白名单仅保留Allow、WWW-Authenticate、Proxy-Authenticate、Retry-After、Accept-Patch、Accept-Post、Cache-Control、Vary；旧实体metadata/framing及其余headers丢弃，Content-Type和正确Content-Length由JSONResponse生成，X-Request-ID由外层边界决定；不回显任意detail、input/body/ctx或异常堆栈。
 
-当前入口默认127.0.0.1:8000，配置缺失/无效明确启动失败。运行命令、设置与日志/后台失败限制见[后端README](../SystemCode/backend/README.md)。业务接口状态仍以上方规划表为准，不据此宣称会议上传或处理已运行。
+当前入口默认127.0.0.1:8000，配置缺失/无效明确启动失败。运行命令、设置与日志/后台失败限制见[后端README](../SystemCode/backend/README.md)。业务接口状态见上表和第4步说明；上传/查询已运行，但处理worker未实现。
 
 第3步只增加内部SQLite/文件服务，不新增HTTP路由或公共字段。原始bytes保存为文件，解码前会议audio为空；公共AudioRecord只在解码后保存。版本CAS/history/文件失败恢复说明见后端README。
+
+## 第4步已实现上传与常用查询
+
+POST/GET meetings与GET detail/status/transcript/summary/audio复用既有1.0.0 DTO，不改19个公共schema、配置或样例。202上传只表示原文件和queued会议同一SQL事务已登记，当前不启动解码/处理；未解码detail/audio409。扩展名仅预筛，MIME不替代第5步验证。summary/retry/export仍未实现。
+
+上传字段/接收边界、规范query整数、错误、Range和资源关闭细节见[后端README第4步](../SystemCode/backend/README.md)。file必须唯一且带filename，title/language最多一次且不允许未知字段；title缺省取filename，显式空/纯空白422，无title且filename>200需显式合法title。文件实际字节>200MiB为413；metadata/headers/boundary/overhead错误422，与文件限额分开。断流关闭spool，无Content-Length仍执行实际byte cap。
+
+列表offset额外受SQLite64位范围限制；所有query必须唯一且已声明，不支持的历史revision返回422。不存在会议为404 meeting_not_found。未有转写且任务failed为422 processing_failed；summary失败502、stale409。损坏数据/文件500且脱敏。
+
+GET audio提供original，MIME由validated AudioRecord决定，单Range closed/open/suffix为206；超末尾end截断，无法满足或多区间416 JSON并附bytes */size。Content-Length是本次响应字节数（416则JSON字节数），Accept-Ranges: bytes用于200/206，Content-Range用于206/416。HEAD未实现返回405。原metadata headers不可污染JSON错误，只有416合法unsatisfied Content-Range可条件保留。OpenAPI仅展示实际路由/Range元数据。
