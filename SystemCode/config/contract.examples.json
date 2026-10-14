@@ -1,0 +1,273 @@
+{
+  "synthetic": true,
+  "scenarios": {
+    "normal": {
+      "contract_version": "1.0.0",
+      "result_schema_version": "1.0.0",
+      "audio": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "title": "Synthetic meeting",
+        "original_filename": "demo.wav",
+        "format": "wav",
+        "upload_bytes": 640044,
+        "duration_sec": 20.0,
+        "original_sample_rate_hz": 16000,
+        "original_channels": 1,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "audio_url": "/api/v1/meetings/mt_demo/audio",
+        "is_demo": true
+      },
+      "processing": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "stage": "done",
+        "status": "completed",
+        "summary_status": "completed",
+        "transcript_revision": 1,
+        "summary_revision": 1,
+        "progress_percent": null,
+        "error": null
+      },
+      "transcript": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "duration_sec": 20.0,
+        "model_version": "mock-asr-speaker-v1",
+        "transcript_revision": 1,
+        "language": "en",
+        "speakers": [
+          {
+            "speaker_id": "spk_1",
+            "label": "Speaker 1"
+          }
+        ],
+        "segments": [
+          {
+            "text": "Prepare the demo.",
+            "start_sec": 10.0,
+            "end_sec": 12.0,
+            "alignment_status": "aligned",
+            "segment_id": "seg_1",
+            "speaker_id": "spk_1",
+            "overlap": false,
+            "uncertain": false,
+            "needs_review": false
+          },
+          {
+            "text": "Okay.",
+            "start_sec": null,
+            "end_sec": null,
+            "alignment_status": "failed",
+            "segment_id": "seg_2",
+            "speaker_id": null,
+            "overlap": false,
+            "uncertain": true,
+            "needs_review": true
+          }
+        ]
+      },
+      "summary": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "transcript_revision": 1,
+        "summary_revision": 1,
+        "model_version": "mock-summary-v1",
+        "status": "completed",
+        "key_points": [],
+        "decisions": [],
+        "action_items": [
+          {
+            "item_id": "a_1",
+            "text": "Prepare the demo.",
+            "source_segment_ids": [
+              "seg_1"
+            ],
+            "owner": null,
+            "due_date": null
+          }
+        ]
+      }
+    },
+    "silence": {
+      "contract_version": "1.0.0",
+      "result_schema_version": "1.0.0",
+      "audio": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "title": "Synthetic meeting",
+        "original_filename": "demo.wav",
+        "format": "wav",
+        "upload_bytes": 640044,
+        "duration_sec": 20.0,
+        "original_sample_rate_hz": 16000,
+        "original_channels": 1,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "audio_url": "/api/v1/meetings/mt_demo/audio",
+        "is_demo": true
+      },
+      "processing": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "stage": "done",
+        "status": "completed",
+        "summary_status": "completed",
+        "transcript_revision": 1,
+        "summary_revision": 1,
+        "progress_percent": null,
+        "error": null
+      },
+      "transcript": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "duration_sec": 20.0,
+        "model_version": "mock-silence-v1",
+        "transcript_revision": 1,
+        "language": "en",
+        "speakers": [],
+        "segments": []
+      },
+      "summary": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "transcript_revision": 1,
+        "summary_revision": 1,
+        "model_version": "no-speech-v1",
+        "status": "completed",
+        "key_points": [],
+        "decisions": [],
+        "action_items": []
+      }
+    },
+    "processing_failed": {
+      "contract_version": "1.0.0",
+      "result_schema_version": "1.0.0",
+      "audio": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "title": "Synthetic meeting",
+        "original_filename": "demo.wav",
+        "format": "wav",
+        "upload_bytes": 640044,
+        "duration_sec": 20.0,
+        "original_sample_rate_hz": 16000,
+        "original_channels": 1,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "audio_url": "/api/v1/meetings/mt_demo/audio",
+        "is_demo": true
+      },
+      "processing": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "stage": "asr",
+        "status": "failed",
+        "summary_status": "not_started",
+        "transcript_revision": null,
+        "summary_revision": null,
+        "progress_percent": null,
+        "error": {
+          "contract_version": "1.0.0",
+          "result_schema_version": "1.0.0",
+          "code": "processing_failed",
+          "message": "Synthetic ASR failure",
+          "details": null,
+          "request_id": null
+        }
+      },
+      "transcript": null,
+      "summary": null
+    },
+    "summary_failed": {
+      "contract_version": "1.0.0",
+      "result_schema_version": "1.0.0",
+      "audio": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "title": "Synthetic meeting",
+        "original_filename": "demo.wav",
+        "format": "wav",
+        "upload_bytes": 640044,
+        "duration_sec": 20.0,
+        "original_sample_rate_hz": 16000,
+        "original_channels": 1,
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "audio_url": "/api/v1/meetings/mt_demo/audio",
+        "is_demo": true
+      },
+      "processing": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "stage": "summary",
+        "status": "partial_success",
+        "summary_status": "failed",
+        "transcript_revision": 1,
+        "summary_revision": null,
+        "progress_percent": null,
+        "error": {
+          "contract_version": "1.0.0",
+          "result_schema_version": "1.0.0",
+          "code": "summary_failed",
+          "message": "Synthetic summary provider failure",
+          "details": null,
+          "request_id": null
+        }
+      },
+      "transcript": {
+        "contract_version": "1.0.0",
+        "result_schema_version": "1.0.0",
+        "meeting_id": "mt_demo",
+        "duration_sec": 20.0,
+        "model_version": "mock-asr-speaker-v1",
+        "transcript_revision": 1,
+        "language": "en",
+        "speakers": [
+          {
+            "speaker_id": "spk_1",
+            "label": "Speaker 1"
+          }
+        ],
+        "segments": [
+          {
+            "text": "Prepare the demo.",
+            "start_sec": 10.0,
+            "end_sec": 12.0,
+            "alignment_status": "aligned",
+            "segment_id": "seg_1",
+            "speaker_id": "spk_1",
+            "overlap": false,
+            "uncertain": false,
+            "needs_review": false
+          },
+          {
+            "text": "Okay.",
+            "start_sec": null,
+            "end_sec": null,
+            "alignment_status": "failed",
+            "segment_id": "seg_2",
+            "speaker_id": null,
+            "overlap": false,
+            "uncertain": true,
+            "needs_review": true
+          }
+        ]
+      },
+      "summary": null
+    }
+  }
+}

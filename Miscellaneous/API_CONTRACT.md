@@ -1,21 +1,87 @@
-# MeetTrace 接口契约草案
+# MeetTrace 公共接口契约 v1.0.0
 
-本文件为实施前的公共约定。字段明细见[分工表第 6 至 7 节](TEAM_WORK_ALLOCATION.md)。实际请求、错误码和验证 schema 随首批实现冻结。
+2026-10-14：A 第1步冻结。本文是设计契约；仓库没有运行中的 HTTP 服务、解码器或处理管道。第2步实现后端入口，第5步实现音频解码和标准化。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
-| 对象或服务 | 提供者 | 使用者 |
-| --- | --- | --- |
-| AudioRecord、数据清单、标准音频 | A | B/C |
-| SpeechIntervals、VADService | C | A 的编排、A 的 ASR、B 的说话人分析 |
-| WordTimeline、ASRAlignmentService | A | B |
-| SpeakerTimeline、DiarizationService | B | A 的编排和 B 的合并 |
-| TranscriptResult、TranscriptMergeService | B | A 保存，C 显示和摘要 |
-| SummaryResult、SummaryService、ExportService | C | A 的公共存储，前端 |
-| ProcessingStatus、上传/查询/音频访问 | A | 前端 |
+## 公共配置
 
-ID 为字符串，JSON 字段为 snake_case。时间相对原录音开头、单位为秒，区间 `[start_sec, end_sec)`。对齐失败时间可空；说话人未知可空；无语音是空区间，不生成虚构转写。
+[配置](../SystemCode/config/project.example.json)通过 `meettrace_contracts.config.load_config` 严格验证。以下为首版工程默认值，可在新契约版本中调整；不是模型性能结论。
 
-转写递增版本，片段 ID 在同一版本内稳定；摘要与导出绑定对应版本。引用必须属于该版本，回听时间查询转写获得。摘要失败不丢转写，重试只运行摘要阶段。
+| 项目 | 冻结值 |
+| --- | --- |
+| API 前缀 | `/api/v1` |
+| 上传容器/编码 | WAV（PCM）、FLAC、MP3、M4A（AAC）；只含一条音频流，无视频；扩展名/MIME 不代替解码验证 |
+| 上传原始音频 | 1 或 2 通道，8,000–96,000 Hz；正时长，最长 3,600 秒，文件内容最大 209,715,200 字节（200 MiB） |
+| 内部标准音频 | 16,000 Hz、单声道、PCM16 WAV；立体声以两通道算术平均降混，再重采样；保留原录音与时间轴 |
+| 时间 | 相对原录音开头的有限非负秒数；有效区间 `[start_sec,end_sec)`，`end_sec > start_sec`，不得越过原时长 |
+| 契约/结果 schema | `contract_version=1.0.0`、`result_schema_version=1.0.0` |
+| 文本/身份 | 英文；JSON snake_case；ID 为长度1–128的字母数字/下划线/连字符，开头字母或数字 |
 
-API 统一 `/api/v1`，拟支持会议上传、列表、状态、原录音、转写、摘要、摘要重试和导出。错误至少包含 `code`、`message`、可选 `details`；具体状态码和响应 schema 由 A 统筹冻结。
+16kHz mono 与 [Whisper 官方加载源码](https://github.com/openai/whisper/blob/main/whisper/audio.py)及 [SpeechBrain ECAPA 官方模型卡](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb)的输入兼容要求一致（2026-10-14 核验）。上传格式、60分钟和200MiB是项目工程选择；Whisper 的模型窗口不能解释为录音总时长限制。MP3/M4A 等格式的真实支持需第5步通过解码验证，预期使用 FFmpeg；本步骤没有安装或调用解码器。
 
-首批 API 可生成 OpenAPI 后，再按需要加入脱敏 Postman collection 和本地环境模板。当前没有在线业务服务或伪造的 API 验收结果。
+上传通道数不同于 AMI 麦克风选择。AMI 实际子集、房间麦克风通道与会议划分仍待数据步骤冻结；`data.microphone_channel`、`partition_manifest` 保持 `null`。对齐工具、VAD 结构/阈值、聚类阈值、摘要 API 型号与预算保持后续任务决策。
+
+## 对象与验证入口
+
+权威模型位于 [meettrace_contracts](../SystemCode/backend/meettrace_contracts/__init__.py)，导出的 [JSON Schema](../SystemCode/config/contracts.schema.json)和 [模拟样例](../SystemCode/config/contract.examples.json)由代码生成。模型 `model_validate_json` 校验 JSON，Python 调用使用严格 `model_validate`。未知字段、字符串冒充数字、非有限数值均拒绝。字段默认值是契约的一部分；未定义字段不得默默扩展。
+
+JSON Schema 支持字段类型/枚举/取值范围，**不表达 Python 跨字段和跨对象校验**。接收内部对象必须运行模型验证，摘要/导出必须额外调用 `validate_summary`/`validate_export` 或使用含结果的 `MeetingDetail`；前端只校验 schema 不足以验证引用有效。校验不实现模型推理、处理状态转换或证据语义判断。
+
+| 对象 | 必需信息与约束 |
+| --- | --- |
+| AudioRecord | meeting_id、title、original_filename、format、upload_bytes、duration_sec、原采样率/通道、内部采样率/通道、audio_url、is_demo；本记录为解码后元数据，不作为上传202回复 |
+| SpeechIntervals | meeting_id、duration_sec、model_version、intervals；原录音时间、有序、不重叠；无语音返回空列表 |
+| WordTimeline | meeting_id、duration_sec、model_version、alignment_version、transcript_revision、words；word_id 唯一，已知时间按起点排序 |
+| SpeakerTimeline | meeting_id、duration_sec、model_version、speakers、intervals；speaker_id 与 label 唯一；允许重叠区间和未知归属 |
+| TranscriptResult | meeting_id、duration_sec、model_version、transcript_revision、language、speakers、segments；segment_id 唯一，片段可为多词话轮，不要求单一 word_id |
+| SummaryResult | meeting_id、transcript_revision、summary_revision、model_version、status=completed、key_points、decisions、action_items；所有条目 item_id 唯一，引用列表非空且不重复 |
+| ProcessingStatus | meeting_id、stage、status、summary_status、transcript_revision、summary_revision、可空 progress_percent/error；未知进度为 null，不编造百分比 |
+| ExportResult | meeting_id、transcript_revision、可空 summary_revision、format=json/txt、download_url；导出版本与已选择结果一致 |
+| ErrorResponse | code、message、可空 details（字符串键值）、request_id；不返回密钥、内部路径或堆栈 |
+
+所有对外对象和内部结果包含两个版本字段。请求 DTO（UploadMetadata、ListRequest、SummaryRetryRequest、ExportRequest）无需结果版本字段。AcceptedResponse、MeetingDetail、MeetingListResponse 是首批响应模型。
+
+Word/Segment 包含 text、alignment_status、start_sec/end_sec。`aligned` 要求成对有效时间；`failed` 要求两个时间都为 JSON `null`。失败词保留文字和位置顺序，不伪造零秒。已知区间不能越过 duration_sec；转写允许语音重叠，按已知起点排序。片段没有有效时间时界面不给回听跳转。
+
+Speaker 标签为 `Speaker 1` 等，只在 meeting_id 内有效；不得用于跨会议认人或自动生成真实姓名。speaker_id 未知使用 null；未知、uncertain、overlap 或片段对齐失败必须 `needs_review=true`。摘要行动项 owner/due_date 未知使用 null，不填空字符串或猜测；期限为带证据的原文描述，不强行解析成日期。
+
+每次重生成转写递增 transcript_revision；同一版本内 segment_id 不变，新版本不保证 ID 延续。摘要生成/重试递增 summary_revision，绑定明确 transcript_revision。引用必须存在于该版本片段中。回听时间从指定转写查询，摘要没有自己的时间字段。重生成转写后旧摘要是历史记录，当前 summary 为 null、summary_status=stale、summary_revision=null。公共验证拒绝旧摘要混入当前详情/导出；历史保存与状态更新留给后续编排实现。
+
+## 状态与空结果
+
+status：queued、processing、completed、partial_success、failed。stage：upload、audio、vad、asr、alignment、speaker、transcript、summary、done。summary_status：not_started、queued、processing、completed、failed、stale。
+
+- queued/processing 可没有结果，error=null。
+- completed 要求 stage=done、当前转写与摘要版本齐全。
+- 纯静音成功返回空 intervals/words/speakers/segments 与空摘要数组，仍有版本；不生成虚构要点。
+- failed 带 error；当前没有转写时 transcript_revision=null。已保存转写不会因摘要失败而删除。
+- 摘要失败返回 partial_success、summary_status=failed、转写版本非空、summary_revision=null、error.code=summary_failed。GET 转写与转写导出仍成功。
+- 对齐失败保留空时间与复核提示；是否使整体失败由后续流程策略决定。
+
+模拟夹具标记 `synthetic=true`，每个 AudioRecord 使用 `is_demo=true`，model_version 使用 mock/no-speech 标记。它们不代表任何模型性能或服务验收结果。
+
+## HTTP 设计
+
+所有路径以下表 `/api/v1` 为前缀。JSON 响应 Content-Type 为 application/json、UTF-8，二进制下载除外。所有 JSON 错误使用 ErrorResponse；成功响应不包装为任意 `data`。尚无服务器，表中码是未来实现要求。
+
+| 方法与路径 | 请求 | 成功响应 | 主要错误 |
+| --- | --- | --- | --- |
+| POST /meetings | multipart/form-data：file 必需且唯一；title 可空（缺省用原文件名），language=en；对应 UploadMetadata。大小限制计 file 内容，不计 multipart 开销 | 202 AcceptedResponse：meeting_id、排队 ProcessingStatus、status_url；此时尚无已解码 AudioRecord | 413 upload_too_large；415 unsupported_audio；422 invalid_request |
+| GET /meetings | query offset=0、limit=20（1–100）；ListRequest | 200 MeetingListResponse：items 为 meeting_id/title/processing、total/offset/limit；稳定按创建时间降序，同时间 meeting_id 升序 | 422 invalid_request |
+| GET /meetings/{meeting_id} | 路径 ID | 200 MeetingDetail：audio、processing、可空 transcript/summary；尚未解码时用状态路由查询，详情返回409 | 404 meeting_not_found；409 result_not_ready |
+| GET /meetings/{meeting_id}/status | 路径 ID | 200 ProcessingStatus，失败任务仍是200并在对象内报告失败 | 404 meeting_not_found |
+| GET /meetings/{meeting_id}/audio | 原上传录音；可选 Range: bytes=start-end（仅单区间） | 200 原文件或206范围内容；Content-Type 为实际容器 MIME，Accept-Ranges: bytes、Content-Length；206 Content-Range；无需标准化音频 | 404 meeting_not_found；409 result_not_ready；416 range_not_satisfiable，附 Content-Range: bytes */长度 |
+| GET /meetings/{meeting_id}/transcript | 当前版本；不支持历史 revision query | 200 TranscriptResult；静音也是200空结果 | 404 meeting_not_found；409 result_not_ready；422 processing_failed（无可读转写） |
+| GET /meetings/{meeting_id}/summary | 当前版本；不支持历史 revision query | 200 SummaryResult；静音也是200空数组 | 404 meeting_not_found；409 result_not_ready/version_conflict（旧摘要）；502 summary_failed |
+| POST /meetings/{meeting_id}/summary/retry | application/json SummaryRetryRequest，transcript_revision 必需 | 202 AcceptedResponse；仅摘要任务，不运行音频模型；支持失败/过期摘要重试，不重复创建会议 | 404 meeting_not_found；409 result_not_ready/version_conflict（版本变化、任务已运行或摘要已完成）；422 invalid_request |
+| GET /meetings/{meeting_id}/export | query ExportRequest：format=json/txt、transcript_revision 必需、summary_revision 可空 | 200 ExportResult，含同源 download_url；summary_revision 缺省只导出转写，不隐式附加摘要 | 404 meeting_not_found；409 result_not_ready/version_conflict；422 invalid_request |
+| GET /meetings/{meeting_id}/exports/{export_id} | 上一步返回的不可变导出下载 URL | 200 application/json 或 text/plain; charset=utf-8；Content-Disposition: attachment；JSON 为 ExportDocument，文本包含相同版本/内容/引用标识 | 404 meeting_not_found（会议或导出不存在） |
+
+摘要重试没有 body 缺省版本，导出请求中的版本也不能缺省；避免用户点击时转写恰好被替换。并发检查与任务锁由后续存储层实现。URL 是同源相对路径，不允许凭空的外部音频或下载地址。原录音 MIME 建议 WAV audio/wav、FLAC audio/flac、MP3 audio/mpeg、M4A audio/mp4；实际媒体元数据权威，播放器 Range 不重置时间轴。
+
+补充错误语义：422 duration_exceeded/audio_decode_failed 在异步解码阶段记录为 failed 状态内的 error，而非回溯修改已返回的202。模型失败为 processing_failed。500 internal_error 为未知服务器异常。HTTP 参数文本需入口显式解析为整数后严格校验，不对公共 DTO 开启宽松转换。
+
+## 版本兼容和验收
+
+/api/v1 表示 HTTP 主版本；两个 1.0.0 字段表示精确结构版本。增添/删除/改变字段、枚举或默认值需更新契约、schema、样例和调用方；不直接让严格消费者接受未知字段。结果 revision 为每个会议的内容序号，与 schema 版本独立。
+
+本步验收：配置已验证、九类公共对象与首批请求/响应已定义、正常/静音/处理失败/摘要失败样例已验证、离线测试覆盖边界/时间/归属/引用/版本/schema漂移；不下载音频/模型、不调用收费 API。执行命令见[后端说明](../SystemCode/backend/README.md)。远程 CI 和合并状态以本次 PR 为准，不将本地测试说成在线服务验证。

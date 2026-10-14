@@ -1,7 +1,5 @@
-# 应用测试
+# 公共契约离线测试
 
-首次 Python 实现时增加 pytest 测试，按 `backend/`、`asr/`、`speaker/`、`vad/` 等模块组织。测试文件使用 `test_*.py` 或 `*_test.py`，覆盖接口与关键时间映射、版本、错误行为。
+`test_public_contracts.py`覆盖配置默认值与漂移、输入上限与严格类型、有限时间/成对空时间、原录音边界、ID/说话人、摘要来源与版本、静音/失败/部分成功和导出。schema 与模拟夹具必须与生成代码一致。
 
-前端测试放在前端代码附近，由 `npm run test:ci` 执行。模型和外部 API 用小样例或明确的测试替身；不依赖大数据、GPU、个人路径或真实密钥。
-
-CI 基础设施测试已经位于 `.github/scripts/test_*.py`。应用目录当前没有实现，因此应用 CI 项显示 skipped；这不等于模型或应用测试通过。
+从仓库根目录安装 `SystemCode/backend/requirements-ci.txt` 后运行 `python -m pytest SystemCode/tests -q`。CI 以 Python3.11执行，测试不下载音频或模型、不调用 API。业务测试将在后续实现同步加入。
