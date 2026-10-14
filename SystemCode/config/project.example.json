@@ -5,27 +5,58 @@
     "mode": "uploaded_recording"
   },
   "models": {
-    "asr": {"owner": "A", "name": "Whisper small", "development": "fine_tuning"},
-    "speaker": {"owner": "B", "name": "ECAPA-TDNN", "development": "fine_tuning"},
-    "vad": {"owner": "C", "name": "lightweight neural VAD", "development": "training"}
+    "asr": {
+      "owner": "A",
+      "name": "Whisper small",
+      "development": "fine_tuning"
+    },
+    "speaker": {
+      "owner": "B",
+      "name": "ECAPA-TDNN",
+      "development": "fine_tuning"
+    },
+    "vad": {
+      "owner": "C",
+      "name": "lightweight neural VAD",
+      "development": "training"
+    }
   },
   "audio": {
     "time_unit": "seconds",
     "timeline": "original_recording",
-    "sample_rate_hz": null,
-    "max_duration_sec": null,
-    "max_upload_bytes": null
+    "sample_rate_hz": 16000,
+    "max_duration_sec": 3600,
+    "max_upload_bytes": 209715200,
+    "formats": [
+      "wav",
+      "mp3",
+      "flac",
+      "m4a"
+    ],
+    "input_channels": [
+      1,
+      2
+    ],
+    "min_input_sample_rate_hz": 8000,
+    "max_input_sample_rate_hz": 96000,
+    "channels": 1,
+    "channel_policy": "arithmetic_mean"
   },
   "data": {
     "dataset": "AMI",
     "local_root": "Dataset",
     "partition_manifest": null,
-    "split_unit": "meeting_series"
+    "split_unit": "meeting_series",
+    "microphone_channel": null
   },
   "summary": {
     "owner": "C",
     "provider": "external_api",
     "model": null,
     "require_source_segment_ids": true
-  }
+  },
+  "contract_version": "1.0.0",
+  "result_schema_version": "1.0.0",
+  "api_prefix": "/api/v1",
+  "clustering_threshold": null
 }

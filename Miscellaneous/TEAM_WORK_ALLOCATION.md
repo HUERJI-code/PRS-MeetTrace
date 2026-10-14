@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工草案，仓库与 CI 基础已建立。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，业务服务尚未实现。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
@@ -87,16 +87,16 @@ A 负责集成和汇总；各模块的问题由对应负责人修复。B、C 不
 | `SystemCode/experiments/` 与模块测试 | 各自负责 | A：WER/对齐/耗时；B：DER/人数；C：VAD/摘要/界面 |
 | `ProjectReport/`、`Video/` 与最终包 | A 汇总，三人提供 | 每人写自己的方法、实验、局限并讲解自己的部分 |
 
-## 6 统一数据接口草案
+## 6 统一数据接口首版摘要
 
-ID 使用字符串；所有音频起止时间使用相对原录音开头的秒数，区间统一为 `[start_sec, end_sec)`；采样率使用 Hz，置信度或评分的含义由对应模块说明。处理记录的日期时间使用带时区的 ISO 8601。音频裁剪、重采样或跳过静音后，输出时间仍映射回原录音。
+ID 使用字符串；所有音频起止时间使用相对原录音开头的秒数，区间统一为 `[start_sec, end_sec)`；采样率使用 Hz，置信度或评分的含义由对应模块说明。处理记录的日期时间若在后续步骤加入，使用带时区的 ISO 8601；本版尚未定义日期字段。音频裁剪、重采样或跳过静音后，输出时间仍映射回原录音。
 
 | 数据对象 | 提供者与使用者 | 核心字段 | 关键约定 |
 | --- | --- | --- | --- |
-| **AudioRecord** | A 给 B/C | `meeting_id`、`audio_url`、`duration_sec`、`sample_rate_hz`、`channel`、`status`、`is_demo` | 标明实际麦克风通道；模拟结果和真实模型结果可区分 |
-| **SpeechIntervals** | C 给 A/B | `meeting_id`、`intervals`、`vad_version` | 每个区间有起止秒数；区间有序且合法；无语音时为空列表 |
-| **WordTimeline** | A 给 B | `meeting_id`、`words`、`asr_version`、`alignment_version` | 每个词有 `word_id`、`text`、起止时间、`alignment_status`；失败时间可空，不填零伪装成功 |
-| **SpeakerTimeline** | B 给 A/B | `meeting_id`、`speaker_ids`、`intervals`、`speaker_count`、`model_version`、`clustering_config` | 区间包含 `speaker_id` 和时间；重叠说话可保留多个区间；无有效语音时人数为 0 |
+| **AudioRecord** | A 给 B/C | `meeting_id`、`audio_url`、`duration_sec`、`sample_rate_hz`、`channels`、`original_channels`、`is_demo` | 内部单声道与上传通道分开；AMI麦克风选择仍待定；处理状态单独使用ProcessingStatus |
+| **SpeechIntervals** | C 给 A/B | `meeting_id`、`duration_sec`、`intervals`、`model_version` | 每个区间有起止秒数；区间有序且合法；无语音时为空列表 |
+| **WordTimeline** | A 给 B | `meeting_id`、`duration_sec`、`transcript_revision`、`words`、`model_version`、`alignment_version` | 每个词有 `word_id`、`text`、起止时间、`alignment_status`；失败时间可空，不填零伪装成功 |
+| **SpeakerTimeline** | B 给 A/B | `meeting_id`、`duration_sec`、`speakers`、`intervals`、`model_version` | 区间包含 `speaker_id` 和时间；重叠说话可保留多个区间；人数由 speakers 长度得到，无语音时列表为空；聚类参数后续单独定义 |
 | **TranscriptResult** | B 给 A/C | `meeting_id`、`transcript_revision`、`speakers`、`segments`、模型版本信息 | 每片段有 `segment_id`、`text`、起止时间、可空 `speaker_id`、`needs_review`、`overlap`；片段 ID 在同一版本内稳定 |
 | **SummaryResult** | C 给 A/前端 | `meeting_id`、`transcript_revision`、`summary_revision`、`key_points`、`decisions`、`action_items`、`status` | 每个条目携带 `source_segment_ids`；行动项的负责人和期限可空；负责人不等于自动发现的真实姓名 |
 | **ProcessingStatus** | A 给 C | `meeting_id`、`stage`、`status`、`error`、可选 `progress_percent` | 不提供无法测量的百分比；摘要失败可返回部分成功并保留转写 |
@@ -106,7 +106,7 @@ ID 使用字符串；所有音频起止时间使用相对原录音开头的秒�
 
 ## 7 服务和 HTTP 接口责任
 
-建议使用 `/api/v1` 前缀。A 负责公共服务和会议结果存储，B、C 实现自己的处理服务。后端内部优先通过服务函数共享对象，避免为了内部调用重复上传录音。
+使用 `/api/v1` 前缀；首版严格字段、时间/版本校验和请求响应以[公共契约](API_CONTRACT.md)与导出schema为准。本表为职责摘要，不重复完整字段字典。A 负责公共服务和会议结果存储，B、C 实现自己的处理服务。后端内部优先通过服务函数共享对象，避免为了内部调用重复上传录音。
 
 | 内部服务 | 负责人 | 调用方 | 输入与输出 |
 | --- | --- | --- | --- |
@@ -124,13 +124,14 @@ ID 使用字符串；所有音频起止时间使用相对原录音开头的秒�
 | `POST /meetings` | A | C | 上传录音，创建会议 ID 并提交处理任务 |
 | `GET /meetings` | A | C | 返回会议列表、状态和结果版本 |
 | `GET /meetings/{id}` | A | C | 返回会议信息和阶段状态 |
+| `GET /meetings/{id}/status` | A | C | 查询公共ProcessingStatus，包括尚未解码和失败的任务 |
 | `GET /meetings/{id}/audio` | A | C | 返回或流式提供原录音；支持播放器定位所需的读取方式 |
 | `GET /meetings/{id}/transcript` | A，B 提供结果 | C | 查询已保存的说话人转写与不确定标记 |
 | `GET /meetings/{id}/summary` | A，C 提供结果 | C | 查询当前转写版本对应的摘要和来源 |
 | `POST /meetings/{id}/summary/retry` | C，A 提供任务和存储基础 | C | 为指定转写版本重试摘要；不重复处理已完成的语音模型 |
 | `GET /meetings/{id}/export?format=...` | A 提供下载，C 提供内容转换 | C | 下载指定版本的 JSON 或文本结果 |
 
-统一错误结构至少包含 `code`、`message` 和可选 `details`。文件格式错误、文件过大、会议不存在、结果未就绪、旧版本冲突、模型失败和摘要 API 失败分别返回可辨别的状态。具体函数签名与 HTTP 状态码在第一阶段冻结。
+统一错误结构至少包含 `code`、`message` 和可选 `details`。文件格式错误、文件过大、会议不存在、结果未就绪、旧版本冲突、模型失败和摘要 API 失败分别返回可辨别的状态。HTTP状态码和DTO已在第1步[公共契约](API_CONTRACT.md)冻结；服务函数和业务处理在对应后续任务实现。
 
 ## 8 评估任务与统一口径
 
@@ -193,7 +194,7 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 | --- | --- | --- |
 | 成员姓名 | A 暂定为你，B/C 姓名待填 | 三人 |
 | 模型主责 | A：Whisper small；B：ECAPA-TDNN；C：轻量 VAD；每人交付训练、推理、评估和模型说明 | 三人分别负责自己的模型 |
-| 输入边界 | 上传英文会议录音；冻结格式、通道、时长与文件大小上限 | A，C 检查界面支持 |
+| 输入边界 | 已冻结英文WAV/FLAC/MP3/M4A、1–2通道、8–96kHz、3600秒/200MiB；内部16kHz mono；解码后续实现 | A，C 检查界面支持 |
 | 实际数据规模 | 先选择可完成训练和测试的 AMI 子集，公开记录会议 ID、时长和标注覆盖 | A，B 核查身份和样本可用性 |
 | 对齐工具 | 选择现有工具，验证和 Whisper 文字的兼容性及时间映射 | A |
 | VAD 结构与阈值 | 选择轻量网络和音频特征；验证集确定阈值、区间后处理和最短语音长度 | C，A/B 检查下游影响 |
@@ -212,3 +213,5 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 - [PRS Practice Module 课程要求](requirements/PRS-Practice-Module-7.0-FT.pdf)：第 8 页提交日期，第 9 页技术要求，第 15 至 16 页团队和个人交付。
 
 课程技术覆盖由三人的实际实现共同支撑：监督训练与无监督聚类对应学习场景，VAD/Whisper/说话人编码器对应机器学习与深度学习，音频处理与会议内容理解对应智能感知与意义理解。最终报告使用可运行功能、模型对比和评估证据说明覆盖情况。
+
+第1步字段对接：TranscriptResult 的 Segment 是多词片段，含 segment_id，不强制单一 word_id；词身份仅在 WordTimeline 的 word_id 中。未知/重叠/不确定归属必须 needs_review=true，uncertain/overlap 分别表明原因。AudioRecord.is_demo 明确模拟状态。后续模型输出统一使用契约规定字段。

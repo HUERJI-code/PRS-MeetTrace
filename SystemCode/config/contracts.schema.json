@@ -1,0 +1,3148 @@
+{
+  "AudioRecord": {
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "original_filename": {
+        "maxLength": 255,
+        "minLength": 1,
+        "title": "Original Filename",
+        "type": "string"
+      },
+      "format": {
+        "enum": [
+          "wav",
+          "mp3",
+          "flac",
+          "m4a"
+        ],
+        "title": "Format",
+        "type": "string"
+      },
+      "upload_bytes": {
+        "exclusiveMinimum": 0,
+        "maximum": 209715200,
+        "title": "Upload Bytes",
+        "type": "integer"
+      },
+      "duration_sec": {
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "title": "Duration Sec",
+        "type": "number"
+      },
+      "original_sample_rate_hz": {
+        "maximum": 96000,
+        "minimum": 8000,
+        "title": "Original Sample Rate Hz",
+        "type": "integer"
+      },
+      "original_channels": {
+        "enum": [
+          1,
+          2
+        ],
+        "title": "Original Channels",
+        "type": "integer"
+      },
+      "sample_rate_hz": {
+        "const": 16000,
+        "default": 16000,
+        "title": "Sample Rate Hz",
+        "type": "integer"
+      },
+      "channels": {
+        "const": 1,
+        "default": 1,
+        "title": "Channels",
+        "type": "integer"
+      },
+      "audio_url": {
+        "pattern": "^/api/v1/[A-Za-z0-9_/-]+$",
+        "title": "Audio Url",
+        "type": "string"
+      },
+      "is_demo": {
+        "default": false,
+        "title": "Is Demo",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "title",
+      "original_filename",
+      "format",
+      "upload_bytes",
+      "duration_sec",
+      "original_sample_rate_hz",
+      "original_channels",
+      "audio_url"
+    ],
+    "title": "AudioRecord",
+    "type": "object"
+  },
+  "SpeechIntervals": {
+    "$defs": {
+      "Interval": {
+        "additionalProperties": false,
+        "properties": {
+          "start_sec": {
+            "minimum": 0,
+            "title": "Start Sec",
+            "type": "number"
+          },
+          "end_sec": {
+            "minimum": 0,
+            "title": "End Sec",
+            "type": "number"
+          }
+        },
+        "required": [
+          "start_sec",
+          "end_sec"
+        ],
+        "title": "Interval",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "duration_sec": {
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "title": "Duration Sec",
+        "type": "number"
+      },
+      "model_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "title": "Model Version",
+        "type": "string"
+      },
+      "intervals": {
+        "items": {
+          "$ref": "#/$defs/Interval"
+        },
+        "title": "Intervals",
+        "type": "array"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "duration_sec",
+      "model_version",
+      "intervals"
+    ],
+    "title": "SpeechIntervals",
+    "type": "object"
+  },
+  "WordTimeline": {
+    "$defs": {
+      "Word": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "start_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Sec"
+          },
+          "end_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Sec"
+          },
+          "alignment_status": {
+            "enum": [
+              "aligned",
+              "failed"
+            ],
+            "title": "Alignment Status",
+            "type": "string"
+          },
+          "word_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Word Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "start_sec",
+          "end_sec",
+          "alignment_status",
+          "word_id"
+        ],
+        "title": "Word",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "duration_sec": {
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "title": "Duration Sec",
+        "type": "number"
+      },
+      "model_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "title": "Model Version",
+        "type": "string"
+      },
+      "transcript_revision": {
+        "minimum": 1,
+        "title": "Transcript Revision",
+        "type": "integer"
+      },
+      "alignment_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "title": "Alignment Version",
+        "type": "string"
+      },
+      "words": {
+        "items": {
+          "$ref": "#/$defs/Word"
+        },
+        "title": "Words",
+        "type": "array"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "duration_sec",
+      "model_version",
+      "transcript_revision",
+      "alignment_version",
+      "words"
+    ],
+    "title": "WordTimeline",
+    "type": "object"
+  },
+  "SpeakerTimeline": {
+    "$defs": {
+      "Speaker": {
+        "additionalProperties": false,
+        "properties": {
+          "speaker_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Speaker Id",
+            "type": "string"
+          },
+          "label": {
+            "pattern": "^Speaker [1-9][0-9]*$",
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "speaker_id",
+          "label"
+        ],
+        "title": "Speaker",
+        "type": "object"
+      },
+      "SpeakerInterval": {
+        "additionalProperties": false,
+        "properties": {
+          "start_sec": {
+            "minimum": 0,
+            "title": "Start Sec",
+            "type": "number"
+          },
+          "end_sec": {
+            "minimum": 0,
+            "title": "End Sec",
+            "type": "number"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          },
+          "overlap": {
+            "default": false,
+            "title": "Overlap",
+            "type": "boolean"
+          },
+          "uncertain": {
+            "default": false,
+            "title": "Uncertain",
+            "type": "boolean"
+          },
+          "needs_review": {
+            "default": false,
+            "title": "Needs Review",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "start_sec",
+          "end_sec",
+          "speaker_id"
+        ],
+        "title": "SpeakerInterval",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "duration_sec": {
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "title": "Duration Sec",
+        "type": "number"
+      },
+      "model_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "title": "Model Version",
+        "type": "string"
+      },
+      "speakers": {
+        "items": {
+          "$ref": "#/$defs/Speaker"
+        },
+        "title": "Speakers",
+        "type": "array"
+      },
+      "intervals": {
+        "items": {
+          "$ref": "#/$defs/SpeakerInterval"
+        },
+        "title": "Intervals",
+        "type": "array"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "duration_sec",
+      "model_version",
+      "speakers",
+      "intervals"
+    ],
+    "title": "SpeakerTimeline",
+    "type": "object"
+  },
+  "TranscriptResult": {
+    "$defs": {
+      "Segment": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "start_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Sec"
+          },
+          "end_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Sec"
+          },
+          "alignment_status": {
+            "enum": [
+              "aligned",
+              "failed"
+            ],
+            "title": "Alignment Status",
+            "type": "string"
+          },
+          "segment_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Segment Id",
+            "type": "string"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          },
+          "overlap": {
+            "default": false,
+            "title": "Overlap",
+            "type": "boolean"
+          },
+          "uncertain": {
+            "default": false,
+            "title": "Uncertain",
+            "type": "boolean"
+          },
+          "needs_review": {
+            "default": false,
+            "title": "Needs Review",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "start_sec",
+          "end_sec",
+          "alignment_status",
+          "segment_id",
+          "speaker_id"
+        ],
+        "title": "Segment",
+        "type": "object"
+      },
+      "Speaker": {
+        "additionalProperties": false,
+        "properties": {
+          "speaker_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Speaker Id",
+            "type": "string"
+          },
+          "label": {
+            "pattern": "^Speaker [1-9][0-9]*$",
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "speaker_id",
+          "label"
+        ],
+        "title": "Speaker",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "duration_sec": {
+        "exclusiveMinimum": 0,
+        "maximum": 3600,
+        "title": "Duration Sec",
+        "type": "number"
+      },
+      "model_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "title": "Model Version",
+        "type": "string"
+      },
+      "transcript_revision": {
+        "minimum": 1,
+        "title": "Transcript Revision",
+        "type": "integer"
+      },
+      "language": {
+        "const": "en",
+        "default": "en",
+        "title": "Language",
+        "type": "string"
+      },
+      "speakers": {
+        "items": {
+          "$ref": "#/$defs/Speaker"
+        },
+        "title": "Speakers",
+        "type": "array"
+      },
+      "segments": {
+        "items": {
+          "$ref": "#/$defs/Segment"
+        },
+        "title": "Segments",
+        "type": "array"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "duration_sec",
+      "model_version",
+      "transcript_revision",
+      "speakers",
+      "segments"
+    ],
+    "title": "TranscriptResult",
+    "type": "object"
+  },
+  "SummaryResult": {
+    "$defs": {
+      "ActionItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "source_segment_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Source Segment Ids",
+            "type": "array"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "required": [
+          "item_id",
+          "text",
+          "source_segment_ids",
+          "owner",
+          "due_date"
+        ],
+        "title": "ActionItem",
+        "type": "object"
+      },
+      "SummaryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "source_segment_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Source Segment Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_id",
+          "text",
+          "source_segment_ids"
+        ],
+        "title": "SummaryItem",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "transcript_revision": {
+        "minimum": 1,
+        "title": "Transcript Revision",
+        "type": "integer"
+      },
+      "summary_revision": {
+        "minimum": 1,
+        "title": "Summary Revision",
+        "type": "integer"
+      },
+      "model_version": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "title": "Model Version",
+        "type": "string"
+      },
+      "status": {
+        "const": "completed",
+        "default": "completed",
+        "title": "Status",
+        "type": "string"
+      },
+      "key_points": {
+        "items": {
+          "$ref": "#/$defs/SummaryItem"
+        },
+        "title": "Key Points",
+        "type": "array"
+      },
+      "decisions": {
+        "items": {
+          "$ref": "#/$defs/SummaryItem"
+        },
+        "title": "Decisions",
+        "type": "array"
+      },
+      "action_items": {
+        "items": {
+          "$ref": "#/$defs/ActionItem"
+        },
+        "title": "Action Items",
+        "type": "array"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "transcript_revision",
+      "summary_revision",
+      "model_version",
+      "key_points",
+      "decisions",
+      "action_items"
+    ],
+    "title": "SummaryResult",
+    "type": "object"
+  },
+  "ProcessingStatus": {
+    "$defs": {
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "invalid_request",
+              "unsupported_audio",
+              "upload_too_large",
+              "duration_exceeded",
+              "audio_decode_failed",
+              "meeting_not_found",
+              "result_not_ready",
+              "version_conflict",
+              "processing_failed",
+              "summary_failed",
+              "range_not_satisfiable",
+              "internal_error"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Details"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "stage": {
+        "enum": [
+          "upload",
+          "audio",
+          "vad",
+          "asr",
+          "alignment",
+          "speaker",
+          "transcript",
+          "summary",
+          "done"
+        ],
+        "title": "Stage",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "queued",
+          "processing",
+          "completed",
+          "partial_success",
+          "failed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "summary_status": {
+        "enum": [
+          "not_started",
+          "queued",
+          "processing",
+          "completed",
+          "failed",
+          "stale"
+        ],
+        "title": "Summary Status",
+        "type": "string"
+      },
+      "transcript_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Transcript Revision"
+      },
+      "summary_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Summary Revision"
+      },
+      "progress_percent": {
+        "anyOf": [
+          {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Progress Percent"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ErrorResponse"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "meeting_id",
+      "stage",
+      "status",
+      "summary_status",
+      "transcript_revision",
+      "summary_revision"
+    ],
+    "title": "ProcessingStatus",
+    "type": "object"
+  },
+  "ExportResult": {
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "transcript_revision": {
+        "minimum": 1,
+        "title": "Transcript Revision",
+        "type": "integer"
+      },
+      "summary_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Summary Revision"
+      },
+      "format": {
+        "enum": [
+          "json",
+          "txt"
+        ],
+        "title": "Format",
+        "type": "string"
+      },
+      "download_url": {
+        "pattern": "^/api/v1/[A-Za-z0-9_/-]+$",
+        "title": "Download Url",
+        "type": "string"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "transcript_revision",
+      "summary_revision",
+      "format",
+      "download_url"
+    ],
+    "title": "ExportResult",
+    "type": "object"
+  },
+  "ExportDocument": {
+    "$defs": {
+      "ActionItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "source_segment_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Source Segment Ids",
+            "type": "array"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "required": [
+          "item_id",
+          "text",
+          "source_segment_ids",
+          "owner",
+          "due_date"
+        ],
+        "title": "ActionItem",
+        "type": "object"
+      },
+      "Segment": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "start_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Sec"
+          },
+          "end_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Sec"
+          },
+          "alignment_status": {
+            "enum": [
+              "aligned",
+              "failed"
+            ],
+            "title": "Alignment Status",
+            "type": "string"
+          },
+          "segment_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Segment Id",
+            "type": "string"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          },
+          "overlap": {
+            "default": false,
+            "title": "Overlap",
+            "type": "boolean"
+          },
+          "uncertain": {
+            "default": false,
+            "title": "Uncertain",
+            "type": "boolean"
+          },
+          "needs_review": {
+            "default": false,
+            "title": "Needs Review",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "start_sec",
+          "end_sec",
+          "alignment_status",
+          "segment_id",
+          "speaker_id"
+        ],
+        "title": "Segment",
+        "type": "object"
+      },
+      "Speaker": {
+        "additionalProperties": false,
+        "properties": {
+          "speaker_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Speaker Id",
+            "type": "string"
+          },
+          "label": {
+            "pattern": "^Speaker [1-9][0-9]*$",
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "speaker_id",
+          "label"
+        ],
+        "title": "Speaker",
+        "type": "object"
+      },
+      "SummaryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "source_segment_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Source Segment Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_id",
+          "text",
+          "source_segment_ids"
+        ],
+        "title": "SummaryItem",
+        "type": "object"
+      },
+      "SummaryResult": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "transcript_revision": {
+            "minimum": 1,
+            "title": "Transcript Revision",
+            "type": "integer"
+          },
+          "summary_revision": {
+            "minimum": 1,
+            "title": "Summary Revision",
+            "type": "integer"
+          },
+          "model_version": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "status": {
+            "const": "completed",
+            "default": "completed",
+            "title": "Status",
+            "type": "string"
+          },
+          "key_points": {
+            "items": {
+              "$ref": "#/$defs/SummaryItem"
+            },
+            "title": "Key Points",
+            "type": "array"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/$defs/SummaryItem"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "action_items": {
+            "items": {
+              "$ref": "#/$defs/ActionItem"
+            },
+            "title": "Action Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "transcript_revision",
+          "summary_revision",
+          "model_version",
+          "key_points",
+          "decisions",
+          "action_items"
+        ],
+        "title": "SummaryResult",
+        "type": "object"
+      },
+      "TranscriptResult": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "duration_sec": {
+            "exclusiveMinimum": 0,
+            "maximum": 3600,
+            "title": "Duration Sec",
+            "type": "number"
+          },
+          "model_version": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "transcript_revision": {
+            "minimum": 1,
+            "title": "Transcript Revision",
+            "type": "integer"
+          },
+          "language": {
+            "const": "en",
+            "default": "en",
+            "title": "Language",
+            "type": "string"
+          },
+          "speakers": {
+            "items": {
+              "$ref": "#/$defs/Speaker"
+            },
+            "title": "Speakers",
+            "type": "array"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/$defs/Segment"
+            },
+            "title": "Segments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "duration_sec",
+          "model_version",
+          "transcript_revision",
+          "speakers",
+          "segments"
+        ],
+        "title": "TranscriptResult",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "transcript_revision": {
+        "minimum": 1,
+        "title": "Transcript Revision",
+        "type": "integer"
+      },
+      "summary_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Summary Revision"
+      },
+      "is_demo": {
+        "title": "Is Demo",
+        "type": "boolean"
+      },
+      "transcript": {
+        "$ref": "#/$defs/TranscriptResult"
+      },
+      "summary": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SummaryResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "meeting_id",
+      "transcript_revision",
+      "summary_revision",
+      "is_demo",
+      "transcript",
+      "summary"
+    ],
+    "title": "ExportDocument",
+    "type": "object"
+  },
+  "ErrorResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "code": {
+        "enum": [
+          "invalid_request",
+          "unsupported_audio",
+          "upload_too_large",
+          "duration_exceeded",
+          "audio_decode_failed",
+          "meeting_not_found",
+          "result_not_ready",
+          "version_conflict",
+          "processing_failed",
+          "summary_failed",
+          "range_not_satisfiable",
+          "internal_error"
+        ],
+        "title": "Code",
+        "type": "string"
+      },
+      "message": {
+        "maxLength": 100000,
+        "minLength": 1,
+        "title": "Message",
+        "type": "string"
+      },
+      "details": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Details"
+      },
+      "request_id": {
+        "anyOf": [
+          {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Request Id"
+      }
+    },
+    "required": [
+      "code",
+      "message"
+    ],
+    "title": "ErrorResponse",
+    "type": "object"
+  },
+  "UploadMetadata": {
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Title"
+      },
+      "language": {
+        "const": "en",
+        "default": "en",
+        "title": "Language",
+        "type": "string"
+      }
+    },
+    "title": "UploadMetadata",
+    "type": "object"
+  },
+  "AcceptedResponse": {
+    "$defs": {
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "invalid_request",
+              "unsupported_audio",
+              "upload_too_large",
+              "duration_exceeded",
+              "audio_decode_failed",
+              "meeting_not_found",
+              "result_not_ready",
+              "version_conflict",
+              "processing_failed",
+              "summary_failed",
+              "range_not_satisfiable",
+              "internal_error"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Details"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ProcessingStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "upload",
+              "audio",
+              "vad",
+              "asr",
+              "alignment",
+              "speaker",
+              "transcript",
+              "summary",
+              "done"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "partial_success",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary_status": {
+            "enum": [
+              "not_started",
+              "queued",
+              "processing",
+              "completed",
+              "failed",
+              "stale"
+            ],
+            "title": "Summary Status",
+            "type": "string"
+          },
+          "transcript_revision": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript Revision"
+          },
+          "summary_revision": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Revision"
+          },
+          "progress_percent": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Progress Percent"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "meeting_id",
+          "stage",
+          "status",
+          "summary_status",
+          "transcript_revision",
+          "summary_revision"
+        ],
+        "title": "ProcessingStatus",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "meeting_id": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+        "title": "Meeting Id",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/ProcessingStatus"
+      },
+      "status_url": {
+        "pattern": "^/api/v1/[A-Za-z0-9_/-]+$",
+        "title": "Status Url",
+        "type": "string"
+      }
+    },
+    "required": [
+      "meeting_id",
+      "status",
+      "status_url"
+    ],
+    "title": "AcceptedResponse",
+    "type": "object"
+  },
+  "MeetingDetail": {
+    "$defs": {
+      "ActionItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "source_segment_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Source Segment Ids",
+            "type": "array"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "required": [
+          "item_id",
+          "text",
+          "source_segment_ids",
+          "owner",
+          "due_date"
+        ],
+        "title": "ActionItem",
+        "type": "object"
+      },
+      "AudioRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "original_filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Original Filename",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "wav",
+              "mp3",
+              "flac",
+              "m4a"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "upload_bytes": {
+            "exclusiveMinimum": 0,
+            "maximum": 209715200,
+            "title": "Upload Bytes",
+            "type": "integer"
+          },
+          "duration_sec": {
+            "exclusiveMinimum": 0,
+            "maximum": 3600,
+            "title": "Duration Sec",
+            "type": "number"
+          },
+          "original_sample_rate_hz": {
+            "maximum": 96000,
+            "minimum": 8000,
+            "title": "Original Sample Rate Hz",
+            "type": "integer"
+          },
+          "original_channels": {
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Original Channels",
+            "type": "integer"
+          },
+          "sample_rate_hz": {
+            "const": 16000,
+            "default": 16000,
+            "title": "Sample Rate Hz",
+            "type": "integer"
+          },
+          "channels": {
+            "const": 1,
+            "default": 1,
+            "title": "Channels",
+            "type": "integer"
+          },
+          "audio_url": {
+            "pattern": "^/api/v1/[A-Za-z0-9_/-]+$",
+            "title": "Audio Url",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": false,
+            "title": "Is Demo",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "title",
+          "original_filename",
+          "format",
+          "upload_bytes",
+          "duration_sec",
+          "original_sample_rate_hz",
+          "original_channels",
+          "audio_url"
+        ],
+        "title": "AudioRecord",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "invalid_request",
+              "unsupported_audio",
+              "upload_too_large",
+              "duration_exceeded",
+              "audio_decode_failed",
+              "meeting_not_found",
+              "result_not_ready",
+              "version_conflict",
+              "processing_failed",
+              "summary_failed",
+              "range_not_satisfiable",
+              "internal_error"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Details"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ProcessingStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "upload",
+              "audio",
+              "vad",
+              "asr",
+              "alignment",
+              "speaker",
+              "transcript",
+              "summary",
+              "done"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "partial_success",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary_status": {
+            "enum": [
+              "not_started",
+              "queued",
+              "processing",
+              "completed",
+              "failed",
+              "stale"
+            ],
+            "title": "Summary Status",
+            "type": "string"
+          },
+          "transcript_revision": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript Revision"
+          },
+          "summary_revision": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Revision"
+          },
+          "progress_percent": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Progress Percent"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "meeting_id",
+          "stage",
+          "status",
+          "summary_status",
+          "transcript_revision",
+          "summary_revision"
+        ],
+        "title": "ProcessingStatus",
+        "type": "object"
+      },
+      "Segment": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "start_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Sec"
+          },
+          "end_sec": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Sec"
+          },
+          "alignment_status": {
+            "enum": [
+              "aligned",
+              "failed"
+            ],
+            "title": "Alignment Status",
+            "type": "string"
+          },
+          "segment_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Segment Id",
+            "type": "string"
+          },
+          "speaker_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker Id"
+          },
+          "overlap": {
+            "default": false,
+            "title": "Overlap",
+            "type": "boolean"
+          },
+          "uncertain": {
+            "default": false,
+            "title": "Uncertain",
+            "type": "boolean"
+          },
+          "needs_review": {
+            "default": false,
+            "title": "Needs Review",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "start_sec",
+          "end_sec",
+          "alignment_status",
+          "segment_id",
+          "speaker_id"
+        ],
+        "title": "Segment",
+        "type": "object"
+      },
+      "Speaker": {
+        "additionalProperties": false,
+        "properties": {
+          "speaker_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Speaker Id",
+            "type": "string"
+          },
+          "label": {
+            "pattern": "^Speaker [1-9][0-9]*$",
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "speaker_id",
+          "label"
+        ],
+        "title": "Speaker",
+        "type": "object"
+      },
+      "SummaryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "source_segment_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Source Segment Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_id",
+          "text",
+          "source_segment_ids"
+        ],
+        "title": "SummaryItem",
+        "type": "object"
+      },
+      "SummaryResult": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "transcript_revision": {
+            "minimum": 1,
+            "title": "Transcript Revision",
+            "type": "integer"
+          },
+          "summary_revision": {
+            "minimum": 1,
+            "title": "Summary Revision",
+            "type": "integer"
+          },
+          "model_version": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "status": {
+            "const": "completed",
+            "default": "completed",
+            "title": "Status",
+            "type": "string"
+          },
+          "key_points": {
+            "items": {
+              "$ref": "#/$defs/SummaryItem"
+            },
+            "title": "Key Points",
+            "type": "array"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/$defs/SummaryItem"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "action_items": {
+            "items": {
+              "$ref": "#/$defs/ActionItem"
+            },
+            "title": "Action Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "transcript_revision",
+          "summary_revision",
+          "model_version",
+          "key_points",
+          "decisions",
+          "action_items"
+        ],
+        "title": "SummaryResult",
+        "type": "object"
+      },
+      "TranscriptResult": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "duration_sec": {
+            "exclusiveMinimum": 0,
+            "maximum": 3600,
+            "title": "Duration Sec",
+            "type": "number"
+          },
+          "model_version": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Model Version",
+            "type": "string"
+          },
+          "transcript_revision": {
+            "minimum": 1,
+            "title": "Transcript Revision",
+            "type": "integer"
+          },
+          "language": {
+            "const": "en",
+            "default": "en",
+            "title": "Language",
+            "type": "string"
+          },
+          "speakers": {
+            "items": {
+              "$ref": "#/$defs/Speaker"
+            },
+            "title": "Speakers",
+            "type": "array"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/$defs/Segment"
+            },
+            "title": "Segments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "duration_sec",
+          "model_version",
+          "transcript_revision",
+          "speakers",
+          "segments"
+        ],
+        "title": "TranscriptResult",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "audio": {
+        "$ref": "#/$defs/AudioRecord"
+      },
+      "processing": {
+        "$ref": "#/$defs/ProcessingStatus"
+      },
+      "transcript": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TranscriptResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "summary": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SummaryResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "audio",
+      "processing",
+      "transcript",
+      "summary"
+    ],
+    "title": "MeetingDetail",
+    "type": "object"
+  },
+  "ListRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "offset": {
+        "default": 0,
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "limit": {
+        "default": 20,
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+      }
+    },
+    "title": "ListRequest",
+    "type": "object"
+  },
+  "MeetingListResponse": {
+    "$defs": {
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "invalid_request",
+              "unsupported_audio",
+              "upload_too_large",
+              "duration_exceeded",
+              "audio_decode_failed",
+              "meeting_not_found",
+              "result_not_ready",
+              "version_conflict",
+              "processing_failed",
+              "summary_failed",
+              "range_not_satisfiable",
+              "internal_error"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Details"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "MeetingListItem": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "processing": {
+            "$ref": "#/$defs/ProcessingStatus"
+          }
+        },
+        "required": [
+          "meeting_id",
+          "title",
+          "processing"
+        ],
+        "title": "MeetingListItem",
+        "type": "object"
+      },
+      "ProcessingStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "result_schema_version": {
+            "const": "1.0.0",
+            "default": "1.0.0",
+            "title": "Result Schema Version",
+            "type": "string"
+          },
+          "meeting_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$",
+            "title": "Meeting Id",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "upload",
+              "audio",
+              "vad",
+              "asr",
+              "alignment",
+              "speaker",
+              "transcript",
+              "summary",
+              "done"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "partial_success",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary_status": {
+            "enum": [
+              "not_started",
+              "queued",
+              "processing",
+              "completed",
+              "failed",
+              "stale"
+            ],
+            "title": "Summary Status",
+            "type": "string"
+          },
+          "transcript_revision": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript Revision"
+          },
+          "summary_revision": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Revision"
+          },
+          "progress_percent": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Progress Percent"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ErrorResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "meeting_id",
+          "stage",
+          "status",
+          "summary_status",
+          "transcript_revision",
+          "summary_revision"
+        ],
+        "title": "ProcessingStatus",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "default": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/$defs/MeetingListItem"
+        },
+        "title": "Items",
+        "type": "array"
+      },
+      "total": {
+        "minimum": 0,
+        "title": "Total",
+        "type": "integer"
+      },
+      "offset": {
+        "minimum": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "limit": {
+        "maximum": 100,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "items",
+      "total",
+      "offset",
+      "limit"
+    ],
+    "title": "MeetingListResponse",
+    "type": "object"
+  },
+  "SummaryRetryRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "transcript_revision": {
+        "minimum": 1,
+        "title": "Transcript Revision",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "transcript_revision"
+    ],
+    "title": "SummaryRetryRequest",
+    "type": "object"
+  },
+  "ExportRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "format": {
+        "enum": [
+          "json",
+          "txt"
+        ],
+        "title": "Format",
+        "type": "string"
+      },
+      "transcript_revision": {
+        "minimum": 1,
+        "title": "Transcript Revision",
+        "type": "integer"
+      },
+      "summary_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Summary Revision"
+      }
+    },
+    "required": [
+      "format",
+      "transcript_revision"
+    ],
+    "title": "ExportRequest",
+    "type": "object"
+  },
+  "PublicConfig": {
+    "$defs": {
+      "AudioPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "enum": [
+                "wav",
+                "mp3",
+                "flac",
+                "m4a"
+              ],
+              "type": "string"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "input_channels": {
+            "items": {
+              "enum": [
+                1,
+                2
+              ],
+              "type": "integer"
+            },
+            "title": "Input Channels",
+            "type": "array"
+          },
+          "min_input_sample_rate_hz": {
+            "const": 8000,
+            "default": 8000,
+            "title": "Min Input Sample Rate Hz",
+            "type": "integer"
+          },
+          "max_input_sample_rate_hz": {
+            "const": 96000,
+            "default": 96000,
+            "title": "Max Input Sample Rate Hz",
+            "type": "integer"
+          },
+          "sample_rate_hz": {
+            "const": 16000,
+            "default": 16000,
+            "title": "Sample Rate Hz",
+            "type": "integer"
+          },
+          "channels": {
+            "const": 1,
+            "default": 1,
+            "title": "Channels",
+            "type": "integer"
+          },
+          "channel_policy": {
+            "const": "arithmetic_mean",
+            "default": "arithmetic_mean",
+            "title": "Channel Policy",
+            "type": "string"
+          },
+          "max_duration_sec": {
+            "const": 3600,
+            "default": 3600,
+            "title": "Max Duration Sec",
+            "type": "integer"
+          },
+          "max_upload_bytes": {
+            "const": 209715200,
+            "default": 209715200,
+            "title": "Max Upload Bytes",
+            "type": "integer"
+          },
+          "time_unit": {
+            "const": "seconds",
+            "default": "seconds",
+            "title": "Time Unit",
+            "type": "string"
+          },
+          "timeline": {
+            "const": "original_recording",
+            "default": "original_recording",
+            "title": "Timeline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formats",
+          "input_channels"
+        ],
+        "title": "AudioPolicy",
+        "type": "object"
+      },
+      "Data": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "const": "AMI",
+            "title": "Dataset",
+            "type": "string"
+          },
+          "local_root": {
+            "title": "Local Root",
+            "type": "string"
+          },
+          "partition_manifest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partition Manifest"
+          },
+          "split_unit": {
+            "const": "meeting_series",
+            "title": "Split Unit",
+            "type": "string"
+          },
+          "microphone_channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Microphone Channel"
+          }
+        },
+        "required": [
+          "dataset",
+          "local_root",
+          "partition_manifest",
+          "split_unit",
+          "microphone_channel"
+        ],
+        "title": "Data",
+        "type": "object"
+      },
+      "ModelSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "title": "Owner",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "development": {
+            "enum": [
+              "fine_tuning",
+              "training"
+            ],
+            "title": "Development",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owner",
+          "name",
+          "development"
+        ],
+        "title": "ModelSpec",
+        "type": "object"
+      },
+      "Models": {
+        "additionalProperties": false,
+        "properties": {
+          "asr": {
+            "$ref": "#/$defs/ModelSpec"
+          },
+          "speaker": {
+            "$ref": "#/$defs/ModelSpec"
+          },
+          "vad": {
+            "$ref": "#/$defs/ModelSpec"
+          }
+        },
+        "required": [
+          "asr",
+          "speaker",
+          "vad"
+        ],
+        "title": "Models",
+        "type": "object"
+      },
+      "Project": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "const": "MeetTrace",
+            "title": "Name",
+            "type": "string"
+          },
+          "language": {
+            "const": "en",
+            "title": "Language",
+            "type": "string"
+          },
+          "mode": {
+            "const": "uploaded_recording",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "mode"
+        ],
+        "title": "Project",
+        "type": "object"
+      },
+      "Summary": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "const": "C",
+            "title": "Owner",
+            "type": "string"
+          },
+          "provider": {
+            "const": "external_api",
+            "title": "Provider",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "require_source_segment_ids": {
+            "const": true,
+            "title": "Require Source Segment Ids",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "owner",
+          "provider",
+          "model",
+          "require_source_segment_ids"
+        ],
+        "title": "Summary",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "contract_version": {
+        "const": "1.0.0",
+        "title": "Contract Version",
+        "type": "string"
+      },
+      "result_schema_version": {
+        "const": "1.0.0",
+        "title": "Result Schema Version",
+        "type": "string"
+      },
+      "api_prefix": {
+        "const": "/api/v1",
+        "title": "Api Prefix",
+        "type": "string"
+      },
+      "project": {
+        "$ref": "#/$defs/Project"
+      },
+      "models": {
+        "$ref": "#/$defs/Models"
+      },
+      "audio": {
+        "$ref": "#/$defs/AudioPolicy"
+      },
+      "data": {
+        "$ref": "#/$defs/Data"
+      },
+      "summary": {
+        "$ref": "#/$defs/Summary"
+      },
+      "clustering_threshold": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Clustering Threshold"
+      }
+    },
+    "required": [
+      "contract_version",
+      "result_schema_version",
+      "api_prefix",
+      "project",
+      "models",
+      "audio",
+      "data",
+      "summary",
+      "clustering_threshold"
+    ],
+    "title": "PublicConfig",
+    "type": "object"
+  }
+}
