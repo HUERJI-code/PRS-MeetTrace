@@ -1,0 +1,79 @@
+# MeetTrace
+
+MeetTrace turns uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. This repository contains the project scaffold, team agreements and CI; application development and model training follow the implementation plan.
+
+Private repository: [HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/PRS-MeetTrace).
+
+## SECTION 1 PROJECT TITLE
+
+**MeetTrace: Speaker-labelled Meeting Transcription and Traceable Summaries**
+
+Pattern Recognition Systems Practice Module. Team size: three. Final submission: **31 October 2026**, according to the [course briefing](Miscellaneous/requirements/PRS-Practice-Module-7.0-FT.pdf). Group number and student details remain to be filled from the confirmed roster.
+
+## SECTION 2 EXECUTIVE SUMMARY
+
+The planned workflow is audio upload → VAD → ASR and speaker analysis → word-level alignment and attribution → transcript → source-linked summary → review, playback and export. Training and evaluation use an AMI subset whose partition will be documented before clips are generated.
+
+| Member | Model responsibility | Other work |
+| --- | --- | --- |
+| A, project initiator | Fine-tune Whisper small; evaluate WER | Shared data, alignment, backend and integration |
+| B | Fine-tune ECAPA-TDNN; evaluate DER and speaker count | Clustering and word-level speaker attribution |
+| C | Train lightweight VAD; evaluate Precision, Recall and F1 | React, summaries, playback, source links and export |
+
+## SECTION 3 CREDITS AND CONTRIBUTIONS
+
+Names and student IDs will be entered when the roster is confirmed. Each member supplies their own training, inference, baseline comparison, tests and report section. Contributions describe completed work. See [the full allocation](Miscellaneous/TEAM_WORK_ALLOCATION.md).
+
+## SECTION 4 VIDEO
+
+Submit one final **10–15 minute** presentation video covering the working system, methods and evaluation. Each member explains their model and results. See [Video/README.md](Video/README.md).
+
+## SECTION 5 USER AND DEVELOPER GUIDE
+
+Read [AGENTS.md](AGENTS.md), [project scope](Miscellaneous/PROJECT_SCOPE.md), [allocation](Miscellaneous/TEAM_WORK_ALLOCATION.md) and [GitHub workflow](Miscellaneous/GITHUB_WORKFLOW.md) first.
+
+```text
+MeetTrace/
+  .github/                 CI workflows, checks, regression tests and PR template
+  AGENTS.md                Shared project and agent instructions
+  Dataset/                 Local audio, labels, checkpoints and runtime files; ignored by Git
+  SystemCode/
+    config/                Shared example configuration
+    data/                  Dataset preparation code and manifests
+    backend/               One FastAPI service, owned and integrated by A
+    frontend/              React interface, owned by C
+    models/asr/            Whisper, owned by A
+    models/speaker/        ECAPA-TDNN, owned by B
+    models/vad/            VAD, owned by C
+    experiments/           Reproducible evaluation entries
+    tests/                 Application tests, added with implementation
+  ProjectReport/           Report outline, proposal, first presentation and figures
+  Video/                   Final presentation instructions
+  Miscellaneous/           Scope, allocation, contracts, development plan and course briefing
+```
+
+The scaffold checks require only Python 3.11+ and Git:
+
+```bash
+python -m unittest discover -s .github/scripts -p "test_*.py" -v
+python .github/scripts/check_repository.py
+```
+
+GitHub CI uses Python **3.11**, Node **22** and **npm**. It automatically enables Python tests or frontend lint/tests/build when implementation appears. Application launch commands will be added by the responsible member with the first implementation.
+
+## SECTION 6 REPORT
+
+Use [the report outline](ProjectReport/REPORT_OUTLINE.md). The [proposal](ProjectReport/Proposal/README.md) and [first presentation](ProjectReport/Presentations/README.md) are included as project references. Each member separately completes the required 1–2 page individual reflection and Peer Review.
+
+## SECTION 7 COLLABORATION MATERIALS
+
+- [Project scope](Miscellaneous/PROJECT_SCOPE.md)
+- [Team allocation and interface draft](Miscellaneous/TEAM_WORK_ALLOCATION.md)
+- [GitHub branches, PRs and CI](Miscellaneous/GITHUB_WORKFLOW.md)
+- [API contract draft](Miscellaneous/API_CONTRACT.md)
+- [Implementation plan](Miscellaneous/IMPLEMENTATION_PLAN.md)
+- [Submission checklist](Miscellaneous/SUBMISSION_CHECKLIST.md)
+- [Course coverage](ProjectReport/COURSE_MAPPING.md)
+- [Sources and scaffold adaptation](Miscellaneous/TEMPLATE_SOURCE.md)
+
+Routine development follows feature branch → English PR → CI → automatic squash merge → main CI. Drafts, stale branches, failed checks and changes to `.github/` are excluded from automatic merging. Automation changes are checked and merged by the agent after successful CI under the project owner's standing authorization.

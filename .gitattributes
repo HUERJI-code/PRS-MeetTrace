@@ -1,0 +1,17 @@
+* text=auto eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.geojson text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.png binary
+*.jpg binary
+*.mp4 binary

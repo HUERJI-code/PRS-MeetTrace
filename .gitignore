@@ -1,0 +1,59 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python and Node environments / generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+node_modules/
+dist/
+build/
+coverage/
+
+# Runtime data, datasets and trained weights
+/Dataset/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+SystemCode/backend/data/
+SystemCode/backend/uploads/
+SystemCode/datasets/
+SystemCode/models/**/datasets/
+SystemCode/models/**/runs/
+SystemCode/models/**/weights/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.webm
+
+# Locally prepared submission packages and confidential individual submissions
+member-github.txt
+IndividualSubmission/
+submission-dist/
+*.zip
+
+# Machine-specific files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,31 @@
+{
+  "project": {
+    "name": "MeetTrace",
+    "language": "en",
+    "mode": "uploaded_recording"
+  },
+  "models": {
+    "asr": {"owner": "A", "name": "Whisper small", "development": "fine_tuning"},
+    "speaker": {"owner": "B", "name": "ECAPA-TDNN", "development": "fine_tuning"},
+    "vad": {"owner": "C", "name": "lightweight neural VAD", "development": "training"}
+  },
+  "audio": {
+    "time_unit": "seconds",
+    "timeline": "original_recording",
+    "sample_rate_hz": null,
+    "max_duration_sec": null,
+    "max_upload_bytes": null
+  },
+  "data": {
+    "dataset": "AMI",
+    "local_root": "Dataset",
+    "partition_manifest": null,
+    "split_unit": "meeting_series"
+  },
+  "summary": {
+    "owner": "C",
+    "provider": "external_api",
+    "model": null,
+    "require_source_segment_ids": true
+  }
+}
