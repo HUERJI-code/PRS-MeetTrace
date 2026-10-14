@@ -11,3 +11,5 @@
 第4步test_meetings_http.py覆盖真实multipart/ASGI接收限额与关闭、原子登记、snapshot/query/状态、原录音Range及错误/取消FD关闭、坏数据和真实服务上传/重启持久化。内部seed的结果明确is_demo，HTTP不自动生成mock处理结果。
 
 第5步test_audio_preparation.py现场生成真实WAV/FLAC/MP3/M4A并运行实际PyAV子进程；覆盖时间/codec padding/编辑拒绝、降混、边界、失败cleanup、独立DB连接领取与恢复。默认CLI烟测改为真实WAV准备→重启复用normalized；旧synthetic HTTP fixture私下禁用runner保持明确模拟隔离。v1→v2迁移保留历史与失败rollback。Windows/Linux的Python3.11固定wheel解码测试不能缺codec skip；仅已有Windows无权限symlink测试可跳过。
+
+第6步test_shared_ami_data.py使用原创现场生成XML/PCM，覆盖完整16场离线prepare/缓存恢复/validate、真跨cwd CLI、ID/namespace/href/漏标签、源nonlexical坏时间明确保留、官方split/物理参与者泄漏、下载hash/截断/取消/FD、ZIP路径/重复/特殊文件/炸弹/碰撞、index绑定/错置/时长，以及Windows junction拒绝。真实16场AMI已在本地单独核验，不进入CI；新增测试不获取外部数据或模型。
