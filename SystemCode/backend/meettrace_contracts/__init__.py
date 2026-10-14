@@ -1,5 +1,5 @@
 """Public wire contracts only: no HTTP server, storage or inference."""
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args, get_origin
 from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
 
 ID = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")]
@@ -13,7 +13,18 @@ class Contract(BaseModel):
 
     @field_validator("*", mode="before")
     @classmethod
-    def reject_blank_text(cls, value):
+    def reject_blank_text(cls, value, info):
+        # Literal compares values (True == 1 == 1.0); enforce actual wire types.
+        annotation = cls.model_fields[info.field_name].annotation
+        def literal_type(candidate, declared):
+            origin = get_origin(declared)
+            if origin is Literal:
+                if type(candidate) not in {type(v) for v in get_args(declared)}:
+                    raise ValueError("literal requires its exact JSON/Python type")
+            elif origin is list and isinstance(candidate, list):
+                for element in candidate:
+                    literal_type(element, get_args(declared)[0])
+        literal_type(value, annotation)
         if isinstance(value, str) and not value.strip():
             raise ValueError("text must not be blank")
         return value
@@ -219,7 +230,7 @@ class ProcessingStatus(Wire):
             raise ValueError("failure requires an error")
         if self.status not in ("failed", "partial_success") and self.error is not None:
             raise ValueError("non-failure must not have an error")
-        if self.status == "partial_success" and (self.transcript_revision is None or self.summary_status != "failed"):
+        if self.status == "partial_success" and (self.transcript_revision is None or self.summary_status != "failed" or self.stage != "summary" or self.error.code != "summary_failed"):
             raise ValueError("partial success preserves a transcript after summary failure")
         if self.summary_status == "completed" and (self.transcript_revision is None or self.summary_revision is None):
             raise ValueError("completed summary requires both revisions")

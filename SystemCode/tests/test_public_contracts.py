@@ -124,3 +124,27 @@ def test_failed_alignment_requires_review_even_with_known_speaker():
     p=examples()['normal'].model_dump()
     p['transcript']['segments'][0].update(alignment_status='failed',start_sec=None,end_sec=None,needs_review=False)
     with pytest.raises(ValidationError): MeetingDetail.model_validate(p)
+
+@pytest.mark.parametrize('value', [True,1.0,'1'])
+@pytest.mark.parametrize('field', ['original_channels','channels'])
+def test_channel_literals_require_actual_integer(field,value):
+    p=examples()['normal'].model_dump();p['audio'][field]=value
+    with pytest.raises(ValidationError): MeetingDetail.model_validate(p)
+    with pytest.raises(ValidationError): MeetingDetail.model_validate_json(json.dumps(p))
+
+@pytest.mark.parametrize('field,value', [('sample_rate_hz',16000.0),('max_duration_sec',3600.0),('max_upload_bytes',209715200.0),('channels',True),('input_channels',[True,2]),('input_channels',[1.0,2]),('min_input_sample_rate_hz',8000.0),('max_input_sample_rate_hz',96000.0)])
+def test_policy_literals_require_actual_integer(field,value):
+    p=json.loads((ROOT/'SystemCode/config/project.example.json').read_text(encoding='utf-8-sig'));p['audio'][field]=value
+    with pytest.raises(ValidationError): PublicConfig.model_validate(p)
+    with pytest.raises(ValidationError): PublicConfig.model_validate_json(json.dumps(p))
+
+@pytest.mark.parametrize('value', [0,1,'true','True',1.0])
+def test_source_requirement_requires_actual_boolean(value):
+    p=json.loads((ROOT/'SystemCode/config/project.example.json').read_text(encoding='utf-8-sig'));p['summary']['require_source_segment_ids']=value
+    with pytest.raises(ValidationError): PublicConfig.model_validate(p)
+    with pytest.raises(ValidationError): PublicConfig.model_validate_json(json.dumps(p))
+
+@pytest.mark.parametrize('change', [{'error':{'code':'processing_failed','message':'wrong stage'}},{'stage':'done'},{'stage':'asr'}])
+def test_partial_success_requires_summary_stage_and_error(change):
+    p=examples()['summary_failed'].processing.model_dump();p.update(change)
+    with pytest.raises(ValidationError): ProcessingStatus.model_validate(p)
