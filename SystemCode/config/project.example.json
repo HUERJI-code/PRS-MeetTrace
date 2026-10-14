@@ -45,9 +45,9 @@
   "data": {
     "dataset": "AMI",
     "local_root": "Dataset",
-    "partition_manifest": null,
+    "partition_manifest": "SystemCode/data/ami.selected.json",
     "split_unit": "meeting_series",
-    "microphone_channel": null
+    "microphone_channel": "Array1-01"
   },
   "summary": {
     "owner": "C",

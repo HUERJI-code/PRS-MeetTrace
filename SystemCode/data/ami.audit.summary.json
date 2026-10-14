@@ -1,0 +1,455 @@
+{
+  "manifest_sha256": "b5688862f5bf137bab48f3d6c6ed5d64310276b335062fd31df92e795de11f36",
+  "purpose": "development_subset_not_full_benchmark",
+  "partition": "AMI scenario-only",
+  "channel": "Array1-01",
+  "meeting_count": 16,
+  "total_duration_sec": 29663.4749375,
+  "split_participant_counts": {
+    "train": 8,
+    "dev": 4,
+    "test": 4
+  },
+  "cross_split_participant_overlap": 0,
+  "series_complete": true,
+  "annotation_archive": {
+    "version": "1.6.2",
+    "url": "https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip",
+    "bytes": 22887865,
+    "sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+    "checksum_origin": "locally_observed_not_upstream",
+    "max_bytes": 33554432
+  },
+  "extracted_entry_count": 131,
+  "meetings": [
+    {
+      "meeting_id": "ES2002a",
+      "series_id": "ES2002",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2002a.wav",
+      "audio_sha256": "fd295e1f34beb418b4ec2919f5063d9c915cff0b6cd08db5c27a3f7a9e46db57",
+      "duration_sec": 1272.64,
+      "source_bytes": 40727594,
+      "source_sha256": "38887e3bf7b597fe348f3818e9fc9844d7a1e15382aab52e5316dc3228fb6c1d",
+      "lexical_words": 2600,
+      "source_events": 3218,
+      "transcription_segments": 277,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 841.6089999999991,
+      "invalid_nonlexical_event_times_excluded": [
+        {
+          "file": "words/ES2002a.B.words.xml",
+          "nxt_id": "ES2002a.B.words1587",
+          "source_raw_time": {
+            "starttime": "1109.39",
+            "endtime": "1107.09"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2002b",
+      "series_id": "ES2002",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2002b.wav",
+      "audio_sha256": "49f98d02441d2553e7f228fe89265d57251ee1a2d38f7ebc42874de4a56850d6",
+      "duration_sec": 2279.7546875,
+      "source_bytes": 72952194,
+      "source_sha256": "49f98d02441d2553e7f228fe89265d57251ee1a2d38f7ebc42874de4a56850d6",
+      "lexical_words": 6993,
+      "source_events": 8330,
+      "transcription_segments": 459,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 1975.3500000000004,
+      "invalid_nonlexical_event_times_excluded": [
+        {
+          "file": "words/ES2002b.A.words.xml",
+          "nxt_id": "ES2002b.A.words2346",
+          "source_raw_time": {
+            "starttime": "2134.66",
+            "endtime": "2133.06"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        },
+        {
+          "file": "words/ES2002b.C.words.xml",
+          "nxt_id": "ES2002b.C.words848",
+          "source_raw_time": {
+            "starttime": "2060.77",
+            "endtime": "2060.23"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        },
+        {
+          "file": "words/ES2002b.D.words.xml",
+          "nxt_id": "ES2002b.D.words2593",
+          "source_raw_time": {
+            "starttime": "2165.82",
+            "endtime": "2165.06"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2002c",
+      "series_id": "ES2002",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2002c.wav",
+      "audio_sha256": "b0a66c0af94d6f8aca17a1bfefdc58a5644e8ecd382166eb3e68fd149ef505ed",
+      "duration_sec": 2423.68,
+      "source_bytes": 77558826,
+      "source_sha256": "7bba40050ef197a039b2bb4e620d620cb7bdfa0e0623a0f34a9daa07d65bb6bc",
+      "lexical_words": 7774,
+      "source_events": 9042,
+      "transcription_segments": 542,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 2124.934,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2002d",
+      "series_id": "ES2002",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2002d.wav",
+      "audio_sha256": "332fca32d64459b9c0c9e800e937031067f2352fa88f6923e11d93b6c4167f08",
+      "duration_sec": 2624.170625,
+      "source_bytes": 83974526,
+      "source_sha256": "bd1bd85c245924707d3e5bc09ef5d94798ec87d6ef15deb4ab654ad16badbfc1",
+      "lexical_words": 7722,
+      "source_events": 9378,
+      "transcription_segments": 831,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 2117.850999999997,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2005a",
+      "series_id": "ES2005",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2005a.wav",
+      "audio_sha256": "59a785d1a0e5df2e878a6c4b05fd539f06b243b2ff345465387a65cd300b7279",
+      "duration_sec": 477.877375,
+      "source_bytes": 15292120,
+      "source_sha256": "59a785d1a0e5df2e878a6c4b05fd539f06b243b2ff345465387a65cd300b7279",
+      "lexical_words": 747,
+      "source_events": 943,
+      "transcription_segments": 91,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 261.56999999999994,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2005b",
+      "series_id": "ES2005",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2005b.wav",
+      "audio_sha256": "3e4d1186e9e6aec369abd52dd47c6d8c15c533476471e398621e835334778a99",
+      "duration_sec": 2313.2586875,
+      "source_bytes": 74024322,
+      "source_sha256": "3e4d1186e9e6aec369abd52dd47c6d8c15c533476471e398621e835334778a99",
+      "lexical_words": 6190,
+      "source_events": 7533,
+      "transcription_segments": 598,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 2091.7949999999973,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2005c",
+      "series_id": "ES2005",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2005c.wav",
+      "audio_sha256": "2956076e3c9e5214c13eb10256b27ef1c08296d161245aab6d6c00052e51e647",
+      "duration_sec": 2295.904,
+      "source_bytes": 73468972,
+      "source_sha256": "2956076e3c9e5214c13eb10256b27ef1c08296d161245aab6d6c00052e51e647",
+      "lexical_words": 6694,
+      "source_events": 8433,
+      "transcription_segments": 691,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 2089.389,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2005d",
+      "series_id": "ES2005",
+      "split": "train",
+      "audio_path": "prepared/ami-selected-v1/ES2005d.wav",
+      "audio_sha256": "deb2d04df863ced5bf217ce88ec4147512e1828b1186ed01c212323e84f25c6f",
+      "duration_sec": 1731.1786875,
+      "source_bytes": 55397762,
+      "source_sha256": "deb2d04df863ced5bf217ce88ec4147512e1828b1186ed01c212323e84f25c6f",
+      "lexical_words": 3797,
+      "source_events": 4976,
+      "transcription_segments": 485,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 1333.147,
+      "invalid_nonlexical_event_times_excluded": [
+        {
+          "file": "words/ES2005d.B.words.xml",
+          "nxt_id": "ES2005d.B.words1589",
+          "source_raw_time": {
+            "starttime": "1664.76",
+            "endtime": "1663.43"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        },
+        {
+          "file": "words/ES2005d.C.words.xml",
+          "nxt_id": "ES2005d.C.words1490",
+          "source_raw_time": {
+            "starttime": "1664.36",
+            "endtime": "1661.33"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2011a",
+      "series_id": "ES2011",
+      "split": "dev",
+      "audio_path": "prepared/ami-selected-v1/ES2011a.wav",
+      "audio_sha256": "eef59d96abe292a2b421b39d8ea8fea250210a9028bfe92758d58e51d18f9f7a",
+      "duration_sec": 1113.845375,
+      "source_bytes": 35643096,
+      "source_sha256": "eef59d96abe292a2b421b39d8ea8fea250210a9028bfe92758d58e51d18f9f7a",
+      "lexical_words": 2461,
+      "source_events": 3123,
+      "transcription_segments": 263,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 840.9979999999997,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2011b",
+      "series_id": "ES2011",
+      "split": "dev",
+      "audio_path": "prepared/ami-selected-v1/ES2011b.wav",
+      "audio_sha256": "9b194efd606e44b14f74845a90d9aa9f592d084d30f9ae312faf857866040ec6",
+      "duration_sec": 1581.269375,
+      "source_bytes": 50600664,
+      "source_sha256": "9b194efd606e44b14f74845a90d9aa9f592d084d30f9ae312faf857866040ec6",
+      "lexical_words": 4531,
+      "source_events": 5436,
+      "transcription_segments": 358,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 1301.1300000000008,
+      "invalid_nonlexical_event_times_excluded": [
+        {
+          "file": "words/ES2011b.C.words.xml",
+          "nxt_id": "ES2011b.C.words1604",
+          "source_raw_time": {
+            "starttime": "1548.18",
+            "endtime": "1547.89"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2011c",
+      "series_id": "ES2011",
+      "split": "dev",
+      "audio_path": "prepared/ami-selected-v1/ES2011c.wav",
+      "audio_sha256": "6bc15f79d36d630c681c640c6dedf51a19fd18ffda894f89804a380222f86e4c",
+      "duration_sec": 1616.064,
+      "source_bytes": 51714092,
+      "source_sha256": "6bc15f79d36d630c681c640c6dedf51a19fd18ffda894f89804a380222f86e4c",
+      "lexical_words": 4729,
+      "source_events": 5883,
+      "transcription_segments": 448,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 1370.6299999999997,
+      "invalid_nonlexical_event_times_excluded": [
+        {
+          "file": "words/ES2011c.A.words.xml",
+          "nxt_id": "ES2011c.A.words1345",
+          "source_raw_time": {
+            "starttime": "1611.87",
+            "endtime": "1611.62"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        },
+        {
+          "file": "words/ES2011c.C.words.xml",
+          "nxt_id": "ES2011c.C.words0",
+          "source_raw_time": {
+            "starttime": "78.122",
+            "endtime": "78.001"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        },
+        {
+          "file": "words/ES2011c.D.words.xml",
+          "nxt_id": "ES2011c.D.words1312",
+          "source_raw_time": {
+            "starttime": "1603.34",
+            "endtime": "1602.68"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ],
+      "invalid_nonlexical_segment_times_excluded": [
+        {
+          "file": "segments/ES2011c.C.segments.xml",
+          "nxt_id": "ES2011c.sync.496",
+          "source_raw_time": {
+            "transcriber_start": "78.122",
+            "transcriber_end": "78.001"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ]
+    },
+    {
+      "meeting_id": "ES2011d",
+      "series_id": "ES2011",
+      "split": "dev",
+      "audio_path": "prepared/ami-selected-v1/ES2011d.wav",
+      "audio_sha256": "5162f6d349a575c2461218b1be8c8aea436410da2c7bb58c654197136d213e4f",
+      "duration_sec": 1982.325375,
+      "source_bytes": 63434456,
+      "source_sha256": "5162f6d349a575c2461218b1be8c8aea436410da2c7bb58c654197136d213e4f",
+      "lexical_words": 4516,
+      "source_events": 5666,
+      "transcription_segments": 563,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 1514.3960000000009,
+      "invalid_nonlexical_event_times_excluded": [
+        {
+          "file": "words/ES2011d.A.words.xml",
+          "nxt_id": "ES2011d.A.words1809",
+          "source_raw_time": {
+            "starttime": "1977.02",
+            "endtime": "1975.96"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        },
+        {
+          "file": "words/ES2011d.C.words.xml",
+          "nxt_id": "ES2011d.C.words1238",
+          "source_raw_time": {
+            "starttime": "1955.32",
+            "endtime": "1954.41"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2004a",
+      "series_id": "ES2004",
+      "split": "test",
+      "audio_path": "prepared/ami-selected-v1/ES2004a.wav",
+      "audio_sha256": "6936edac5d0904fc5c4ab175546c5cc5366601fdc1b1e5183a6ea2c10f05d150",
+      "duration_sec": 1049.3546875,
+      "source_bytes": 33579394,
+      "source_sha256": "6936edac5d0904fc5c4ab175546c5cc5366601fdc1b1e5183a6ea2c10f05d150",
+      "lexical_words": 2614,
+      "source_events": 3258,
+      "transcription_segments": 283,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 820.2139999999996,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2004b",
+      "series_id": "ES2004",
+      "split": "test",
+      "audio_path": "prepared/ami-selected-v1/ES2004b.wav",
+      "audio_sha256": "8a58a53413f7a47a29f8bd4d1b49e42cd4874eecc0c3f023c28a4702ecb50d88",
+      "duration_sec": 2345.493375,
+      "source_bytes": 75055832,
+      "source_sha256": "8a58a53413f7a47a29f8bd4d1b49e42cd4874eecc0c3f023c28a4702ecb50d88",
+      "lexical_words": 6763,
+      "source_events": 7896,
+      "transcription_segments": 487,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 2061.0390000000016,
+      "invalid_nonlexical_event_times_excluded": [
+        {
+          "file": "words/ES2004b.A.words.xml",
+          "nxt_id": "ES2004b.A.words1260",
+          "source_raw_time": {
+            "starttime": "2329.81",
+            "endtime": "2329.68"
+          },
+          "reason": "annotation time reversed, nonfinite or outside audio"
+        }
+      ],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2004c",
+      "series_id": "ES2004",
+      "split": "test",
+      "audio_path": "prepared/ami-selected-v1/ES2004c.wav",
+      "audio_sha256": "dc11abf7f87d1ca14a4d08f31d2356ec06541a19bae63700d6e64951d69c0cb7",
+      "duration_sec": 2334.368,
+      "source_bytes": 74699820,
+      "source_sha256": "dc11abf7f87d1ca14a4d08f31d2356ec06541a19bae63700d6e64951d69c0cb7",
+      "lexical_words": 6968,
+      "source_events": 8103,
+      "transcription_segments": 521,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 2054.8450000000003,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    },
+    {
+      "meeting_id": "ES2004d",
+      "series_id": "ES2004",
+      "split": "test",
+      "audio_path": "prepared/ami-selected-v1/ES2004d.wav",
+      "audio_sha256": "f55f83cf1f563c460030bf2790849428a102c41f296c401cedfa1be96ab1f2f7",
+      "duration_sec": 2222.2906875,
+      "source_bytes": 71113346,
+      "source_sha256": "f55f83cf1f563c460030bf2790849428a102c41f296c401cedfa1be96ab1f2f7",
+      "lexical_words": 6134,
+      "source_events": 7632,
+      "transcription_segments": 667,
+      "nonlexical_missing_source_time_count": 0,
+      "lexical_word_vs_transcriber_segment_boundary_mismatches": 0,
+      "vad_reference_union_sec": 1789.358000000001,
+      "invalid_nonlexical_event_times_excluded": [],
+      "invalid_nonlexical_segment_times_excluded": []
+    }
+  ],
+  "limitations": [
+    "development subset; no full AMI benchmark claim",
+    "word timings are upstream forced alignment, not manual phonetic boundaries",
+    "VAD/speaker reference uses lexical-containing transcriber segments",
+    "nonlexical invalid times retained in reference and explicitly excluded",
+    "model-specific crops/training/inference remain later tasks"
+  ]
+}

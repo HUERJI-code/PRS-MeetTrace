@@ -12,7 +12,7 @@ Pattern Recognition Systems Practice Module. Team size: three. Final submission:
 
 ## SECTION 2 EXECUTIVE SUMMARY
 
-The planned workflow is audio upload → VAD → ASR and speaker analysis → word-level alignment and attribution → transcript → source-linked summary → review, playback and export. Training and evaluation use an AMI subset whose partition will be documented before clips are generated.
+The planned workflow is audio upload → VAD → ASR and speaker analysis → word-level alignment and attribution → transcript → source-linked summary → review, playback and export. Shared data preparation now freezes a scenario-only AMI development subset: ES2002/ES2005 for train, ES2011 for development and ES2004 for test, retaining every a/b/c/d meeting and using Array1-01 distant microphone audio. All 16 recordings and shared reference labels were prepared locally; see the [data guide](SystemCode/data/README.md) for source hashes, label semantics, audit and offline CLI. This is not a full benchmark or a model-training result.
 
 | Member | Model responsibility | Other work |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ python -m pip install -r SystemCode/backend/requirements.txt
 python SystemCode/backend/run.py
 ```
 
-The default address is `127.0.0.1:8000`. `/api/v1/health` reports the backend ready and processing capabilities not implemented; `/docs` and `/openapi.json` expose actual upload/query routes. Uploaded records remain queued until the later decoding/processing steps. The application lifespan initializes ignored local SQLite/file storage. Database health is checked; audio/model/summary processing remains not implemented.
+The default address is `127.0.0.1:8000`. `/api/v1/health` reports the backend ready and processing capabilities not implemented; `/docs` and `/openapi.json` expose actual upload/query routes. The dedicated runner decodes uploaded audio; successful records then wait at queued/vad for the later model pipeline. The application lifespan initializes ignored local SQLite/file storage. Database and decoder health are checked; model and summary processing remain unimplemented.
 
 ## SECTION 6 REPORT
 

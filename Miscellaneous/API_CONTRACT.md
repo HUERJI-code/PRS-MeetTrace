@@ -18,7 +18,7 @@
 
 16kHz mono 与 [Whisper 官方加载源码](https://github.com/openai/whisper/blob/main/whisper/audio.py)及 [SpeechBrain ECAPA 官方模型卡](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb)的输入兼容要求一致（2026-10-14 核验）。上传格式、60分钟和200MiB是项目工程选择；Whisper 的模型窗口不能解释为录音总时长限制。第5步使用固定PyAV18.1.0 wheel所带FFmpeg库真实验证/解码；无需系统FFmpeg CLI。具体容器编辑与编码兼容边界见后端README，不保证任意带这些扩展名的媒体均可处理。
 
-上传通道数不同于 AMI 麦克风选择。AMI 实际子集、房间麦克风通道与会议划分仍待数据步骤冻结；`data.microphone_channel`、`partition_manifest` 保持 `null`。对齐工具、VAD 结构/阈值、聚类阈值、摘要 API 型号与预算保持后续任务决策。
+上传通道数不同于 AMI 麦克风选择。第6步已冻结Scenario-only开发子集（train ES2002/ES2005、dev ES2011、test ES2004，各a/b/c/d）；`data.microphone_channel=Array1-01`，`data.partition_manifest=SystemCode/data/ami.selected.json`。仅填入既有配置字段值，19公共schema形状保持不变；真实准备与参考标签口径见[数据说明](../SystemCode/data/README.md)。对齐工具、VAD结构/阈值、聚类阈值、摘要API型号与预算保持后续任务决策。
 
 ## 对象与验证入口
 

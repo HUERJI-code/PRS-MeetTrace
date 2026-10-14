@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频解码/标准化runner已实现，模型pipeline仍未实现。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，模型pipeline仍未实现。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
@@ -93,7 +93,7 @@ ID 使用字符串；所有音频起止时间使用相对原录音开头的秒�
 
 | 数据对象 | 提供者与使用者 | 核心字段 | 关键约定 |
 | --- | --- | --- | --- |
-| **AudioRecord** | A 给 B/C | `meeting_id`、`audio_url`、`duration_sec`、`sample_rate_hz`、`channels`、`original_channels`、`is_demo` | 内部单声道与上传通道分开；AMI麦克风选择仍待定；处理状态单独使用ProcessingStatus |
+| **AudioRecord** | A 给 B/C | `meeting_id`、`audio_url`、`duration_sec`、`sample_rate_hz`、`channels`、`original_channels`、`is_demo` | 内部单声道与上传通道分开；AMI已冻结Array1-01单远场通道；处理状态单独使用ProcessingStatus |
 | **SpeechIntervals** | C 给 A/B | `meeting_id`、`duration_sec`、`intervals`、`model_version` | 每个区间有起止秒数；区间有序且合法；无语音时为空列表 |
 | **WordTimeline** | A 给 B | `meeting_id`、`duration_sec`、`transcript_revision`、`words`、`model_version`、`alignment_version` | 每个词有 `word_id`、`text`、起止时间、`alignment_status`；失败时间可空，不填零伪装成功 |
 | **SpeakerTimeline** | B 给 A/B | `meeting_id`、`duration_sec`、`speakers`、`intervals`、`model_version` | 区间包含 `speaker_id` 和时间；重叠说话可保留多个区间；人数由 speakers 长度得到，无语音时列表为空；聚类参数后续单独定义 |
@@ -217,3 +217,5 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 第1步字段对接：TranscriptResult 的 Segment 是多词片段，含 segment_id，不强制单一 word_id；词身份仅在 WordTimeline 的 word_id 中。未知/重叠/不确定归属必须 needs_review=true，uncertain/overlap 分别表明原因。AudioRecord.is_demo 明确模拟状态。后续模型输出统一使用契约规定字段。
 
 实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；audio/已实现；alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；第5步专用音频runner位于audio/，不执行模型pipeline。
+
+第6步共享数据现已冻结Scenario-only开发子集（train ES2002/ES2005、dev ES2011、test ES2004，各a/b/c/d）和Array1-01单远场输入；本地真实prepare/validate通过，B/C通过[数据reader](../SystemCode/data/README.md)读取reference和原时间轴并继承meeting split。VAD参考是含lexical的transcriber segment并集，speaker参考保留重叠；真实源13个坏nonlexical事件和1个坏nonlexical-only segment明确审计/排除。模型专用裁片仍由各模型负责人后续实现，端到端输入只有音频。

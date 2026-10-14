@@ -44,3 +44,11 @@ SQLite有序事务迁移/生命周期、会议内部Repository、服务器命名
 真实容器/帧验证、16k mono PCM16标准化与原时间轴/裁剪offset已实现；固定PyAV18.1.0和NumPy2.3.4 wheel，不依赖系统FFmpeg CLI。专用audio runner接入202后准备、并发token fencing、停止与旧queued恢复；成功停queued/vad，失败保存audio error，无模型pipeline。health.audio如实ready/not_ready，processing_ready=false。内部schema v2迁移，19公共schema/config/样例不变。
 
 本地验收包含4格式现场编码/解码、mono/stereo/静音/脉冲、AAC尾padding及编辑拒绝、采样量化映射、截断/边界/子进程cleanup、两套DB连接互斥、v1历史迁移与rollback、默认CLI真实上传→准备→重启不重复产物，以及既有HTTP/存储/契约与47项infra。兼容范围与失败/恢复边界见后端README；远程CI和合并结果以本次PR为准。不下载AMI/媒体/权重，不训练，不调用LLM，不实现VAD/ASR/speaker/完整编排。
+
+## A 第6步验收（2026-10-14）
+
+AMI Scenario-only开发子集及Array1-01单远场通道已冻结：train ES2002/ES2005、dev ES2011、test ES2004，完整16场。真实官方源已下载、hash冻结、完整解码和共享标注读取/核验；949237016bytes原音频、29663.4749375秒（约8.24h）、81233lexical words/7564segments，跨split物理参与者重合0。实际时长按PCM帧，不使用metadata名义duration。共享reference与audio-only推理索引明确分开，B/Creader和crop split继承可用，19公共schema形状不变。
+
+有界HTTPS下载/不可变缓存、selected-only安全ZIP读取、NXT namespace/href/ID/逐meeting physicalID、原秒时间轴与source provenance均可复查。13个上游nonlexical坏事件与1个nonlexical-only坏segment保留raw值并明确排除，不修造时间。VAD/speaker参考采用含lexical的transcriber segment；词时为上游forced alignment，非手工精确语音边界。口径、运行命令、真实统计和异常见[数据说明](../SystemCode/data/README.md)。
+
+离线测试现场创建原创小XML/PCM，不在CI联网或下载AMI/模型；本地验收包含真实16场prepare→复用→validate，以及公共契约/HTTP/存储/audio/共享数据和47infra回归。远程CI和合并以本次PR为准。本步没有模型专用crop、训练、forced alignment、推理、摘要API或完整pipeline；开发子集不代表完整AMI benchmark或模型效果。
