@@ -98,6 +98,6 @@ status：queued、processing、completed、partial_success、failed。stage：up
 
 CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检查的扩展结构；本次health没有实际数据库/模型检查，所有业务组件明确not_implemented。health200表示基础服务存活，不表示会议处理可用。没有额外探针或模拟业务路由。
 
-所有基础HTTP响应包含X-Request-ID。单个输入为1–64位字母数字/下划线/连字符且开头字母数字时沿用；其余生成req_加32位随机hex。错误body request_id与该头一致。404（未注册路径）和405返回invalid_request，405保留Allow；请求验证422返回invalid_request；意外500返回internal_error。HTTP异常其他合法码保留，4xx统一invalid_request、5xx统一internal_error，并保留适用headers；不回显任意detail、input/body/ctx或异常堆栈。
+所有基础HTTP响应包含X-Request-ID。单个输入为1–64位字母数字/下划线/连字符且开头字母数字时沿用；其余生成req_加32位随机hex。错误body request_id与该头一致。404（未注册路径）和405返回invalid_request，405保留Allow；请求验证422返回invalid_request；意外500返回internal_error。HTTP异常其他合法码保留，4xx统一invalid_request、5xx统一internal_error，并按大小写无关白名单仅保留Allow、WWW-Authenticate、Proxy-Authenticate、Retry-After、Accept-Patch、Accept-Post、Cache-Control、Vary；旧实体metadata/framing及其余headers丢弃，Content-Type和正确Content-Length由JSONResponse生成，X-Request-ID由外层边界决定；不回显任意detail、input/body/ctx或异常堆栈。
 
 当前入口默认127.0.0.1:8000，配置缺失/无效明确启动失败。运行命令、设置与日志/后台失败限制见[后端README](../SystemCode/backend/README.md)。业务接口状态仍以上方规划表为准，不据此宣称会议上传或处理已运行。

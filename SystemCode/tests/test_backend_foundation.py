@@ -311,3 +311,29 @@ def test_controlled_http_server_error_logged_at_error_level(status):
     assert record['event'] == 'request_failed' and record['status'] == status
     assert record['request_id'] == response.headers['x-request-id'] == 'http_failure_1'
     assert 'SENTINEL_SECRET' not in output.getvalue() and 'SENTINEL_SECRET' not in response.text
+
+@pytest.mark.parametrize('case', ['canonical','mixed'])
+def test_http_error_discards_stale_entity_metadata_and_framing(app,case):
+    headers={'Content-Type':'text/plain','Content-Length':'1','Content-Encoding':'gzip',
+             'Transfer-Encoding':'chunked','Content-Range':'bytes 0-0/1','Content-Disposition':'attachment',
+             'ETag':'old-entity','Last-Modified':'Wed, 01 Jan 2020 00:00:00 GMT',
+             'Digest':'sha-256=old','Trailer':'Digest','Connection':'keep-alive',
+             'Allow':'GET','WWW-Authenticate':'Bearer','Retry-After':'30',
+             'X-Request-ID':'stale_id','X-Entity-Secret':'PRIVATE_SECRET'}
+    if case == 'mixed':
+        headers={''.join(c.upper() if i%2 else c.lower() for i,c in enumerate(k)):v for k,v in headers.items()}
+    @app.get('/entity-header-test')
+    async def fail():
+        raise HTTPException(503,detail='PRIVATE_SECRET',headers=headers)
+    response=TestClient(app).get('/entity-header-test',headers={'x-request-id':'entity_1'})
+    assert response.status_code == 503
+    assert response.headers['content-type'] == 'application/json'
+    assert int(response.headers['content-length']) == len(response.content)
+    assert response.json()['code'] == 'internal_error'
+    assert response.json()['request_id'] == response.headers['x-request-id'] == 'entity_1'
+    for name in ('content-encoding','transfer-encoding','content-range','content-disposition','etag','last-modified','digest','trailer','connection','x-entity-secret'):
+        assert name not in response.headers
+    assert response.headers['allow'] == 'GET'
+    assert response.headers['www-authenticate'] == 'Bearer'
+    assert response.headers['retry-after'] == '30'
+    assert 'PRIVATE_SECRET' not in response.text

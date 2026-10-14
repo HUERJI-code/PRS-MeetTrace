@@ -42,7 +42,7 @@ python SystemCode/backend/run.py
 
 应用每实例独立logger，不修改root logger；JSON日志含方法、匹配的路由模板、状态、耗时和request_id。未知路由使用 `<unmatched>`，避免把路径参数或查询凭据写入日志。日志不记录body/authorization/header全集/原始异常/堆栈。入口关闭Uvicorn默认access log（其包含查询字符串），服务器异常日志过滤为安全通用消息。嵌入其他ASGI服务器时须同样禁用原始URL access logs；标准受支持启动方式为本文件命令。
 
-统一 ErrorResponse 用于422请求校验、HTTP异常（包括404/405）及500意外异常，不回显ValidationError中的input/body/ctx或HTTPException.detail。适用HTTP异常头（如Allow、WWW-Authenticate、Retry-After）保留，X-Request-ID由边界统一生成/覆盖。路由未实现返回404 invalid_request，不能误报为已经查询到会议。HTTP码保留真实语义。
+统一 ErrorResponse 用于422请求校验、HTTP异常（包括404/405）及500意外异常，不回显ValidationError中的input/body/ctx或HTTPException.detail。HTTP异常头按不区分大小写的白名单保留Allow、WWW-Authenticate、Proxy-Authenticate、Retry-After、Accept-Patch、Accept-Post、Cache-Control、Vary；其余头丢弃。原实体metadata（Content-Type/Length/Encoding/Range、ETag/Last-Modified等）及Transfer-Encoding/Trailer等framing不得沿用到新JSON错误body。JSONResponse决定正确JSON类型与字节长度，X-Request-ID由边界统一生成/覆盖。路由未实现返回404 invalid_request，不能误报为已经查询到会议。HTTP码保留真实语义。
 
 意外异常在尚未开始响应时返回500。Starlette在生成500后会再次抛出原始异常，外层边界阻止其进入服务器的原始堆栈日志。已开始的流式响应/后台任务失败无法撤回先前状态；记录request_failed并传播安全异常，不伪装为任务完成。这不是处理工作流或任务队列实现。
 

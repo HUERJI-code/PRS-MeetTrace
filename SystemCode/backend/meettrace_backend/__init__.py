@@ -8,6 +8,14 @@ from meettrace_contracts.health import CapabilityStatus, HealthCapabilities, Hea
 from .observability import RequestBoundary, app_logger
 from .settings import RuntimeSettings
 
+# Preserve only headers whose meaning survives replacement of an error body.
+# Entity metadata, framing/hop-by-hop and arbitrary extension headers are dropped.
+ERROR_PROTOCOL_HEADERS = frozenset({"allow", "www-authenticate", "proxy-authenticate", "retry-after",
+                                    "accept-patch", "accept-post", "cache-control", "vary"})
+
+def error_headers(headers):
+    return {name:value for name,value in (headers or {}).items() if name.lower() in ERROR_PROTOCOL_HEADERS}
+
 ERROR_RESPONSES = {status:{"model":ErrorResponse} for status in (404, 405, 422, 500)}
 
 class FoundationApp(FastAPI):
@@ -43,7 +51,7 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
                     "Request could not be completed." if exc.status_code < 500 else "Internal server error.")
         # Preserve protocol headers such as Allow, Retry-After, WWW-Authenticate.
         # Do not echo arbitrary exception detail (may include paths or credentials).
-        return error_response(request, exc.status_code, code, message, exc.headers)
+        return error_response(request, exc.status_code, code, message, error_headers(exc.headers))
 
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception):
