@@ -44,6 +44,12 @@ class RequestBoundary:
         self.logger = logger
 
     async def __call__(self, scope, receive, send):
+        if scope["type"] == "lifespan":
+            async def safe_lifespan_send(message):
+                if message["type"] in ("lifespan.startup.failed", "lifespan.shutdown.failed"):
+                    message = dict(message, message="MeetTrace persistence startup/shutdown failed; check runtime paths, storage ownership and database schema.")
+                await send(message)
+            return await self.application(scope, receive, safe_lifespan_send)
         if scope["type"] != "http":
             return await self.application(scope, receive, send)
         correlation = request_id(scope)

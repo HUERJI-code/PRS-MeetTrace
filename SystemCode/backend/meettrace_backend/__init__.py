@@ -1,4 +1,5 @@
 """One FastAPI application factory: health and shared HTTP infrastructure only."""
+from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
@@ -6,7 +7,8 @@ from starlette.responses import JSONResponse
 from meettrace_contracts import ErrorResponse
 from meettrace_contracts.health import CapabilityStatus, HealthCapabilities, HealthResponse
 from .observability import RequestBoundary, app_logger
-from .settings import RuntimeSettings
+from .settings import RuntimeSettings, StartupConfigurationError
+from .persistence import Database, Repository, FileStore
 
 # Preserve only headers whose meaning survives replacement of an error body.
 # Entity metadata, framing/hop-by-hop and arbitrary extension headers are dropped.
@@ -32,9 +34,31 @@ def error_response(request, status_code, code, message, headers=None):
 def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
     runtime = settings if settings is not None else RuntimeSettings.from_environment()
     config = runtime.public_config()  # fail explicitly before serving or allocating resources
-    app = FoundationApp(title="MeetTrace", version="1.1.0", debug=False,
+    database_path, storage_path = runtime.persistence_paths()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        database = None
+        try:
+            database = Database(database_path)
+            repository = Repository(database)
+            files = FileStore(storage_path, repository)
+        except Exception:
+            if database is not None:
+                database.close()
+            raise StartupConfigurationError("Persistence initialization failed; check paths, ownership and schema.") from None
+        app.state.database = database
+        app.state.repository = repository
+        app.state.files = files
+        try:
+            yield
+        finally:
+            database.close()
+
+    app = FoundationApp(title="MeetTrace", version="1.1.0", debug=False, lifespan=lifespan,
                         description="Backend foundation. Meeting processing endpoints are planned, not implemented.",
                         docs_url="/docs", redoc_url=None, openapi_url="/openapi.json", responses=ERROR_RESPONSES)
+    app.state.database = None
     app.state.public_config = config
     app.state.runtime_settings = runtime
     app.state.request_logger = app_logger(runtime.log_level)
@@ -62,7 +86,9 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
     @router.get("/health", response_model=HealthResponse, tags=["foundation"])
     async def health():
         missing = CapabilityStatus(state="not_implemented", detail="Not implemented in the backend foundation.")
-        return HealthResponse(capabilities=HealthCapabilities(database=missing, audio=missing, vad=missing,
+        database_ready = app.state.database is not None and app.state.database.ready()
+        db_status = CapabilityStatus(state="ready" if database_ready else "not_ready", detail="SQLite is available." if database_ready else "SQLite is not available.")
+        return HealthResponse(capabilities=HealthCapabilities(database=db_status, audio=missing, vad=missing,
                                                                asr=missing, speaker=missing, summary=missing))
 
     app.include_router(router)

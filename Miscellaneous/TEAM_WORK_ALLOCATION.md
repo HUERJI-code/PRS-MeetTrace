@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第2步后端基础入口已实现，会议业务服务尚未实现。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，会议业务服务尚未实现。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
@@ -77,12 +77,12 @@ A 负责集成和汇总；各模块的问题由对应负责人修复。B、C 不
 | --- | --- | --- |
 | `SystemCode/data/` 和数据清单 | A 维护共享划分，三人各自生成模型样本 | B 的说话人样本、C 的 VAD 标签引用同一清单，不覆盖划分 |
 | `SystemCode/models/asr/` | A | 保存 Whisper 微调配置、权重位置和评估入口 |
-| `SystemCode/models/vad/`、`backend/app/vad/` | C | 保存 VAD 标签准备、训练、推理、阈值配置和评估入口 |
+| `SystemCode/models/vad/`、`SystemCode/backend/meettrace_backend/vad/`（业务服务规划） | C | 保存 VAD 标签准备、训练、推理、阈值配置和评估入口 |
 | `SystemCode/models/speaker/` | B | 保存编码器训练、嵌入提取和模型说明 |
-| `SystemCode/backend/app/main.py`、公共配置、数据库、文件访问 | A | B、C 提供路由和服务，由 A 统一注册 |
-| `SystemCode/backend/app/audio/`、`alignment/`、`meetings/`、`pipeline/` | A | 维护输入、词时间、处理状态和结果版本 |
-| `SystemCode/backend/app/diarization/`、`transcript/` | B | 负责说话人区间与最终转写合并 |
-| `SystemCode/backend/app/summary/`、`exports/` | C | 从公共服务读取当前转写，不复制一套会议数据库 |
+| `SystemCode/backend/run.py`、`meettrace_backend.create_app`、公共配置、`meettrace_backend/persistence/` | A | B、C 提供路由和服务，由 A 统一注册 |
+| `SystemCode/backend/meettrace_backend/audio/`、`alignment/`、`meetings/`、`pipeline/` | A | 维护输入、词时间、处理状态和结果版本 |
+| `SystemCode/backend/meettrace_backend/diarization/`、`transcript/` | B | 负责说话人区间与最终转写合并 |
+| `SystemCode/backend/meettrace_backend/summary/`、`exports/` | C | 从公共服务读取当前转写，不复制一套会议数据库 |
 | `SystemCode/frontend/` | C | 展示 API 结果，所有时间以原录音为准 |
 | `SystemCode/experiments/` 与模块测试 | 各自负责 | A：WER/对齐/耗时；B：DER/人数；C：VAD/摘要/界面 |
 | `ProjectReport/`、`Video/` 与最终包 | A 汇总，三人提供 | 每人写自己的方法、实验、局限并讲解自己的部分 |
@@ -215,3 +215,5 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 课程技术覆盖由三人的实际实现共同支撑：监督训练与无监督聚类对应学习场景，VAD/Whisper/说话人编码器对应机器学习与深度学习，音频处理与会议内容理解对应智能感知与意义理解。最终报告使用可运行功能、模型对比和评估证据说明覆盖情况。
 
 第1步字段对接：TranscriptResult 的 Segment 是多词片段，含 segment_id，不强制单一 word_id；词身份仅在 WordTimeline 的 word_id 中。未知/重叠/不确定归属必须 needs_review=true，uncertain/overlap 分别表明原因。AudioRecord.is_demo 明确模拟状态。后续模型输出统一使用契约规定字段。
+
+实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；其余audio/alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。SQLite/文件服务未增加会议HTTP路由。

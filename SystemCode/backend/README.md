@@ -1,6 +1,6 @@
-# 共用后端：基础入口（第2步）
+# 共用后端：基础入口与持久化（第3步）
 
-一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前仅 `/api/v1/health`、`/docs`、`/openapi.json` 可用。SQLite/文件存储、上传/会议查询、音频解码、模型/摘要均未实现；规划接口不会返回模拟成功结果。
+一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前仅 `/api/v1/health`、`/docs`、`/openapi.json` 可用。SQLite/本地文件内部存储已实现，上传/会议HTTP查询、音频解码、模型/摘要尚未实现；规划接口不会返回模拟成功结果。
 
 ## 安装与启动
 
@@ -24,7 +24,7 @@ Linux/macOS 激活 `.venv/bin/activate` 后执行同一安装和启动命令。�
 - Swagger UI：`http://127.0.0.1:8000/docs`
 - 实际 OpenAPI：`http://127.0.0.1:8000/openapi.json`
 
-健康检查返回 `backend=ready`、`processing_ready=false`，database/audio/vad/asr/speaker/summary 全为 `not_implemented`。这表示基础服务存活，不表示会议处理可用。文档 UI 的前端资源使用 FastAPI 默认 CDN；读取 `/openapi.json` 或 health 无需外网。
+健康检查返回 `backend=ready`、`processing_ready=false`，database在实际连接/schema可用时为ready，其余audio/vad/asr/speaker/summary为not_implemented。这表示基础服务存活，不表示会议处理可用。文档 UI 的前端资源使用 FastAPI 默认 CDN；读取 `/openapi.json` 或 health 无需外网。
 
 ## 配置与日志
 
@@ -36,7 +36,7 @@ $env:MEETTRACE_LOG_LEVEL='INFO'
 python SystemCode/backend/run.py
 ```
 
-相对配置路径始终以仓库根解析，绝对路径也支持。日志级别只接受 DEBUG/INFO/WARNING/ERROR，缺省 INFO。空路径/非法级别、文件缺失/不可读、JSON或公共字段不合法都明确拒绝启动；错误只说明原因类别，不输出输入值、路径、秘密或堆栈。没有配置失败回退，也不创建数据库/文件存储。
+相对配置路径始终以仓库根解析，绝对路径也支持。日志级别只接受 DEBUG/INFO/WARNING/ERROR，缺省 INFO。空路径/非法级别、文件缺失/不可读、JSON或公共字段不合法都明确拒绝启动；错误只说明原因类别，不输出输入值、路径、秘密或堆栈。没有配置失败回退；公共配置通过后，lifespan初始化数据库/文件存储。
 
 每个 HTTP 请求响应带 `X-Request-ID`。唯一传入值为1–64字符，开头字母数字，后续字母数字/下划线/连字符则沿用；缺失、重复或不合法生成 `req_` 加32位随机十六进制。错误body的 request_id 与响应头一致。请求ID只用于关联日志，不代表认证或幂等。
 
@@ -48,7 +48,7 @@ python SystemCode/backend/run.py
 
 ## B/C 对接与验证
 
-通过 `from meettrace_backend import create_app` 获取同一个应用，用 `app.include_router(router)` 注册后续路由，不另建应用。已验证配置位于 `app.state.public_config`，请求ID位于 `request.state.request_id`。探针/错误测试路由只存在tests。内部服务与生命周期资源等到对应模块实现。
+通过 `from meettrace_backend import create_app` 获取同一个应用，用 `app.include_router(router)` 注册后续路由，不另建应用。已验证配置位于 `app.state.public_config`，请求ID位于 `request.state.request_id`。探针/错误测试路由只存在tests。当前repository/files已接入lifespan并提供内部存储；其余音频/模型/摘要服务与资源按对应后续模块实现。
 
 公共 DTO 使用 `meettrace_contracts`；摘要调用 `validate_summary`，导出调用 `validate_export`。既有DTO/配置保持1.0.0；新增HealthResponse单独使用1.1.0，OpenAPI info.version=1.1.0。类型结构schema与Python跨对象校验边界见[契约](../../Miscellaneous/API_CONTRACT.md)。
 
@@ -61,3 +61,45 @@ python -m meettrace_contracts.examples
 ```
 
 测试保留83项第1步契约校验，新增基础HTTP/配置/日志/关联ID、既有1.0.0结构hash回归与真实uvicorn进程跨cwd烟测。测试只用127.0.0.1，烟测退出时停止子进程，不下载音频/模型、不调用收费 API。CI依赖包含固定runtime与TestClient依赖；不允许零测试。Windows沙箱若阻止asyncio本地socketpair，需要授予测试进程本地网络执行权限；临时目录不可写时把TEMP/TMP指向自己的可写目录。
+
+## 第3步：SQLite与文件存储
+
+启动生命周期现建立标准库sqlite3连接、按序迁移并打开内部Repository/FileStore；退出关闭连接。工厂create_app本身只验证配置路径，不创建资源；必须执行ASGI lifespan才能提供数据库能力。health的database在真实schema/FK检查通过时为ready，损坏或关闭则not_ready；audio/VAD/ASR/speaker/summary仍not_implemented，processing_ready仍false。新增存储不改变1.0.0公共DTO、配置和1.1.0 health结构。
+
+默认位置（均以仓库根解析并被Git忽略）：
+
+```text
+Dataset/runtime/meettrace.sqlite3
+Dataset/runtime/meetings/.owner
+Dataset/runtime/meetings/{meeting_id}/original/{server_uuid}.bin
+Dataset/runtime/meetings/{meeting_id}/processed/{server_uuid}.bin
+Dataset/runtime/meetings/{meeting_id}/exports/{server_uuid}.bin
+```
+
+可设置MEETTRACE_DATABASE_PATH和MEETTRACE_STORAGE_PATH，相对路径始终以仓库根解析。数据库不能放在meetings root内部；路径中的已有symlink/Windows junction/reparse point拒绝。空/非法路径、未知/未来DB版本、无版本非空库、残缺或改变DDL的伪版本库、root所有权冲突均安全失败，不重置已有库。运行目录需由服务独占管理；不支持另一个本地进程恶意替换目录/链接的权限边界，不把用户原filename用于任何真实路径。数据库与存储root互相绑定，换位置/恢复备份需离线迁移与重新核对所有权，不能直接改一个路径绕过校验。
+
+内部入口为app.state.repository和app.state.files（仅lifespan内），B/C无需单独连接SQLite。Repository支持create_meeting/get_meeting/list_meetings、save_audio、save_status/get_status和save_result/get_result。FileStore支持save_file/get_file/open_file/reconcile。没有新增上传或会议HTTP路由；这些方法供第4步和后续内部模块使用。
+
+```python
+import io
+meeting_id = app.state.repository.create_meeting("Meeting", "client-original.wav")
+record = app.state.files.save_file(meeting_id, "original", io.BytesIO(b"small test bytes"))
+# This raw record has no decoded AudioRecord yet. Decoder comes in step 5.
+status = app.state.repository.get_status(meeting_id)
+# After decoding: save_audio(validated_audio_record), then save_result(...).
+# Version writes require the exact current transcript AND summary revision, or None.
+app.state.repository.save_result("transcript", transcript,
+    expected_transcript=None, expected_summary=None)
+```
+
+raw会议记录含ID/title/原filename/时区ISO8601 created_at/ProcessingStatus；解码前audio为None，不伪造duration、采样率或AudioRecord。分页按created_at降序、meeting_id按二进制升序；ID格式采用公共校验并拒绝Windows保留设备名/大小写重复。文件DB记录仅file_id、meeting_id、kind、相对路径、大小和SHA256；音频字节不作为SQLite BLOB。
+
+原始文件每会议一个且不可覆盖；processed/exports可保存多个UUID产物。所有临时/最终真实文件名由服务器生成，original_filename仅元数据。save_file按最多64KiB读取，默认/最大200MiB，空文件和超限拒绝；允许调用方选择更小max_bytes。先独占创建临时文件、flush/fsync，再同文件系统硬链接发布（需支持hard link，不支持则明确失败），之后DB登记；不使用replace覆盖。读取核验路径归属、文件大小/哈希，拒绝跨会议读取或损坏metadata。
+
+SQLite schema version=1，用PRAGMA user_version标记，逐条execute迁移及版本更新在同一事务，不使用隐式提交的executescript。外键/唯一约束、BEGIN IMMEDIATE写事务与10秒busy timeout保证初始化/写版本互斥；读事务保持一致快照。实现选择依据：[Python sqlite3事务文档](https://docs.python.org/3.11/library/sqlite3.html)、[SQLite事务说明](https://www.sqlite.org/lang_transaction.html)。写入可能因锁超时失败，不静默覆盖或无限等待。
+
+result种类为transcript/summary/vad/words/speaker，payload为经公共Pydantic验证的JSON TEXT。save/read核验会议ID和原录音duration；AudioRecord还核验title、original_filename、原文件字节数及服务器推导audio_url。转写revision严格递增且不可覆盖，新转写与current pointer/status同事务保存；旧摘要保留历史但current清空、summary_status=stale。摘要revision按历史单调递增，必须绑定当前转写并验证来源；get_result指定revision可读历史，当前查询拒绝旧摘要。save_status也要求当前版本CAS；摘要失败状态保留转写。没有自动处理、重试或任务编排。
+
+文件系统和SQLite**不是同一事务**。每次写文件/发布/DB登记及reconcile共享同一SQLite写锁，恢复不会删除另一连接正在写入的文件。普通异常回滚DB并仅清理本次成功创建的临时/新文件；UUID碰撞不会删除既有文件。进程崩溃可能留下.part或已发布但未登记的.bin。启动和显式reconcile只在已核对root所有权且拿到DB写锁后，清理服务器命名空间中的未登记.part/UUID.bin；保留未知命名文件。已有登记文件丢失/损坏则拒绝启动/读取，不删除DB记录；需停止所有实例、恢复匹配文件/DB备份并核对哈希。硬件掉电持久性、网络文件系统和服务目录外部恶意并发修改不在首版保证内；没有宣称跨系统全原子。
+
+测试新增重启/真实字节哈希/无BLOB、迁移回滚/并发、版本CAS与历史、错误引用/坏JSON、分页tie、文件失败/碰撞/恢复、隔离和路径链接、lifespan及真实CLI启动失败脱敏。Windows无symlink权限时该实测跳过，Linux CI执行；既有18模型schema hash保持。所有DB和小文件测试使用临时位置；现有真实run.py烟测显式覆盖DB/storage路径，不写默认Dataset。
