@@ -43,3 +43,15 @@ WhisperAsrService(runtime)符合AsrService：Recording/预测SpeechIntervals/Con
 test_whisper_baseline.py用原创PCM/stub覆盖配置、hash/download错误/取消/恢复/碰撞、normalizer/S/D/I/corpus、reference顺序、窗口拼接、adapter量化/无词时间、取消无晚发布。CI不接触模型/AMI。
 
 Runtime设置进程级torch随机种子、deterministic algorithms、TF32与CUBLAS_WORKSPACE_CONFIG；同进程其它模型使用者须评估这些固定全局设置。
+
+## 独立漏词诊断（reference-assisted）
+
+`run_audit.py`只检查冻结v2开发基线，保留原预测与评分，不作为新端到端benchmark。先绑定已提交基线summary、预测/reference canonical hash、config/revision、样本/时长/38+53+54+67窗，再核验原音频/标准音频身份与全部lexical源XML事件。逐token保留NXT ID、原事件/归一化part、agent与上游forced-alignment时间；hyp只标chunk，不伪造词时间。全局最短编辑路径的删除归因可能随重复/重叠词平移。
+
+```powershell
+.venv/Scripts/python.exe SystemCode/models/asr/run_audit.py --output Dataset/runs/asr/chosen-new-audit --decode --native-timestamps
+```
+
+不加`--decode`仅生成既有预测的诊断和PCM摘录，不加载模型。`--decode`对预声明样例运行原窗、前后移5秒的30秒窗、删除run附近15秒窗；末端clamp后的真实样本偏移单独记录。`--native-timestamps`还在相同原窗试验Whisper原生时间token与窗内seek，属于不同解码协议，不是forced word alignment；模型预测segment时间可超过输入，不作为可靠词时间。所有输入<=30秒，不提供任何reference prompt。样例按每场最大D窗、最长连续D run起点窗、至少30参考词的最小D/ref控制窗选择，稳定平局取最早并去重；因此是参考辅助离线诊断，不能据此估计corpus提升。
+
+新ignored输出含212窗统计、逐token映射/编辑路径、原样PCM摘录及hash/逐秒能量、每个实际span自己的参考子集与诊断评分、escaped `index.html`音频控件、运行源码hash/config/依赖。overlap指不同agent lexical-word时间正交集，非包含停顿的segment交集；boundary_2sec仅包括真实内部30秒切点，不含录音起点。能量不等于语音/可懂度，未进行主观听音。所有span评分及对原D token的equal-path匹配仅为诊断，不替换45.6376%历史基线。输出必须新目录；失败/取消保留部分证据和best-effort failure.json，不发布成功summary。CI仅用原创合成PCM/reference/stub测试，不读取AMI/权重或使用GPU。
