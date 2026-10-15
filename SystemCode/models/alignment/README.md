@@ -45,3 +45,5 @@ dev 在发布所有 WordTimeline后才可另做 reference 诊断；参考词时�
 `test_ctc_alignment.py` 用原创 PCM/logits/stub、独立枚举路径 oracle 验证最优分数与 collapse、重复字、checkpoint/tie、全局网格、失败门槛、OOV/空/极短、身份/hash/取消/坏输出、输入预检、reference正文隔离与部分失败无summary。普通 CI 不下载权重、运行GPU或读取AMI。
 
 正式四场dev结果与局限见[实验报告](../../experiments/ctc-word-alignment-dev.md)及[脱敏汇总](../../experiments/ctc-word-alignment-dev.summary.json)：13307原词、5530候选/7777failed，13个候选完全偏离其native来源窗（最大12.14246875秒）。这不是词时间准确率；ASR WER保持38.0598%。
+
+另有显式[来源窗A/B对照实验](WINDOW_COMPARISON.md)：同模型/门槛，以完整RF支持的来源窗限制DP，以及真实原窗PCM裁片两臂分离比较；不自动替换本v1服务。使用独立run_window_comparison.py infer/diagnose，预测全部发布后才能另读reference作诊断。

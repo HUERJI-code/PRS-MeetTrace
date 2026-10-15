@@ -7,3 +7,5 @@ A 负责 WER、对齐和系统耗时；B 负责 DER、人数及词级归属；C 
 模型选择在验证集完成。普通 PR CI 不运行全量训练、下载 AMI 或调用付费摘要服务。
 
 A第9步固定CTC对齐服务与完整native-ASR开发集词时间候选记录见[实验报告](ctc-word-alignment-dev.md)及[脱敏数字/hash](ctc-word-alignment-dev.summary.json)。原字词保持，failed双null；候选覆盖率不是边界准确率，WER不变。
+
+固定ASR原30秒来源窗的A/B对照见[对照报告](ctc-source-window-comparison.md)及[脱敏汇总](ctc-source-window-comparison.summary.json)。未支持提高候选覆盖率的假设，默认v1保持；匹配参考长尾与共同/新增/丢失分组需同时解读。

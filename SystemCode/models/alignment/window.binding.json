@@ -1,0 +1,16 @@
+{
+  "baseline_report_file_sha256": "d41b1e67e34c293e34bf802aadfbe452593cbcde427020337c3e887a00aeafbd",
+  "baseline_summary_file_sha256": "cf63aad0481688423ef1938a2f7ec1365c865d3fa0529629581edfba56b53928",
+  "v1_source_sha256": {
+    "dev.binding.json": "d00ec36fef7628263fcc2de650bf24fe64ac1501544b4798386a26126ce05223",
+    "meettrace_alignment/__init__.py": "c223987727eac474b0679b4f4c8c3b219d8271815b44b5cf4a0a87fc11dc4353",
+    "meettrace_alignment/artifacts.py": "81836c344328a03d536f545dd4186a3b8872d24a3b888f85ae82aedbd58b732a",
+    "meettrace_alignment/cli.py": "acf6492c216d4e6079671ce27ef1c9e60dc2b1d71af4a5446602aacfd26140e9",
+    "meettrace_alignment/config.py": "c1ec618b08f794032b9ff3038e3b6734207eb9c6543829c62ab619920ac30829",
+    "meettrace_alignment/ctc.py": "5103b7d54a41c31edc853fc27842a4d6864767512949fad7249184e52f345a10",
+    "meettrace_alignment/dev.py": "06a84ac0b59bccdf6cd12520a015fb516582bdeb0d9a982a2def74c8cf99d498",
+    "meettrace_alignment/runtime.py": "5c1f6ff7473c9a5a2c4d1151af1e84315759ab78ee2c07d31077b0c8b3a5e787",
+    "model.lock.json": "c8d526139e4e2daa85aa6fb9c52a65733a0ff530c19950b4998b5e035a62d56f",
+    "run.py": "320dd585142c26c44b4ddb204f1b9ebd579c3f60e4ca690787e19e1396bef0ea"
+  }
+}
