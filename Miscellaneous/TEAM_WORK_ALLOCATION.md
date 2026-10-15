@@ -225,3 +225,7 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 第8步新增独立Whisper small预训练基线与Recognition适配，见ASR模块README；服务未注册进HTTP生命周期，真实全流程仍待后续任务。19个公共schema/config形状保持不变。
 
 首轮Whisper微调由A在独立experiments包实现，见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)；仅优化架构原本可训练参数，保留固定位置编码，现阶段不改变B/C服务或公共HTTP模型状态。
+
+## A 最佳FT权重的独立下游验证
+
+首轮最优epoch1权重已在独立experiment重跑全部4dev native ASR，并以固定Robust全场概率/全局CTC和原质量门槛对照原native文字。WER改善但候选比例57.5487%→50.7902%，来源窗异常19→2，仍有自动参考长尾；不切换B/C输入契约或默认HTTP模型。协议、分母变化、所有坏case和独立proof见[报告](../SystemCode/experiments/ft-native-robust-global-v1.md)。test未访问，未追加训练/调门槛。

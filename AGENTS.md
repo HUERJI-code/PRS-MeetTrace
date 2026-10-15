@@ -70,3 +70,7 @@
 ## 首轮Whisper微调试验
 
 独立实现位于SystemCode/experiments/meettrace_whisper_finetune及run_whisper_finetune.py，见[运行与边界](SystemCode/experiments/whisper-finetune-v1.md)。仅现有8场train准备监督样本，固定native协议全4dev选checkpoint，test不碰；本次已通过主审clean exact-head freeze、checkpoint0新wrapper parity与前三update独立核验，再同run显式resume完成。已完成3epoch/198updates，4dev最优epoch1 WER30.0305%，epoch2/3为32.3490%/31.7145%；test未使用，替换/插入上升与no-timestamp训练/native时间戳推理错配见报告；原ASR/alignment执行源码、公共19schema/配置和普通HTTP queued/vad、processing_ready=false保持。
+
+## 最佳FT文字与Robust全局对齐
+
+独立`meettrace_ft_alignment`已在clean freeze `1da86ae`完成4dev/212窗ASR真实重跑、fresh Robust全场概率控制与双臂global CTC；全部原native公开词/字符/CTC精确复现，参考仅在完整预测后诊断。WER38.0598%→30.0305%，候选7658/13307（57.5487%）→8195/16135（50.7902%），来源窗异常19→2/max54.8975→10.1025秒；候选比例下降且自动参考仍有长尾，不替换默认模型/门槛/HTTP。见[报告](SystemCode/experiments/ft-native-robust-global-v1.md)。17项新增原创离线测试、690通过/2Windows skip及6份主审独立proof已完成；历史run loader只接受原clean执行HEAD，后续报告HEAD不伪装原freeze。

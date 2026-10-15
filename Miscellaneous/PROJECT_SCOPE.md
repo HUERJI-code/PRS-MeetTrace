@@ -21,7 +21,7 @@
 
 ## 当前阶段
 
-2026-10-14 已建立项目目录与 CI；A 第1步已冻结公共配置、DTO/schema、HTTP设计和模拟样例，提供离线验证。第2步已建立单一FastAPI基础服务，实际支持health、文档和OpenAPI；第3步已实现SQLite/文件存储及内部结果版本保存，health真实核验数据库；会议处理能力仍未实现。第4步已提供HTTP上传/常用查询与有条件原录音读取；第5步已实现真实解码/标准化及专用runner，成功保持queued/vad，失败记录audio阶段错误；第6步已真实准备16场AMI房间录音及共享标注/index，第7步已增加内部服务契约、显式编排/版本和模拟CLI，第8步独立Whisper/native开发基线、第9步独立CTC词对齐已实现；首轮独立Whisper微调代码已落库，实际训练和效果尚待受控运行记录，完整HTTP模型生命周期仍未实现。应用、数据准备、三个模型训练和模型效果评估按[实施计划](IMPLEMENTATION_PLAN.md)推进。
+2026-10-14 已建立项目目录与 CI；A 第1步已冻结公共配置、DTO/schema、HTTP设计和模拟样例，提供离线验证。第2步已建立单一FastAPI基础服务，实际支持health、文档和OpenAPI；第3步已实现SQLite/文件存储及内部结果版本保存，health真实核验数据库；会议处理能力仍未实现。第4步已提供HTTP上传/常用查询与有条件原录音读取；第5步已实现真实解码/标准化及专用runner，成功保持queued/vad，失败记录audio阶段错误；第6步已真实准备16场AMI房间录音及共享标注/index，第7步已增加内部服务契约、显式编排/版本和模拟CLI，第8步独立Whisper/native开发基线、第9步独立CTC词对齐已实现；首轮独立Whisper微调已完成3epoch/198updates、完整4dev最优epoch1 WER30.0305%，最佳权重与Robust全局对齐独立对照也已完成，完整HTTP模型生命周期仍未实现。应用、数据准备、三个模型训练和模型效果评估按[实施计划](IMPLEMENTATION_PLAN.md)推进。
 
 ## 待确定技术选项
 
@@ -38,3 +38,7 @@ SystemCode/models/alignment提供固定英语预训练Wav2Vec2 CTC依赖的获�
 ## 首轮Whisper微调实现范围
 
 独立监督训练/安全checkpoint与resume、native同协议dev评估和显式模型身份实现见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)。固定train ES2002/ES2005、dev ES2011，test ES2004不触碰；保留checkpoint0，不预设效果提升。已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（基线38.0598%）；后两轮未改善，test未使用，HTTP仍未集成。
+
+## 最佳Whisper权重与固定Robust全局对照
+
+四场dev/212窗真实ASR重跑及fresh Robust全场概率/原native精确控制已完成，执行与后置诊断全程clean freeze1da86ae；test未使用。WER38.0598%→30.0305%，候选7658/13307（57.5487%）→8195/16135（50.7902%），source-disjoint19→2。自动参考尾部减少但仍存在，coverage不是时间准确率，默认服务与门槛保持。见[报告](../SystemCode/experiments/ft-native-robust-global-v1.md)。
