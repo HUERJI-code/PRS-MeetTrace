@@ -54,3 +54,7 @@ dev 在发布所有 WordTimeline后才可另做 reference 诊断；参考词时�
 ## 当前模型与Robust-Libri对照
 
 显式固定模型对照位于[独立实验入口](../../experiments/meettrace_robust_alignment/README.md)，正式结果见[对照报告](../../experiments/ctc-robust-libri-comparison.md)。使用同ASR文字/CTC/质量门槛，先107固定词的81来源窗、再四场全局dev；coverage上升同时保留新增偏离与候选损失，不自动替换本v1默认服务或改变历史identity。
+
+## Robust原来源窗与19例偏移审计
+
+后续唯一[原native来源窗实验](../../experiments/meettrace_source_alignment/README.md)重建全部19例全局越源证据，再固定125词/86窗、完整212窗/13307词；使用原Robust Runtime/CTC/门槛，独立版本，不替换本v1默认。完整收益/参考近候选损失、重复实例歧义及后续转向Whisper微调的理由见[审计与对照报告](../../experiments/ctc-native-source-robust.md)和[安全汇总](../../experiments/ctc-native-source-robust.summary.json)。来源containment为构造性质，不是准确率；真实文本/PCM仅在ignored Dataset，未人工回听。
