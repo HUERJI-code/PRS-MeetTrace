@@ -185,3 +185,27 @@ def test_legacy_identity_and_nineteen_metadata_preserved():
     assert len(fixed)==125 and len({(r['meeting_id'],r['source_index']) for r in fixed})==86
     assert {(r['meeting_id'],r['word_id']) for r in rows}<={(r['meeting_id'],r['word_id']) for r in fixed}
     assert config.PROTOCOL['default_change'] is False
+
+def test_missing_exploration_is_not_normal_input_but_formal_summary_is_required(monkeypatch):
+    lock=json.loads((config.ROOT/'binding.json').read_text(encoding='utf8'))
+    required=lock['previous_summary_file_sha256'];changed=False;seen=[]
+    paths={'ctc-robust-libri-comparison.summary.json':required['robust_report'],
+        'fixed-summary.json':required['robust_fixed'],'full-summary.json':required['robust_full'],
+        'diagnostic-summary.json':required['robust_diagnostic'],'fixed-cases.json':required['original_107_ids'],
+        'outlier-cases.json':lock['outlier_cases_file_sha256']}
+    def fake_digest(path):
+        seen.append(str(path))
+        if 'robust-disjoint-initial-readonly' in str(path):raise FileNotFoundError('archived exploration absent')
+        if changed and path.name=='full-summary.json':return 'tampered-required-formal-summary'
+        return paths[path.name]
+    monkeypatch.setattr(binding,'read',lambda _:lock);monkeypatch.setattr(binding,'digest',fake_digest)
+    monkeypatch.setattr(binding,'old_sources',lambda:lock['previous_source_sha256'])
+    monkeypatch.setattr(binding,'source_hashes',lambda:lock['previous_legacy_source_sha256'])
+    monkeypatch.setattr(binding,'old_identity',lambda:lock['previous_experiment_identity_sha256'])
+    class NativeReached(Exception):pass
+    def normal_native(_):raise NativeReached()
+    monkeypatch.setattr(binding,'old_inputs',normal_native)
+    with pytest.raises(NativeReached):binding.inputs(context())
+    assert not any('robust-disjoint-initial-readonly' in p for p in seen)
+    changed=True
+    with pytest.raises(DataError,match='historical source/publication'):binding.inputs(context())

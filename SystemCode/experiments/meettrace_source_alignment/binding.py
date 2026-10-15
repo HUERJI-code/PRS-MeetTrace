@@ -39,9 +39,8 @@ def inputs(context):
     if (any(digest(paths[k])!=v for k,v in hashes.items()) or digest(ROOT/'outlier-cases.json')!=lock['outlier_cases_file_sha256']
             or old_sources()!=lock['previous_source_sha256'] or source_hashes()!=lock['previous_legacy_source_sha256']
             or old_identity()!=lock['previous_experiment_identity_sha256']):raise DataError('historical source/publication binding changed')
-    # Preserve exploration provenance without parsing its reference or audio content.
-    if any(digest(REPOSITORY/p)!=v for p,v in lock['initial_readonly_exploration_artifact_sha256'].items()):
-        raise DataError('initial exploration provenance changed')
+    # Exploration hashes are archival provenance, not required inference inputs.
+    # In particular, a historical failed exploration need not be recreated.
     bound,native,baseline,base_binding,source,original=old_inputs(context)
     common=old_common(native,base_binding)
     fixed_summary,fixed_outputs=load_fixed(OLD_FIXED,bound,original,source,common,context)

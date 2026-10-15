@@ -17,6 +17,8 @@
 
 `audit19` 从已发布旧预测独立重建 19 例全证据，包括全部来源目标 raw 路径、连续无交集 raw 链及 base 对照、全来源与放置位置 reference/greedy 上下文、最大重复串和 57 份精确 PCM/19 HTML。失败探索与初始 v1/v2/v3 证据均保留 hash。机械无交集是直接可验事实；原因解释只作有等级、可多因/不确定的支持性判断，未主观听音。
 
+探索文件的 hash 仅为归档溯源，正常绑定不要求这些临时成功/失败文件存在，也不要求重现历史失败。必需输入仍严格绑定既有正式 report/fixed/full/diagnostic、native、音频、模型及旧执行源码。
+
 诊断保留 125 全病例（含 19 全状态、失败和丢失），并实际 pool global/native-local、raw/candidate、overall/common/new/lost 的参考一致性及全部 >1 秒尾部。保存来源窗 greedy 诊断 WER、ASR WER 不变控制、新增/丢失词面的不一致和位置变化。HTML 含原音频及参考上下文，真实文字/音频仅存 ignored Dataset。
 
 来源窗 containment 为构造性质，不能叫准确率。自动 forced-alignment reference 不属于人工 gold；全局/局部 editpath 可错配重复词，greedy 是同一声学模型，短词可在其它词内部通过字符门槛。来源边界可截断正确词，所以必须报告边界好候选损失，不能仅删异常或报越窗归零。本轮只运行一个固定策略，不搜索新模型/门槛，不替换默认；之后由主审依据完整代价决定后续 Whisper 微调。
