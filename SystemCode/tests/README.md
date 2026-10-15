@@ -17,3 +17,5 @@
 第7步test_pipeline.py覆盖六阶段契约/顺序/版本、空结果与故意失败、摘要单独retry/幂等、部分词对齐失败、跨对象坏输出不留checkpoint、协作式取消/deadline、事务bundle回滚、两连接互斥、并发旧摘要fencing、恢复与schema3升级rollback。真实跨cwd模拟CLI→现有run.py HTTP/Range→普通上传隔离→停服→摘要retry→重启查询只使用临时原创WAV；Windows终止精确测试进程树，服务日志写tmp并核验脱敏，所有HTTP调用有timeout。
 
 第8步test_whisper_baseline.py新增独立ASR离线测试：原创PCM/stub覆盖严格配置、采样窗与原duration量化、下载完整性/恢复/取消/碰撞、文本归一化/编辑计数/corpus、无reference推理及取消无晚发布。仅依赖轻量RapidFuzz，不安装torch/模型、不联网。
+
+第9步test_ctc_alignment.py用原创PCM/CTC logits/stub验证标准CTC与独立路径枚举oracle、重复字/稳定tie/float64累计、checkpoint重算、分窗RF网格、OOV/失败门槛、资源预检、版本/音频hash/取消/坏输出、跨cwd CLI预检、native metadata绑定且不读reference正文、部分失败无summary、immutable模型cache及真实内部pipeline发布failed词语义。CI不下载模型/AMI、不导入torch或用GPU。

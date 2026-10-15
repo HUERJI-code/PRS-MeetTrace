@@ -59,6 +59,10 @@
 
 完整操作和检查说明见 [GITHUB_WORKFLOW.md](Miscellaneous/GITHUB_WORKFLOW.md)。每次交付说明完成内容、实际验证、对接事项及本地/提交/推送/合并状态。
 
+## A 第9步独立对齐补充
+
+本次已授权并提供 `SystemCode/models/alignment/` 的固定预训练 Wav2Vec2 CTC 对齐服务、独立 CLI 与开发验证。它接收原音频及既有 Recognition，保持词身份/文本/顺序和 ASR 版本，失败双null，不补漏词；aligned仅为通过冻结声学门槛的候选。模型、分窗/全局CTC、资源预算、对接和局限见模块README。未实现其它真实模型、训练或HTTP完整生命周期，公共19 schema/config形状保持。
+
 ## Postman CLI
 
 本机已安装 Postman CLI，可用于 API 工程。实际 API 建立后可按授权任务增加 collection 和环境模板；只提交脱敏值，不将实际凭据放入 collection。当前 CI 测试真实health及基础HTTP行为，不假设会议业务接口已经存在。

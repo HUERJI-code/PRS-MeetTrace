@@ -86,3 +86,5 @@ SQLite schema3 有序新增 demo_provenance、pipeline_jobs、pipeline_checkpoin
 测试覆盖真实合成音频→CLI跨cwd→已有 run.py→HTTP/Range→停止→摘要重试→重启查询、正常上传隔离、阶段顺序/空/失败、部分对齐/坏输出/引用、取消/事务rollback、checkpoint重启、两连接互斥、并发旧摘要、版本历史及 v2→3迁移/失败回滚。
 
 第8步ASR独立基线与Recognition adapter已实现，见SystemCode/models/asr/README.md；此处原有模型未实现描述指完整pipeline/lifecycle，普通HTTP与health readiness保持不变。
+
+第9步提供独立 `meettrace_alignment.runtime.CtcAlignmentService`，实现 `AlignmentService`，见[对齐说明](../../../models/alignment/README.md)。加入 models/alignment、models/asr、backend、data 的 import path，显式构造离线 Runtime、传 expected_asr_version，并注册 service.version 到 Services.versions.alignment。输入只有原音频/Recognition，speech仅核验身份不裁剪；模型版本/目标revision/词ID与原文保持，failed双null。aligned是通过冻结CTC heuristic的候选，不代表人工验证时间；新服务未注册普通HTTP生命周期或替代其它模拟服务。

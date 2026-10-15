@@ -9,6 +9,7 @@
 | [backend](backend/README.md) | FastAPI、存储和流程 | A 搭建，B/C 接入所属服务 |
 | [frontend](frontend/README.md) | React 页面 | C |
 | [models/asr](models/asr/README.md) | Whisper | A |
+| [models/alignment](models/alignment/README.md) | 固定预训练CTC词级对齐依赖 | A |
 | [models/speaker](models/speaker/README.md) | ECAPA-TDNN | B |
 | [models/vad](models/vad/README.md) | VAD | C |
 | [experiments](experiments/README.md) | 固定划分上的评估 | 各自负责 |

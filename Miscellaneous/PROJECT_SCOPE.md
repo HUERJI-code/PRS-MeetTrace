@@ -30,3 +30,7 @@
 ## A 第8步：独立预训练ASR基线
 
 SystemCode/models/asr提供固定Whisper small的显式下载/完整性校验、离线整段推理和完整四场dev WER入口，以及第7步Recognition适配器（无词时间）。真实测量与范围见该模块README和SystemCode/experiments/whisper-small-dev-baseline.md。尚未微调或完整HTTP模型生命周期集成；health.processing_ready=false、模型状态和普通HTTP queued/vad不变。
+
+## A 第9步：独立词级时间对齐
+
+SystemCode/models/alignment提供固定英语预训练Wav2Vec2 CTC依赖的获取/校验、原音频+Recognition对齐服务与独立CLI。全局强制路径经冻结posterior/时长门槛产生候选词时间，失败双null；保持ID/文字/顺序/ASR版本，不恢复遗漏词。复用38.0598% WER native协议的冻结dev预测；对齐不会改善WER。模型许可、精确样本偏移、资源边界和开发验证见模块README。未接真实VAD/speaker/merge/LLM或HTTP模型生命周期，公共schema/config形状保持。
