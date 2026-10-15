@@ -4,7 +4,7 @@
 
 ## 项目基线与任务范围
 
-- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第9步独立词级对齐：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部契约/编排/checkpoint与模拟CLI、第8步Whisper small离线推理/dev基线及无词时间Recognition、第9步固定预训练CTC对齐服务/独立CLI/dev候选时间已实现。微调、其它真实模型及HTTP模型生命周期仍未实现。
+- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 首轮独立Whisper微调试验完成与dev选模：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部契约/编排/checkpoint与模拟CLI、第8步Whisper small离线推理/dev基线及无词时间Recognition、第9步固定预训练CTC对齐服务/独立CLI/dev候选时间已实现。首轮独立Whisper微调已完成3epoch/198updates，完整4dev最优epoch1 WER30.0305%（原native基线38.0598%），test未使用；其它真实模型及HTTP模型生命周期仍未实现。
 - 每次开始先读取本文、[项目范围](Miscellaneous/PROJECT_SCOPE.md)、[分工表](Miscellaneous/TEAM_WORK_ALLOCATION.md)和本次模块 README；查看分支及已有修改，保留其他人的工作。
 - 只实现当前授权任务。仓库初始化不包含启动训练、下载完整数据集、调用收费摘要服务或部署系统。
 - 角色能从任务确定时直接采用。已有授权内的实现、必要验证和修复持续完成，不重复要求确认。
@@ -27,7 +27,7 @@
 - Speaker 标签只在当前录音内有效。归属不清时保留未知值和回听提示，不自动识别真实姓名。
 - 转写有版本和稳定片段 ID；摘要引用当前版本中的片段。负责人或期限未知时为空；回听时间从转写查询。
 - 摘要失败仍保留转写，单独重试摘要。模拟结果明确标为模拟，不静默替代真实结果。
-- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；独立Whisper small预训练ASR及dev基线已实现，但未接HTTP生命周期；其它真实模型/LLM及HTTP retry/export仍未实现，health.processing_ready=false。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；ASR复现/基线见SystemCode/models/asr/README.md，未微调或实现完整真实pipeline。
+- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；独立Whisper small预训练ASR及dev基线已实现，但未接HTTP生命周期；其它真实模型/LLM及HTTP retry/export仍未实现，health.processing_ready=false。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；ASR复现/基线见SystemCode/models/asr/README.md，独立微调已完成并记录dev结果，完整真实pipeline尚未实现。
 
 ## 环境与验证
 
@@ -66,3 +66,7 @@
 ## Postman CLI
 
 本机已安装 Postman CLI，可用于 API 工程。实际 API 建立后可按授权任务增加 collection 和环境模板；只提交脱敏值，不将实际凭据放入 collection。当前 CI 测试真实health及基础HTTP行为，不假设会议业务接口已经存在。
+
+## 首轮Whisper微调试验
+
+独立实现位于SystemCode/experiments/meettrace_whisper_finetune及run_whisper_finetune.py，见[运行与边界](SystemCode/experiments/whisper-finetune-v1.md)。仅现有8场train准备监督样本，固定native协议全4dev选checkpoint，test不碰；本次已通过主审clean exact-head freeze、checkpoint0新wrapper parity与前三update独立核验，再同run显式resume完成。已完成3epoch/198updates，4dev最优epoch1 WER30.0305%，epoch2/3为32.3490%/31.7145%；test未使用，替换/插入上升与no-timestamp训练/native时间戳推理错配见报告；原ASR/alignment执行源码、公共19schema/配置和普通HTTP queued/vad、processing_ready=false保持。
