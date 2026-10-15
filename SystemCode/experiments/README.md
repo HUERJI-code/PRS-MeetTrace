@@ -11,3 +11,7 @@ A第9步固定CTC对齐服务与完整native-ASR开发集词时间候选记录�
 固定ASR原30秒来源窗的A/B对照见[对照报告](ctc-source-window-comparison.md)及[脱敏汇总](ctc-source-window-comparison.summary.json)。未支持提高候选覆盖率的假设，默认v1保持；匹配参考长尾与共同/新增/丢失分组需同时解读。
 
 首轮独立Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用）；受控运行、train/dev/test隔离与安全resume见[试验说明](whisper-finetune-v1.md)。HTTP模型生命周期未接入。
+
+## 最佳FT上游权重与Robust全局CTC
+
+独立冻结协议、运行阶段及证据边界见[meettrace_ft_alignment](meettrace_ft_alignment/README.md)。使用首轮dev最优Whisper权重重新预测四场dev，再以不变Robust fullaudio/global CTC及质量门槛对照原native文字；正式GPU测量须先主审clean-freeze批准。
