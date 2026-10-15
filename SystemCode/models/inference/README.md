@@ -1,6 +1,6 @@
 # A pre-integration显式推理候选v1
 
-本模块装配已选epoch1/update66 Whisper与固定Robust全局CTC，供integration前交接；不注册普通HTTP、不替换旧默认ASR/alignment、不修改19公共schema。候选不是正式端到端服务。当前代码/原创离线测试准备中，正式导出、CPU metadata preflight及GPU验收必须先经主审clean freeze与分阶段释放；未测事项不标已完成。
+本模块装配已选epoch1/update66 Whisper与固定Robust全局CTC，供integration前交接；不注册普通HTTP、不替换旧默认ASR/alignment、不修改19公共schema。候选不是正式端到端服务。代码与61项原创离线测试、独立模型包、CPU预检和分阶段真实GPU验收已完成；完整751通过/2skip，主审16份独立proof通过。正式执行freeze为3e3bbce，生产按source/政策兼容，不要求该Git HEAD。详见[A报告](../../../ProjectReport/A_PREINTEGRATION.md)及[脱敏数值/hash](../../../ProjectReport/A_PREINTEGRATION.summary.json)。
 
 ## 候选与不确定性
 
@@ -41,7 +41,7 @@ Python3.11+；已用环境为Python3.12、torch2.10.0+cu128、transformers4.57.6
 
 模型按Whisper→释放→Robust驻留；每次独立adapter调用后释放模型。整个`Assembly.infer`持同一CUDA:0部署lease，独立asr/alignment调用各持一次；重入、线程、进程或不同bundle争抢同目录均busy，不排队。默认锁在Dataset/runtime/inference-gpu-leases；跨checkout/部署使用同一个绝对`MEETTRACE_GPU_LEASE_DIRECTORY`或`--lease-dir`。API/env自定义目录必须绝对；CLI相对值锚仓库根。它只协调遵守约定的调用，不能阻止外部CUDA程序，不改变驱动exclusive模式。硬杀遗留锁不自动抢占；人工先核其pid/owner已结束、所有部署无运行者，才精确处理该锁。
 
-加载/生成/CTC逐安全边界检查取消和超时，CUDA kernel、一次hash、模型加载不是硬中断；可能在当前操作结束后才响应。异常边界清理原模型/activation traceback帧和自有引用，再抛不携原模型帧的固定类别错误；记录allocated与reserved区别，empty_cache不代表CUDA context消失。真实资源/取消验收结果须按后续实测记录，不能用synthetic close证明GPU已释放。
+加载/生成/CTC逐安全边界检查取消和超时，CUDA kernel、一次hash、模型加载不是硬中断；可能在当前操作结束后才响应。异常边界清理原模型/activation traceback帧和自有引用，再抛不携原模型帧的固定类别错误；记录allocated与reserved区别，empty_cache不代表CUDA context消失。真实整场ASR/Robust峰值allocated约681/1805MiB；每阶段关闭后实际allocated33MiB/reserved34MiB，与独立无模型算子暖机baseline一致。便携推理、真实decoder forward后取消及GPU.to后部分加载失败均验证模型weakref释放、lease解除和live allocated回baseline；不声称CUDA context消失。详见A报告，单次87.98秒整场观测不保证未来所有输入在1800秒完成。
 
 ## B/C交接
 
@@ -64,3 +64,7 @@ CLI未运行VAD；内部空`SpeechIntervals`只是既有whole-audio适配器不�
 ## 尚待integration
 
 仍需B/C真实VAD/speaker/merge服务、按本版本装配的模型生命周期与任务队列/超时策略、HTTP runner接线、ready/health状态、持久化/失败恢复、前端未知时间处理，以及LLM/summary retry/export的真实流程。当前不实现这些内容，不发消息给B/C，不切换普通HTTP queued/vad或`processing_ready=false`。本步骤的模型包与adapter验收不能替代这些后续工作。
+
+## 已验收包与复现
+
+当前本地正式包为`Dataset/bundles/a-preintegration-candidate-v2-retry1`，manifest SHA `9a2dd5ab47475465fcef581d02fd522dd54146e579bebd8745dc840d90a433e3`。上面的candidate-v1命令是新目录示例；现有包可直接validate/preflight/infer，不能再次export覆盖。模型权重不进Git：持有授权本地原资产者可显式export；分发时由维护者离线提供整个包及本报告SHA清单，接收方先validate/preflight，不能只拷贝权重或从网络隐式补文件。首次CUDA初始化故障已在新freeze修复；Windows受限sandbox权限失败保留证据，用必要文件权限在fresh目录重跑。任何新导出兼容身份均由实际执行source决定，验收后文档提交不改变它。
