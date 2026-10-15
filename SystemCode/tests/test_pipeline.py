@@ -63,6 +63,27 @@ def test_order_versions_bundle_and_completed_idempotency(prepared):
     assert pipeline.run(mid).status == 'completed' and len(calls) == 6
 
 
+def test_native_asr_version_cannot_reuse_legacy_pipeline_checkpoint(prepared):
+    from meettrace_asr.config import Config
+    from meettrace_asr.native import NativeRuntime, NativeWhisperAsrService
+    from meettrace_asr.runtime import WhisperAsrService
+    from meettrace_backend.pipeline.store import Store
+    mid, db, repo, files, runner = prepared
+    native_runtime = NativeRuntime.__new__(NativeRuntime)
+    native_runtime.config = Config()
+    old, new = WhisperAsrService(native_runtime), NativeWhisperAsrService(native_runtime)
+    versions = Versions(**{name: 'test-v1' for name in Versions.model_fields}).model_copy(update={'asr':old.version})
+    store = Store(repo)
+    job, token = store.claim(mid, 'same-request', 'full', 'same-audio', versions.model_dump_json())
+    try:
+        store.abandon(job, token)
+    finally:
+        store.release_local(token)
+    changed = versions.model_copy(update={'asr':new.version})
+    with pytest.raises(Conflict):
+        store.claim(mid, 'same-request', 'full', 'same-audio', changed.model_dump_json())
+
+
 def test_silence_skips_models_and_summary(prepared):
     mid, db, repo, files, runner = prepared
     calls = []
