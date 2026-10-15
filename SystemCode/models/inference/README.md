@@ -1,6 +1,6 @@
 # A pre-integration显式推理候选v1
 
-本模块装配已选epoch1/update66 Whisper与固定Robust全局CTC，供integration前交接；不注册普通HTTP、不替换旧默认ASR/alignment、不修改19公共schema。候选不是正式端到端服务。代码与61项原创离线测试、独立模型包、CPU预检和分阶段真实GPU验收已完成；完整751通过/2skip，主审16份独立proof通过。正式执行freeze为3e3bbce，生产按source/政策兼容，不要求该Git HEAD。详见[A报告](../../../ProjectReport/A_PREINTEGRATION.md)及[脱敏数值/hash](../../../ProjectReport/A_PREINTEGRATION.summary.json)。
+本模块装配已选epoch1/update66 Whisper与固定Robust全局CTC，供integration前交接；不注册普通HTTP、不替换旧默认ASR/alignment、不修改19公共schema。候选不是正式端到端服务。代码与61项原创离线测试、独立模型包、CPU预检和分阶段真实GPU验收已完成；完整751通过/2skip，16份主审验收与失败证据已归档。正式执行freeze为3e3bbce，生产按source/政策兼容，不要求该Git HEAD。详见[A报告](../../../ProjectReport/A_PREINTEGRATION.md)及[脱敏数值/hash](../../../ProjectReport/A_PREINTEGRATION.summary.json)。
 
 ## 候选与不确定性
 

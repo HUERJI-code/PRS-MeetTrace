@@ -297,7 +297,8 @@
     "suite_seconds": 215.58,
     "new_tests": 61,
     "infra_passed": 47,
-    "checker_files": 232
+    "checker_files_at_execution_freeze": 232,
+    "final_checker_files": 234
   },
   "all_gpu_workers_exited": true,
   "candidate_coverage_is_timing_accuracy": false,
