@@ -14,4 +14,4 @@ A第9步固定CTC对齐服务与完整native-ASR开发集词时间候选记录�
 
 ## 最佳FT上游权重与Robust全局CTC
 
-独立冻结协议、运行阶段及证据边界见[meettrace_ft_alignment](meettrace_ft_alignment/README.md)。使用首轮dev最优Whisper权重重新预测四场dev，再以不变Robust fullaudio/global CTC及质量门槛对照原native文字；正式GPU测量须先主审clean-freeze批准。
+首轮最佳Whisper权重已真实重跑四场dev，再以不变Robust fullaudio/global CTC及质量门槛对照原native文字；受控阶段及复现HEAD限制见[meettrace_ft_alignment](meettrace_ft_alignment/README.md)。WER38.0598%→30.0305%，候选7658/13307→8195/16135、比例57.5487%→50.7902%，来源窗异常19→2；仍有自动参考长尾，不能称全面改善。见[完整报告](ft-native-robust-global-v1.md)及[脱敏数字/hash](ft-native-robust-global-v1.summary.json)。
