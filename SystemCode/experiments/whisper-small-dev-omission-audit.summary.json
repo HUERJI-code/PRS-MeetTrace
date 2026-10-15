@@ -1,0 +1,1981 @@
+{
+  "experiment": "whisper-small-dev-omission-audit-and-native-policy-v1",
+  "historical_baseline_corpus": {
+    "substitutions": 1217,
+    "deletions": 6092,
+    "insertions": 171,
+    "reference_words": 16390,
+    "hypothesis_words": 10469,
+    "errors": 7480,
+    "wer": 0.4563758389261745
+  },
+  "audit": {
+    "code_sha": "b2a6cb127cf188fa008123d56cf76ec1dc609416",
+    "working_tree_dirty": false,
+    "source_sha256": {
+      "artifacts.py": "674c3bd31e6e5e9c532555ea9fda8108afff8d42a46bc13cc79b75800db00aa5",
+      "audit.py": "e7d17df5e2ed6292269c12a072dc25a72064c7895cb1d67b6646725b86a1ecde",
+      "audit_cli.py": "6d76137f05670c0ebe7de0570a4c5449c6583ebfbd3de47c7deb39c9860332e9",
+      "cli.py": "52df3141e38c70783aef8a9a71f0b38bd39cb0a51065ae40f52dc64370163d18",
+      "config.py": "539e3127e276518194ed987faf2695b3b8a39ecb54a6e07a74a8d1c1db6f8067",
+      "runtime.py": "d9cb8117dd69e13f0433cd8662993e8091655daab22d6c2082d24dad3108ea72",
+      "scoring.py": "4235fc897d6b02be8f87a2c6218484c1ef1341489d40db9897ff501bcafcb143",
+      "__init__.py": "2a0018d261b0366d084d037ab1d7aae854ccbd204972f1aa1e05b9b2d6e2f6e4"
+    },
+    "evidence_directory": "Dataset/runs/asr/dev-omission-audit-v8",
+    "summary_file_sha256": "8dced0e5b25dea1a4daecd7e2941f3c15f23cc3c95f8e0396859a3a3c3d43435",
+    "selection": "reference-assisted: per meeting max-D window, longest D-run window, lowest-D/ref >=30-word control; ties earliest; deduplicated",
+    "limitations": "No subjective listening performed. RMS is not intelligibility. Global edit-path attribution may slide repeated/overlapped words. Word times are upstream forced alignment. Overlap means positive intersection with a different agent lexical word, not segment/pause overlap. Diagnostic shifted/short-span decodes are not a corpus benchmark.",
+    "meetings": [
+      {
+        "meeting_id": "ES2011a",
+        "score": {
+          "substitutions": 242,
+          "deletions": 925,
+          "insertions": 29,
+          "reference_words": 2474,
+          "hypothesis_words": 1578,
+          "errors": 1196,
+          "wer": 0.4834276475343573
+        },
+        "strata": {
+          "overlap=False": {
+            "reference_words": 1781,
+            "attributed_deletions": 529
+          },
+          "overlap=True": {
+            "reference_words": 693,
+            "attributed_deletions": 396
+          },
+          "boundary_2sec=False": {
+            "reference_words": 2158,
+            "attributed_deletions": 748
+          },
+          "boundary_2sec=True": {
+            "reference_words": 316,
+            "attributed_deletions": 177
+          },
+          "explicit_uh_um_er_erm_hmm_mm_mhm": {
+            "reference_words": 83,
+            "attributed_deletions": 66
+          },
+          "explicit_yes_yeah_ok_okay_right": {
+            "reference_words": 126,
+            "attributed_deletions": 82
+          },
+          "source_with_apostrophe": {
+            "reference_words": 136,
+            "attributed_deletions": 50
+          },
+          "source_with_digits": {
+            "reference_words": 0,
+            "attributed_deletions": 0
+          },
+          "source_multi_normalized_tokens": {
+            "reference_words": 26,
+            "attributed_deletions": 20
+          }
+        },
+        "source_xml_lexical_events_checked": 2461,
+        "prediction_file_sha256": "1913ceff499c916b19fd3e71d94bcfbb5d2d8cff47a17a1a96b12d43cd431ba0",
+        "reference_sha256": "be1c527b7293bac727fcb1717b26a202698e53f35935f49d36dc6aa8edae5e66",
+        "audio_sha256": "eef59d96abe292a2b421b39d8ea8fea250210a9028bfe92758d58e51d18f9f7a"
+      },
+      {
+        "meeting_id": "ES2011b",
+        "score": {
+          "substitutions": 281,
+          "deletions": 1638,
+          "insertions": 70,
+          "reference_words": 4614,
+          "hypothesis_words": 3046,
+          "errors": 1989,
+          "wer": 0.43107932379713915
+        },
+        "strata": {
+          "overlap=False": {
+            "reference_words": 3346,
+            "attributed_deletions": 869
+          },
+          "overlap=True": {
+            "reference_words": 1268,
+            "attributed_deletions": 769
+          },
+          "boundary_2sec=False": {
+            "reference_words": 4008,
+            "attributed_deletions": 1369
+          },
+          "boundary_2sec=True": {
+            "reference_words": 606,
+            "attributed_deletions": 269
+          },
+          "explicit_uh_um_er_erm_hmm_mm_mhm": {
+            "reference_words": 130,
+            "attributed_deletions": 120
+          },
+          "explicit_yes_yeah_ok_okay_right": {
+            "reference_words": 211,
+            "attributed_deletions": 158
+          },
+          "source_with_apostrophe": {
+            "reference_words": 207,
+            "attributed_deletions": 76
+          },
+          "source_with_digits": {
+            "reference_words": 0,
+            "attributed_deletions": 0
+          },
+          "source_multi_normalized_tokens": {
+            "reference_words": 142,
+            "attributed_deletions": 91
+          }
+        },
+        "source_xml_lexical_events_checked": 4531,
+        "prediction_file_sha256": "54f8952df6fbe6d3e8a989f410d95fbdbfd81406ad556f4ddda77ba410d91cba",
+        "reference_sha256": "e2ee45bc1b8c5f4bd04d8d0d0b2861fbd94557c402b93de744a90cbf93c717df",
+        "audio_sha256": "9b194efd606e44b14f74845a90d9aa9f592d084d30f9ae312faf857866040ec6"
+      },
+      {
+        "meeting_id": "ES2011c",
+        "score": {
+          "substitutions": 266,
+          "deletions": 1777,
+          "insertions": 31,
+          "reference_words": 4767,
+          "hypothesis_words": 3021,
+          "errors": 2074,
+          "wer": 0.43507447031676105
+        },
+        "strata": {
+          "overlap=False": {
+            "reference_words": 3414,
+            "attributed_deletions": 932
+          },
+          "overlap=True": {
+            "reference_words": 1353,
+            "attributed_deletions": 845
+          },
+          "boundary_2sec=False": {
+            "reference_words": 4156,
+            "attributed_deletions": 1473
+          },
+          "boundary_2sec=True": {
+            "reference_words": 611,
+            "attributed_deletions": 304
+          },
+          "explicit_uh_um_er_erm_hmm_mm_mhm": {
+            "reference_words": 138,
+            "attributed_deletions": 129
+          },
+          "explicit_yes_yeah_ok_okay_right": {
+            "reference_words": 220,
+            "attributed_deletions": 167
+          },
+          "source_with_apostrophe": {
+            "reference_words": 215,
+            "attributed_deletions": 80
+          },
+          "source_with_digits": {
+            "reference_words": 0,
+            "attributed_deletions": 0
+          },
+          "source_multi_normalized_tokens": {
+            "reference_words": 73,
+            "attributed_deletions": 40
+          }
+        },
+        "source_xml_lexical_events_checked": 4729,
+        "prediction_file_sha256": "6c5cfca36a61ab8959d4eb04024c11c8e83601d2919a7a56daf4e99f48b477a2",
+        "reference_sha256": "be0d2d3a76c49e4e73e5cef8c4444794e509257836ca868b003fc8ef5950d4dd",
+        "audio_sha256": "6bc15f79d36d630c681c640c6dedf51a19fd18ffda894f89804a380222f86e4c"
+      },
+      {
+        "meeting_id": "ES2011d",
+        "score": {
+          "substitutions": 428,
+          "deletions": 1752,
+          "insertions": 41,
+          "reference_words": 4535,
+          "hypothesis_words": 2824,
+          "errors": 2221,
+          "wer": 0.48974641675854463
+        },
+        "strata": {
+          "overlap=False": {
+            "reference_words": 3345,
+            "attributed_deletions": 1000
+          },
+          "overlap=True": {
+            "reference_words": 1190,
+            "attributed_deletions": 752
+          },
+          "boundary_2sec=False": {
+            "reference_words": 3859,
+            "attributed_deletions": 1379
+          },
+          "boundary_2sec=True": {
+            "reference_words": 676,
+            "attributed_deletions": 373
+          },
+          "explicit_uh_um_er_erm_hmm_mm_mhm": {
+            "reference_words": 137,
+            "attributed_deletions": 123
+          },
+          "explicit_yes_yeah_ok_okay_right": {
+            "reference_words": 223,
+            "attributed_deletions": 137
+          },
+          "source_with_apostrophe": {
+            "reference_words": 243,
+            "attributed_deletions": 105
+          },
+          "source_with_digits": {
+            "reference_words": 0,
+            "attributed_deletions": 0
+          },
+          "source_multi_normalized_tokens": {
+            "reference_words": 37,
+            "attributed_deletions": 19
+          }
+        },
+        "source_xml_lexical_events_checked": 4516,
+        "prediction_file_sha256": "791fc74cf9128a1a2537957ca60aab409e7c12c36788ca380565cb79606e0782",
+        "reference_sha256": "4a70f60ed2f7000b1d36dd0c703538171aa7e5b494a76dd2b297e99712ab1d36",
+        "audio_sha256": "5162f6d349a575c2461218b1be8c8aea436410da2c7bb58c654197136d213e4f"
+      }
+    ],
+    "cases": [
+      {
+        "case_id": "ES2011a-c027",
+        "selection_reasons": [
+          "max_deletions"
+        ],
+        "window": {
+          "chunk": 27,
+          "start_sec": 810.0,
+          "end_sec": 840.0,
+          "reference_words": 115,
+          "attributed_deletions": 88,
+          "deletion_rate": 0.7652173913043478,
+          "overlap_words": 53,
+          "boundary_words": 7,
+          "hypothesis_words": 25,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 1,
+            "deletions": 90,
+            "insertions": 0,
+            "reference_words": 115,
+            "hypothesis_words": 25,
+            "errors": 91,
+            "wer": 0.7913043478260869
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 12960000,
+            "end_sample": 13440000,
+            "start_sec": 810.0,
+            "end_sec": 840.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "83a9f78307cc10d7e69dbf143955225c397225d6643535aae7446ce401619fb5",
+            "pcm_sha256": "2ccdb66beae6033e134d7e52b542f8de7edb4a32f2bc76a3d6292471dd843c4f",
+            "rms": 0.003843083570344823,
+            "rms_dbfs": -48.30640342835557,
+            "peak": 0.048980712890625,
+            "zero_fraction": 0.00510625,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 1,
+              "deletions": 90,
+              "insertions": 0,
+              "reference_words": 115,
+              "hypothesis_words": 25,
+              "errors": 91,
+              "wer": 0.7913043478260869
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 88,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0010833667701156014,
+            "late_half_one_second_rms_max": 0.007307409639729859,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 17,
+                "deletions": 31,
+                "insertions": 4,
+                "reference_words": 115,
+                "hypothesis_words": 88,
+                "errors": 52,
+                "wer": 0.45217391304347826
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 88,
+              "path_dependent_matches_of_those_tokens": 44,
+              "predicted_segment_outside_input": true,
+              "segment_count": 11
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 12880000,
+            "end_sample": 13360000,
+            "start_sec": 805.0,
+            "end_sec": 835.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "1a9472e802bf42ff45f10b5b2a64dab272064e9c1ecbff4be0ed96ca7026e62e",
+            "pcm_sha256": "46ef1916513ad347d7684b9938f25b6ed1c8c82529c8f4cde8eb73a649a67f4f",
+            "rms": 0.0037933279435350404,
+            "rms_dbfs": -48.41959219466028,
+            "peak": 0.048980712890625,
+            "zero_fraction": 0.005289583333333334,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 2,
+              "deletions": 67,
+              "insertions": 0,
+              "reference_words": 105,
+              "hypothesis_words": 38,
+              "errors": 69,
+              "wer": 0.6571428571428571
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 70,
+            "path_dependent_matches_of_those_tokens": 5,
+            "late_half_one_second_rms_min": 0.0010833667701156014,
+            "late_half_one_second_rms_max": 0.00998685007696286
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 13040000,
+            "end_sample": 13520000,
+            "start_sec": 815.0,
+            "end_sec": 845.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "fccc0aa7b6db55ca0ad7ab4e822ac65538ac11105265ea0ab621ff353531f590",
+            "pcm_sha256": "ad2c75d8613eaf91eede452a4a61a6495c55b4798a1001bbb349e9d73d86d8ff",
+            "rms": 0.004305513116370318,
+            "rms_dbfs": -47.31950166781254,
+            "peak": 0.048980712890625,
+            "zero_fraction": 0.004614583333333333,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 9,
+              "deletions": 60,
+              "insertions": 0,
+              "reference_words": 125,
+              "hypothesis_words": 65,
+              "errors": 69,
+              "wer": 0.552
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 80,
+            "path_dependent_matches_of_those_tokens": 21,
+            "late_half_one_second_rms_min": 0.0022585634388121796,
+            "late_half_one_second_rms_max": 0.007406275572014625
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 13055280,
+            "end_sample": 13295280,
+            "start_sec": 815.955,
+            "end_sec": 830.955,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "24c2ae78d6f0da3bc75c1e821d4f6ffa42cae09c0ea4c85039dbfe04302970eb",
+            "pcm_sha256": "9257861715e6ba1fdaf34ca1e2969251aa4f7363aab8172ab2eb853e2e96fa01",
+            "rms": 0.004281550580693361,
+            "rms_dbfs": -47.367978420272394,
+            "peak": 0.048980712890625,
+            "zero_fraction": 0.005516666666666666,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 1,
+              "deletions": 55,
+              "insertions": 0,
+              "reference_words": 76,
+              "hypothesis_words": 21,
+              "errors": 56,
+              "wer": 0.7368421052631579
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 53,
+            "path_dependent_matches_of_those_tokens": 1,
+            "late_half_one_second_rms_min": 0.0010657539151872663,
+            "late_half_one_second_rms_max": 0.010483539476631899
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011a-c036",
+        "selection_reasons": [
+          "longest_run"
+        ],
+        "window": {
+          "chunk": 36,
+          "start_sec": 1080.0,
+          "end_sec": 1110.0,
+          "reference_words": 74,
+          "attributed_deletions": 66,
+          "deletion_rate": 0.8918918918918919,
+          "overlap_words": 20,
+          "boundary_words": 7,
+          "hypothesis_words": 8,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 1,
+            "deletions": 66,
+            "insertions": 0,
+            "reference_words": 74,
+            "hypothesis_words": 8,
+            "errors": 67,
+            "wer": 0.9054054054054054
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 17280000,
+            "end_sample": 17760000,
+            "start_sec": 1080.0,
+            "end_sec": 1110.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "f1402399ef1c262ad609831b3d721c7234dec6ee76701dc6ab6dfb083f4374e6",
+            "pcm_sha256": "5e19d76a928fe82f55a50f95333a5d32cd42416ab2afb1bb09920b5e4c4e5726",
+            "rms": 0.0034787117456154255,
+            "rms_dbfs": -49.17163112884311,
+            "peak": 0.098358154296875,
+            "zero_fraction": 0.005279166666666666,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 1,
+              "deletions": 66,
+              "insertions": 0,
+              "reference_words": 74,
+              "hypothesis_words": 8,
+              "errors": 67,
+              "wer": 0.9054054054054054
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 66,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0010003611952613461,
+            "late_half_one_second_rms_max": 0.006699364530427178,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 12,
+                "deletions": 22,
+                "insertions": 0,
+                "reference_words": 74,
+                "hypothesis_words": 52,
+                "errors": 34,
+                "wer": 0.4594594594594595
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 66,
+              "path_dependent_matches_of_those_tokens": 33,
+              "predicted_segment_outside_input": false,
+              "segment_count": 12
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 17200000,
+            "end_sample": 17680000,
+            "start_sec": 1075.0,
+            "end_sec": 1105.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "a9c582e10d456ec3e0d04c8ace74a1c01a6cef9b50851500af0a9f1e40a823c0",
+            "pcm_sha256": "1e9c2e294abf259de7f85ea89663afce2e3316bf02954063eb855080733ef90e",
+            "rms": 0.0036611567882215935,
+            "rms_dbfs": -48.72763344312094,
+            "peak": 0.073974609375,
+            "zero_fraction": 0.004410416666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 11,
+              "deletions": 21,
+              "insertions": 0,
+              "reference_words": 82,
+              "hypothesis_words": 61,
+              "errors": 32,
+              "wer": 0.3902439024390244
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 59,
+            "path_dependent_matches_of_those_tokens": 30,
+            "late_half_one_second_rms_min": 0.001953449654418727,
+            "late_half_one_second_rms_max": 0.006699364530427178
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 17341526,
+            "end_sample": 17821526,
+            "start_sec": 1083.845375,
+            "end_sec": 1113.845375,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "010159bd2711559b1e2355c8ebf1cb9d52997fa060ac8947981fb462c1d6be40",
+            "pcm_sha256": "fb7aafbcf65f2df1788136e604efcd752b7c0ad6586ee9712b6929ac6b3cb76b",
+            "rms": 0.003254640193275266,
+            "rms_dbfs": -49.74994033062437,
+            "peak": 0.098358154296875,
+            "zero_fraction": 0.006120833333333333,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 0,
+              "deletions": 60,
+              "insertions": 0,
+              "reference_words": 61,
+              "hypothesis_words": 1,
+              "errors": 60,
+              "wer": 0.9836065573770492
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 58,
+            "path_dependent_matches_of_those_tokens": 1,
+            "late_half_one_second_rms_min": 0.0009573003271445436,
+            "late_half_one_second_rms_max": 0.007515567309112059
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 17429920,
+            "end_sample": 17669920,
+            "start_sec": 1089.37,
+            "end_sec": 1104.37,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "7716359eb56bed5bd5a39bedd6e968d5b7b4fcf49a8d7b698948c19eb9f10f1e",
+            "pcm_sha256": "0ea23e6b16e4a65d712d08e7e38bbf9464e38f091945a21dc2399ea9d9d9ed9b",
+            "rms": 0.0038076471472845864,
+            "rms_dbfs": -48.38686608541217,
+            "peak": 0.073974609375,
+            "zero_fraction": 0.004591666666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 1,
+              "deletions": 26,
+              "insertions": 0,
+              "reference_words": 33,
+              "hypothesis_words": 7,
+              "errors": 27,
+              "wer": 0.8181818181818182
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 33,
+            "path_dependent_matches_of_those_tokens": 6,
+            "late_half_one_second_rms_min": 0.0019049994230341868,
+            "late_half_one_second_rms_max": 0.006730110844619157
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011a-c001",
+        "selection_reasons": [
+          "low_deletion_control"
+        ],
+        "window": {
+          "chunk": 1,
+          "start_sec": 30.0,
+          "end_sec": 60.0,
+          "reference_words": 39,
+          "attributed_deletions": 0,
+          "deletion_rate": 0.0,
+          "overlap_words": 0,
+          "boundary_words": 8,
+          "hypothesis_words": 24,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 7,
+            "deletions": 20,
+            "insertions": 5,
+            "reference_words": 39,
+            "hypothesis_words": 24,
+            "errors": 32,
+            "wer": 0.8205128205128205
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 480000,
+            "end_sample": 960000,
+            "start_sec": 30.0,
+            "end_sec": 60.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "32076ef567a5fcddae31053b4fdb5162c8e4248696ebe2c2c6b117aa0993849b",
+            "pcm_sha256": "f8f738a526490486615d6576a6368d8e8704c42bdef7e5bd9584bc05331e05b6",
+            "rms": 0.0028886802681734776,
+            "rms_dbfs": -50.78601050235011,
+            "peak": 0.04168701171875,
+            "zero_fraction": 0.0051916666666666665,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 7,
+              "deletions": 20,
+              "insertions": 5,
+              "reference_words": 39,
+              "hypothesis_words": 24,
+              "errors": 32,
+              "wer": 0.8205128205128205
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 0,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.001422310210559545,
+            "late_half_one_second_rms_max": 0.003969806603472876,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 11,
+                "deletions": 8,
+                "insertions": 7,
+                "reference_words": 39,
+                "hypothesis_words": 38,
+                "errors": 26,
+                "wer": 0.6666666666666666
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 0,
+              "path_dependent_matches_of_those_tokens": 0,
+              "predicted_segment_outside_input": false,
+              "segment_count": 8
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 400000,
+            "end_sample": 880000,
+            "start_sec": 25.0,
+            "end_sec": 55.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "140cac4b3304409948775dc8f55434a848b30ab8cb53fd41ad2e3f8d968eb798",
+            "pcm_sha256": "6af146381819cb623db2d929c23cefb9e4f803b9248eece9a1452968c203b780",
+            "rms": 0.002924915707916525,
+            "rms_dbfs": -50.67773290352803,
+            "peak": 0.0557861328125,
+            "zero_fraction": 0.0052833333333333335,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 22,
+              "deletions": 3,
+              "insertions": 0,
+              "reference_words": 30,
+              "hypothesis_words": 27,
+              "errors": 25,
+              "wer": 0.8333333333333334
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 0,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0018051891198721806,
+            "late_half_one_second_rms_max": 0.003969806603472876
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 560000,
+            "end_sample": 1040000,
+            "start_sec": 35.0,
+            "end_sec": 65.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "34ad9604309da4e0f9dcc42b82cf31bb5c2bb2493eb708b58a1df3b18c6553b5",
+            "pcm_sha256": "e0b13f44b71893c63cb7249aaab251a64dfa27ec391833b6a0728601122e0030",
+            "rms": 0.0029582730460925434,
+            "rms_dbfs": -50.57923486953709,
+            "peak": 0.05023193359375,
+            "zero_fraction": 0.0054354166666666665,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 8,
+              "deletions": 12,
+              "insertions": 0,
+              "reference_words": 42,
+              "hypothesis_words": 30,
+              "errors": 20,
+              "wer": 0.47619047619047616
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 0,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0011798464092930801,
+            "late_half_one_second_rms_max": 0.0058284663373756864
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011b-c043",
+        "selection_reasons": [
+          "max_deletions"
+        ],
+        "window": {
+          "chunk": 43,
+          "start_sec": 1290.0,
+          "end_sec": 1320.0,
+          "reference_words": 129,
+          "attributed_deletions": 124,
+          "deletion_rate": 0.9612403100775194,
+          "overlap_words": 36,
+          "boundary_words": 23,
+          "hypothesis_words": 9,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 6,
+            "deletions": 120,
+            "insertions": 0,
+            "reference_words": 129,
+            "hypothesis_words": 9,
+            "errors": 126,
+            "wer": 0.9767441860465116
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 20640000,
+            "end_sample": 21120000,
+            "start_sec": 1290.0,
+            "end_sec": 1320.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "7814690a4cd021025857f375dfbd7a425d3a7e2adcfbfec44c193f302553c7c9",
+            "pcm_sha256": "38caab1568582cb7140800738467f1d4427051c0f52e7834b3698e9513993d95",
+            "rms": 0.005013270654493947,
+            "rms_dbfs": -45.99757696467005,
+            "peak": 0.057525634765625,
+            "zero_fraction": 0.00440625,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 6,
+              "deletions": 120,
+              "insertions": 0,
+              "reference_words": 129,
+              "hypothesis_words": 9,
+              "errors": 126,
+              "wer": 0.9767441860465116
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 124,
+            "path_dependent_matches_of_those_tokens": 3,
+            "late_half_one_second_rms_min": 0.001510998341384249,
+            "late_half_one_second_rms_max": 0.007002842654934972,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 4,
+                "deletions": 49,
+                "insertions": 3,
+                "reference_words": 129,
+                "hypothesis_words": 83,
+                "errors": 56,
+                "wer": 0.43410852713178294
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 124,
+              "path_dependent_matches_of_those_tokens": 73,
+              "predicted_segment_outside_input": false,
+              "segment_count": 10
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 20560000,
+            "end_sample": 21040000,
+            "start_sec": 1285.0,
+            "end_sec": 1315.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "db407eef3b5706d34dde4d0e58cb81602a254bca62624ebc1aeae0c9f5de314a",
+            "pcm_sha256": "9ae2a6dd785ec9230d2314fb4642147a44c5f011358c482874bd7a9ea29d37c4",
+            "rms": 0.004877728094141039,
+            "rms_dbfs": -46.235648256359795,
+            "peak": 0.057525634765625,
+            "zero_fraction": 0.004464583333333333,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 2,
+              "deletions": 61,
+              "insertions": 0,
+              "reference_words": 114,
+              "hypothesis_words": 53,
+              "errors": 63,
+              "wer": 0.5526315789473685
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 93,
+            "path_dependent_matches_of_those_tokens": 37,
+            "late_half_one_second_rms_min": 0.001510998341384249,
+            "late_half_one_second_rms_max": 0.007002842654934972
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 20720000,
+            "end_sample": 21200000,
+            "start_sec": 1295.0,
+            "end_sec": 1325.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "f0b450efc7ab310d94d17dea7a7a0e4cb182b07822a61ee45baf47db97603839",
+            "pcm_sha256": "f51afd86619e31128aea077b088441727d22d1fc28f052564f56ed0f372e434e",
+            "rms": 0.004913569890758664,
+            "rms_dbfs": -46.172057243017804,
+            "peak": 0.057525634765625,
+            "zero_fraction": 0.004735416666666666,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 6,
+              "deletions": 114,
+              "insertions": 0,
+              "reference_words": 123,
+              "hypothesis_words": 9,
+              "errors": 120,
+              "wer": 0.975609756097561
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 100,
+            "path_dependent_matches_of_those_tokens": 2,
+            "late_half_one_second_rms_min": 0.0012754578673073002,
+            "late_half_one_second_rms_max": 0.0076567879571149185
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 20958160,
+            "end_sample": 21198160,
+            "start_sec": 1309.885,
+            "end_sec": 1324.885,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "7f7f2e15c2f833deefc24c34e85978e73ce99d4df641ce6356cbc2bdc268840a",
+            "pcm_sha256": "ccb440e09eb79cb261bc21758216914dec5d2812fd8510866d46d47ab1eff93b",
+            "rms": 0.004304670740605239,
+            "rms_dbfs": -47.32120123267066,
+            "peak": 0.03765869140625,
+            "zero_fraction": 0.005166666666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 2,
+              "deletions": 12,
+              "insertions": 2,
+              "reference_words": 67,
+              "hypothesis_words": 57,
+              "errors": 16,
+              "wer": 0.23880597014925373
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 48,
+            "path_dependent_matches_of_those_tokens": 35,
+            "late_half_one_second_rms_min": 0.001777870213565602,
+            "late_half_one_second_rms_max": 0.007255286812493333
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011b-c035",
+        "selection_reasons": [
+          "longest_run"
+        ],
+        "window": {
+          "chunk": 35,
+          "start_sec": 1050.0,
+          "end_sec": 1080.0,
+          "reference_words": 108,
+          "attributed_deletions": 104,
+          "deletion_rate": 0.9629629629629629,
+          "overlap_words": 60,
+          "boundary_words": 20,
+          "hypothesis_words": 4,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 1,
+            "deletions": 104,
+            "insertions": 0,
+            "reference_words": 108,
+            "hypothesis_words": 4,
+            "errors": 105,
+            "wer": 0.9722222222222222
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 16800000,
+            "end_sample": 17280000,
+            "start_sec": 1050.0,
+            "end_sec": 1080.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "b3b995c816708f7755f4a45c40eabbad556771180bbd52bd83a479bef8f15da9",
+            "pcm_sha256": "4f1d679a8247dcf8fb5f9c64eff5608a998668a7d5506c681f50a3f7d4fa0f2b",
+            "rms": 0.004215390870646453,
+            "rms_dbfs": -47.50324298735889,
+            "peak": 0.066131591796875,
+            "zero_fraction": 0.006929166666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 1,
+              "deletions": 104,
+              "insertions": 0,
+              "reference_words": 108,
+              "hypothesis_words": 4,
+              "errors": 105,
+              "wer": 0.9722222222222222
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 104,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0008416929443595548,
+            "late_half_one_second_rms_max": 0.01149706545943645,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 9,
+                "deletions": 39,
+                "insertions": 0,
+                "reference_words": 108,
+                "hypothesis_words": 69,
+                "errors": 48,
+                "wer": 0.4444444444444444
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 104,
+              "path_dependent_matches_of_those_tokens": 56,
+              "predicted_segment_outside_input": false,
+              "segment_count": 8
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 16720000,
+            "end_sample": 17200000,
+            "start_sec": 1045.0,
+            "end_sec": 1075.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "084aa798b4d5e8075effbe7dc74af8dd61e7c8112e8022d0de5321f5f41a74bd",
+            "pcm_sha256": "d4dd9caac2eae3814591e704ddeef476cc2a20432493e8eae1e6ee49037bfad0",
+            "rms": 0.003956854966395523,
+            "rms_dbfs": -48.05299735934187,
+            "peak": 0.0380859375,
+            "zero_fraction": 0.007164583333333334,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 18,
+              "deletions": 39,
+              "insertions": 0,
+              "reference_words": 117,
+              "hypothesis_words": 78,
+              "errors": 57,
+              "wer": 0.48717948717948717
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 82,
+            "path_dependent_matches_of_those_tokens": 46,
+            "late_half_one_second_rms_min": 0.0008416929443595548,
+            "late_half_one_second_rms_max": 0.006871769306703687
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 16880000,
+            "end_sample": 17360000,
+            "start_sec": 1055.0,
+            "end_sec": 1085.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "71d89c3afab083f2ae90b48ef1adffcae7393f8d288c72b45816bd55d9b0f03d",
+            "pcm_sha256": "a9edb771b35da18821211f1a4c79c6d51549747f2f9e4bc1ffcf5cdc8f953551",
+            "rms": 0.004138731843035868,
+            "rms_dbfs": -47.662654230441134,
+            "peak": 0.066131591796875,
+            "zero_fraction": 0.00714375,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 1,
+              "deletions": 94,
+              "insertions": 0,
+              "reference_words": 98,
+              "hypothesis_words": 4,
+              "errors": 95,
+              "wer": 0.9693877551020408
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 75,
+            "path_dependent_matches_of_those_tokens": 2,
+            "late_half_one_second_rms_min": 0.0017399694082352697,
+            "late_half_one_second_rms_max": 0.01149706545943645
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 16853520,
+            "end_sample": 17093520,
+            "start_sec": 1053.345,
+            "end_sec": 1068.345,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "283cc25c2a972ba688aabebc68490a92150713a4913ddf662d4504bb5d1287c5",
+            "pcm_sha256": "0486f7b68190f710cd96eca2fe8fb5218f45b1b0f324bf6962997bfba6a92afa",
+            "rms": 0.003396863724274895,
+            "rms_dbfs": -49.378437517015605,
+            "peak": 0.035980224609375,
+            "zero_fraction": 0.0082875,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 4,
+              "deletions": 36,
+              "insertions": 0,
+              "reference_words": 49,
+              "hypothesis_words": 13,
+              "errors": 40,
+              "wer": 0.8163265306122449
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 49,
+            "path_dependent_matches_of_those_tokens": 9,
+            "late_half_one_second_rms_min": 0.0007731667716703939,
+            "late_half_one_second_rms_max": 0.0045311120054386065
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011b-c022",
+        "selection_reasons": [
+          "low_deletion_control"
+        ],
+        "window": {
+          "chunk": 22,
+          "start_sec": 660.0,
+          "end_sec": 690.0,
+          "reference_words": 93,
+          "attributed_deletions": 4,
+          "deletion_rate": 0.043010752688172046,
+          "overlap_words": 0,
+          "boundary_words": 7,
+          "hypothesis_words": 89,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 4,
+            "deletions": 4,
+            "insertions": 0,
+            "reference_words": 93,
+            "hypothesis_words": 89,
+            "errors": 8,
+            "wer": 0.08602150537634409
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 10560000,
+            "end_sample": 11040000,
+            "start_sec": 660.0,
+            "end_sec": 690.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "2a718107cc71c1988deb30bf7530482633542e346143663b98d5ad450d301058",
+            "pcm_sha256": "b4d620c79848abd368445fbcda5f26b51bd7ed384e7c511afe0feb9d590394a3",
+            "rms": 0.003256651826625021,
+            "rms_dbfs": -49.744573400137845,
+            "peak": 0.021331787109375,
+            "zero_fraction": 0.0062875,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 4,
+              "deletions": 4,
+              "insertions": 0,
+              "reference_words": 93,
+              "hypothesis_words": 89,
+              "errors": 8,
+              "wer": 0.08602150537634409
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 4,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0009521233420855101,
+            "late_half_one_second_rms_max": 0.005386833104641105,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 3,
+                "deletions": 6,
+                "insertions": 0,
+                "reference_words": 93,
+                "hypothesis_words": 87,
+                "errors": 9,
+                "wer": 0.0967741935483871
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 4,
+              "path_dependent_matches_of_those_tokens": 0,
+              "predicted_segment_outside_input": true,
+              "segment_count": 6
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 10480000,
+            "end_sample": 10960000,
+            "start_sec": 655.0,
+            "end_sec": 685.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "ed0299327ab6eb47f3a878d53213c412156b6d94a6686b364f302e9245d71c52",
+            "pcm_sha256": "ad10a567db01380d1fb32a099bba1cf02f80404a27fcd351cd4f63107148cf7f",
+            "rms": 0.003339267387547189,
+            "rms_dbfs": -49.52697607960816,
+            "peak": 0.021331787109375,
+            "zero_fraction": 0.0056791666666666666,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 3,
+              "deletions": 6,
+              "insertions": 0,
+              "reference_words": 94,
+              "hypothesis_words": 88,
+              "errors": 9,
+              "wer": 0.09574468085106383
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 4,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0018607866630722513,
+            "late_half_one_second_rms_max": 0.005386833104641105
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 10640000,
+            "end_sample": 11120000,
+            "start_sec": 665.0,
+            "end_sec": 695.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "d11e9c95ed7e4389a75ef940414c5a620166743542b16b23747aad9672e7d132",
+            "pcm_sha256": "c22879e577a88dfb8b22e0ee3b0b8d198426365a0c5e951119484f7d34493ed1",
+            "rms": 0.003262751187697945,
+            "rms_dbfs": -49.72832087134557,
+            "peak": 0.021331787109375,
+            "zero_fraction": 0.00605,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 3,
+              "deletions": 10,
+              "insertions": 0,
+              "reference_words": 95,
+              "hypothesis_words": 85,
+              "errors": 13,
+              "wer": 0.1368421052631579
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 3,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0009521233420855101,
+            "late_half_one_second_rms_max": 0.004440492278778549
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 10506960,
+            "end_sample": 10746960,
+            "start_sec": 656.685,
+            "end_sec": 671.685,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "052a86969c06b7f398b3b840d64ff5dff69bc68f953d1200aa33a23d4fa059dc",
+            "pcm_sha256": "2c8ba228f10bc7d68322b8db543a705a61e9262a8b92b660cf5f62784b4a1b42",
+            "rms": 0.0034060147241619185,
+            "rms_dbfs": -49.355069578387614,
+            "peak": 0.018707275390625,
+            "zero_fraction": 0.005758333333333333,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 0,
+              "deletions": 28,
+              "insertions": 0,
+              "reference_words": 45,
+              "hypothesis_words": 17,
+              "errors": 28,
+              "wer": 0.6222222222222222
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 2,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0016615469100763167,
+            "late_half_one_second_rms_max": 0.0045434893002765705
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011c-c024",
+        "selection_reasons": [
+          "max_deletions",
+          "longest_run"
+        ],
+        "window": {
+          "chunk": 24,
+          "start_sec": 720.0,
+          "end_sec": 750.0,
+          "reference_words": 138,
+          "attributed_deletions": 131,
+          "deletion_rate": 0.9492753623188406,
+          "overlap_words": 45,
+          "boundary_words": 14,
+          "hypothesis_words": 5,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 0,
+            "deletions": 133,
+            "insertions": 0,
+            "reference_words": 138,
+            "hypothesis_words": 5,
+            "errors": 133,
+            "wer": 0.9637681159420289
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 11520000,
+            "end_sample": 12000000,
+            "start_sec": 720.0,
+            "end_sec": 750.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "ce9245326ff592f5be6b8c1149235ff1f9116c0f5b07e9a3397c11bc62417c48",
+            "pcm_sha256": "d83dd8e0cc4023b82963d84d11a54c7eed83591c67234d82b0ab6d96188552bd",
+            "rms": 0.004493282596036752,
+            "rms_dbfs": -46.9487253292752,
+            "peak": 0.036712646484375,
+            "zero_fraction": 0.0045270833333333335,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 0,
+              "deletions": 133,
+              "insertions": 0,
+              "reference_words": 138,
+              "hypothesis_words": 5,
+              "errors": 133,
+              "wer": 0.9637681159420289
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 131,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0022374366476154758,
+            "late_half_one_second_rms_max": 0.008954407259669218,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 5,
+                "deletions": 27,
+                "insertions": 3,
+                "reference_words": 138,
+                "hypothesis_words": 114,
+                "errors": 35,
+                "wer": 0.2536231884057971
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 131,
+              "path_dependent_matches_of_those_tokens": 102,
+              "predicted_segment_outside_input": true,
+              "segment_count": 15
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 11440000,
+            "end_sample": 11920000,
+            "start_sec": 715.0,
+            "end_sec": 745.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "877ee96f6da848d0b85e5933d4997b122240c86a1605ed20385bf337576ca5e6",
+            "pcm_sha256": "4a00d7666158aa5e7636ad9d4f0887caeea1a68d9fe5110fbbeb284108a09d8c",
+            "rms": 0.004488425048588026,
+            "rms_dbfs": -46.958120452526664,
+            "peak": 0.036712646484375,
+            "zero_fraction": 0.0048916666666666666,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 2,
+              "deletions": 32,
+              "insertions": 2,
+              "reference_words": 131,
+              "hypothesis_words": 101,
+              "errors": 36,
+              "wer": 0.2748091603053435
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 107,
+            "path_dependent_matches_of_those_tokens": 77,
+            "late_half_one_second_rms_min": 0.0028642475622711002,
+            "late_half_one_second_rms_max": 0.008954407259669218
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 11600000,
+            "end_sample": 12080000,
+            "start_sec": 725.0,
+            "end_sec": 755.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "f61a5940819b0cd416ed445227fc01ea3b9d9e6bc731dedcda6bcd07f1c804a7",
+            "pcm_sha256": "baf8c67c029e27ea3d9f6166ed54c8b6a65bd11ba5fc78e39ba2cfccb7ac009f",
+            "rms": 0.004909798549892802,
+            "rms_dbfs": -46.17872653417912,
+            "peak": 0.040496826171875,
+            "zero_fraction": 0.004235416666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 4,
+              "deletions": 20,
+              "insertions": 2,
+              "reference_words": 137,
+              "hypothesis_words": 119,
+              "errors": 26,
+              "wer": 0.1897810218978102
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 113,
+            "path_dependent_matches_of_those_tokens": 92,
+            "late_half_one_second_rms_min": 0.0022374366476154758,
+            "late_half_one_second_rms_max": 0.009336085302762078
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 11738800,
+            "end_sample": 11978800,
+            "start_sec": 733.675,
+            "end_sec": 748.675,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "891ff380c7daa5ee2c7ffa1957d632e381776360d48c33dc9b9d8d0f852f72e7",
+            "pcm_sha256": "9c60fbcb7269a66cf4bf1675f5a6c5ed0b7b41a0e673805b2950ecef654758eb",
+            "rms": 0.004560719903448332,
+            "rms_dbfs": -46.819331982596744,
+            "peak": 0.036712646484375,
+            "zero_fraction": 0.004129166666666666,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 3,
+              "deletions": 13,
+              "insertions": 4,
+              "reference_words": 69,
+              "hypothesis_words": 60,
+              "errors": 20,
+              "wer": 0.2898550724637681
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 69,
+            "path_dependent_matches_of_those_tokens": 53,
+            "late_half_one_second_rms_min": 0.0023188428354604784,
+            "late_half_one_second_rms_max": 0.008501922581761525
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011c-c006",
+        "selection_reasons": [
+          "low_deletion_control"
+        ],
+        "window": {
+          "chunk": 6,
+          "start_sec": 180.0,
+          "end_sec": 210.0,
+          "reference_words": 96,
+          "attributed_deletions": 4,
+          "deletion_rate": 0.041666666666666664,
+          "overlap_words": 0,
+          "boundary_words": 6,
+          "hypothesis_words": 92,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 3,
+            "deletions": 4,
+            "insertions": 0,
+            "reference_words": 96,
+            "hypothesis_words": 92,
+            "errors": 7,
+            "wer": 0.07291666666666667
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 2880000,
+            "end_sample": 3360000,
+            "start_sec": 180.0,
+            "end_sec": 210.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "19315b3602a5956a0182e8a4ff8f6cb2ac675c1e22ebcb98896ccf8ad42300ba",
+            "pcm_sha256": "c87d9362df7be44747ee2527ee0a7ec542b59a47872e44e59f573fb78dc23423",
+            "rms": 0.003845257212390297,
+            "rms_dbfs": -48.30149209157792,
+            "peak": 0.036712646484375,
+            "zero_fraction": 0.0049791666666666665,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 3,
+              "deletions": 4,
+              "insertions": 0,
+              "reference_words": 96,
+              "hypothesis_words": 92,
+              "errors": 7,
+              "wer": 0.07291666666666667
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 4,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0013821719067849893,
+            "late_half_one_second_rms_max": 0.005354741052708876,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 3,
+                "deletions": 4,
+                "insertions": 0,
+                "reference_words": 96,
+                "hypothesis_words": 92,
+                "errors": 7,
+                "wer": 0.07291666666666667
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 4,
+              "path_dependent_matches_of_those_tokens": 0,
+              "predicted_segment_outside_input": false,
+              "segment_count": 7
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 2800000,
+            "end_sample": 3280000,
+            "start_sec": 175.0,
+            "end_sec": 205.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "eefa1f70edc5304aebd03ed9867ad60397c242087d527f03e978aa3eba2fabe9",
+            "pcm_sha256": "2fc1687f694161a597a19d1ef558e06822d5a37af60a0f91492df6831a99654d",
+            "rms": 0.0038615046568076625,
+            "rms_dbfs": -48.264868741698514,
+            "peak": 0.036712646484375,
+            "zero_fraction": 0.004579166666666666,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 4,
+              "deletions": 6,
+              "insertions": 1,
+              "reference_words": 98,
+              "hypothesis_words": 93,
+              "errors": 11,
+              "wer": 0.11224489795918367
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 3,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0013821719067849893,
+            "late_half_one_second_rms_max": 0.005855673902571464
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 2960000,
+            "end_sample": 3440000,
+            "start_sec": 185.0,
+            "end_sec": 215.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "64c2586069db5d39cd3813e7140596a8b88a116a45a3c64a3ba361dc63aacdb1",
+            "pcm_sha256": "0e82672e3d9a232548fcfa1e707a083760c649801f884708c61b81e8cc9fe452",
+            "rms": 0.003879506836428539,
+            "rms_dbfs": -48.224469569715694,
+            "peak": 0.036712646484375,
+            "zero_fraction": 0.005225,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 4,
+              "deletions": 6,
+              "insertions": 1,
+              "reference_words": 107,
+              "hypothesis_words": 102,
+              "errors": 11,
+              "wer": 0.102803738317757
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 3,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.000977569150652178,
+            "late_half_one_second_rms_max": 0.006055662740912722
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 2781120,
+            "end_sample": 3021120,
+            "start_sec": 173.82,
+            "end_sec": 188.82,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "9109c8313a387209ae2fefd46cc923948b8c3e4745db758810d9d1e557c1e21c",
+            "pcm_sha256": "38e2070bb19287df797d9328aed003072dc3a8b990103467763a148ce57b1762",
+            "rms": 0.0038005972370633713,
+            "rms_dbfs": -48.40296303408312,
+            "peak": 0.0242919921875,
+            "zero_fraction": 0.004266666666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 3,
+              "deletions": 2,
+              "insertions": 0,
+              "reference_words": 40,
+              "hypothesis_words": 38,
+              "errors": 5,
+              "wer": 0.125
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 1,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.003173043740987257,
+            "late_half_one_second_rms_max": 0.0055084475942040155
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011d-c029",
+        "selection_reasons": [
+          "max_deletions",
+          "longest_run"
+        ],
+        "window": {
+          "chunk": 29,
+          "start_sec": 870.0,
+          "end_sec": 900.0,
+          "reference_words": 132,
+          "attributed_deletions": 129,
+          "deletion_rate": 0.9772727272727273,
+          "overlap_words": 100,
+          "boundary_words": 13,
+          "hypothesis_words": 2,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 0,
+            "deletions": 130,
+            "insertions": 0,
+            "reference_words": 132,
+            "hypothesis_words": 2,
+            "errors": 130,
+            "wer": 0.9848484848484849
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 13920000,
+            "end_sample": 14400000,
+            "start_sec": 870.0,
+            "end_sec": 900.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "a90b279c69a71993aea52aa917aee529d5285f424fd0eba851a769a3b2e452f6",
+            "pcm_sha256": "6bf8e2b5629e62baa99f08ec7bf7294e6017fa40d3ca5d05504a927accffeb97",
+            "rms": 0.008957195518396471,
+            "rms_dbfs": -40.95655891733194,
+            "peak": 0.157073974609375,
+            "zero_fraction": 0.004545833333333333,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 0,
+              "deletions": 130,
+              "insertions": 0,
+              "reference_words": 132,
+              "hypothesis_words": 2,
+              "errors": 130,
+              "wer": 0.9848484848484849
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 129,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0013058945811472808,
+            "late_half_one_second_rms_max": 0.021114017862338255,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 17,
+                "deletions": 58,
+                "insertions": 1,
+                "reference_words": 132,
+                "hypothesis_words": 75,
+                "errors": 76,
+                "wer": 0.5757575757575758
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 129,
+              "path_dependent_matches_of_those_tokens": 55,
+              "predicted_segment_outside_input": true,
+              "segment_count": 8
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 13840000,
+            "end_sample": 14320000,
+            "start_sec": 865.0,
+            "end_sec": 895.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "340136622575b64a1102849957dafc263a55fafffd141e274efef80a0e72ce8b",
+            "pcm_sha256": "80f83f92ccc2b70f522de24ba7999f95a5a207beb98334a9b7a48303dfcf5abf",
+            "rms": 0.006968510034701773,
+            "rms_dbfs": -43.13720140469723,
+            "peak": 0.09454345703125,
+            "zero_fraction": 0.00544375,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 12,
+              "deletions": 79,
+              "insertions": 0,
+              "reference_words": 114,
+              "hypothesis_words": 35,
+              "errors": 91,
+              "wer": 0.7982456140350878
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 101,
+            "path_dependent_matches_of_those_tokens": 14,
+            "late_half_one_second_rms_min": 0.0013058945811472808,
+            "late_half_one_second_rms_max": 0.01553076602151252
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 14000000,
+            "end_sample": 14480000,
+            "start_sec": 875.0,
+            "end_sec": 905.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "99b9991f36dbee245c3b2ffef3305bbde6fe1fe025466c419927f7a4729e6d5d",
+            "pcm_sha256": "863e879d156d43a203f3b3f667c2f52c565f02fa1b92d9e971bcfcc4a357f53b",
+            "rms": 0.010872255878912308,
+            "rms_dbfs": -39.273606700397266,
+            "peak": 0.157073974609375,
+            "zero_fraction": 0.0034145833333333333,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 12,
+              "deletions": 61,
+              "insertions": 0,
+              "reference_words": 127,
+              "hypothesis_words": 66,
+              "errors": 73,
+              "wer": 0.5748031496062992
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 119,
+            "path_dependent_matches_of_those_tokens": 54,
+            "late_half_one_second_rms_min": 0.0013058945811472808,
+            "late_half_one_second_rms_max": 0.031138497639006016
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 14000720,
+            "end_sample": 14240720,
+            "start_sec": 875.045,
+            "end_sec": 890.045,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "b93e87014b641034978adf0969c24d641c6a05bd816b0c2edf797bf6771ebe12",
+            "pcm_sha256": "7575881f559ae04656148574f4d6f475fedd9b98949e6c02368b030e0ac6f1ba",
+            "rms": 0.00921931730300532,
+            "rms_dbfs": -40.70602475141122,
+            "peak": 0.09454345703125,
+            "zero_fraction": 0.002979166666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 11,
+              "deletions": 62,
+              "insertions": 0,
+              "reference_words": 81,
+              "hypothesis_words": 19,
+              "errors": 73,
+              "wer": 0.9012345679012346
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 81,
+            "path_dependent_matches_of_those_tokens": 8,
+            "late_half_one_second_rms_min": 0.003507025560923908,
+            "late_half_one_second_rms_max": 0.0133765568245296
+          }
+        ]
+      },
+      {
+        "case_id": "ES2011d-c002",
+        "selection_reasons": [
+          "low_deletion_control"
+        ],
+        "window": {
+          "chunk": 2,
+          "start_sec": 60.0,
+          "end_sec": 90.0,
+          "reference_words": 43,
+          "attributed_deletions": 3,
+          "deletion_rate": 0.06976744186046512,
+          "overlap_words": 0,
+          "boundary_words": 8,
+          "hypothesis_words": 47,
+          "independent_start_time_window_score_diagnostic_only": {
+            "substitutions": 7,
+            "deletions": 3,
+            "insertions": 7,
+            "reference_words": 43,
+            "hypothesis_words": 47,
+            "errors": 17,
+            "wer": 0.3953488372093023
+          }
+        },
+        "variants": [
+          {
+            "name": "original",
+            "start_sample": 960000,
+            "end_sample": 1440000,
+            "start_sec": 60.0,
+            "end_sec": 90.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "b85f29883d16a3d3b30c78d0a7702a2ed9ae4181db150ad5f034a89fe12a98d8",
+            "pcm_sha256": "39041a02d8e01f6e82d58a1b8b537c03286fc222582f7d0b8b45022945235888",
+            "rms": 0.003144472871151117,
+            "rms_dbfs": -50.049042955647415,
+            "peak": 0.023834228515625,
+            "zero_fraction": 0.005085416666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 7,
+              "deletions": 3,
+              "insertions": 7,
+              "reference_words": 43,
+              "hypothesis_words": 47,
+              "errors": 17,
+              "wer": 0.3953488372093023
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 3,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0014067441681325254,
+            "late_half_one_second_rms_max": 0.006124210478106065,
+            "matches_baseline_text": true,
+            "native_timestamp_diagnostic": {
+              "span_reference_score_diagnostic_only": {
+                "substitutions": 16,
+                "deletions": 5,
+                "insertions": 5,
+                "reference_words": 43,
+                "hypothesis_words": 43,
+                "errors": 26,
+                "wer": 0.6046511627906976
+              },
+              "path_dependent_baseline_deleted_tokens_in_common_span": 3,
+              "path_dependent_matches_of_those_tokens": 0,
+              "predicted_segment_outside_input": false,
+              "segment_count": 5
+            }
+          },
+          {
+            "name": "shift_-5s",
+            "start_sample": 880000,
+            "end_sample": 1360000,
+            "start_sec": 55.0,
+            "end_sec": 85.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "d39af9c20cb1d3e8f933df167bba2c9143b35bff13359553a4750a34b5b9c85c",
+            "pcm_sha256": "069cb3a6bb4165e57a57f51af74143bb4625f09c7811c749ed2436949f8c481f",
+            "rms": 0.0031651450981653876,
+            "rms_dbfs": -49.992127520906294,
+            "peak": 0.046844482421875,
+            "zero_fraction": 0.00525,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 3,
+              "deletions": 23,
+              "insertions": 0,
+              "reference_words": 28,
+              "hypothesis_words": 5,
+              "errors": 26,
+              "wer": 0.9285714285714286
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 1,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0014067441681325254,
+            "late_half_one_second_rms_max": 0.006124210478106065
+          },
+          {
+            "name": "shift_+5s",
+            "start_sample": 1040000,
+            "end_sample": 1520000,
+            "start_sec": 65.0,
+            "end_sec": 95.0,
+            "frames": 480000,
+            "pcm_bytes": 960000,
+            "wav_sha256": "7ebec59f135260bc23ddce843ef47009e83e9d86a44d37ad455c366f5fb40f21",
+            "pcm_sha256": "7861fd7b7d7730523d7f1253fc071f29128e52ba2ddbb80e282294dc14bfd1a0",
+            "rms": 0.0030755887484886367,
+            "rms_dbfs": -50.241434731134746,
+            "peak": 0.023834228515625,
+            "zero_fraction": 0.00525625,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 4,
+              "deletions": 12,
+              "insertions": 0,
+              "reference_words": 52,
+              "hypothesis_words": 40,
+              "errors": 16,
+              "wer": 0.3076923076923077
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 3,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0017534891081974347,
+            "late_half_one_second_rms_max": 0.004588261195785177
+          },
+          {
+            "name": "run_context_15s",
+            "start_sample": 1073360,
+            "end_sample": 1313360,
+            "start_sec": 67.085,
+            "end_sec": 82.085,
+            "frames": 240000,
+            "pcm_bytes": 480000,
+            "wav_sha256": "42a773c0bdfae54a6f41babeaa2b0b5de2b087649d847dd998d5d1a15e4a189a",
+            "pcm_sha256": "c0fdd898bf8ac987f76673d0e141d5a766431cb23ec8a20b956e23b7f6b89862",
+            "rms": 0.0031528082104965065,
+            "rms_dbfs": -50.026048943154294,
+            "peak": 0.023834228515625,
+            "zero_fraction": 0.005141666666666667,
+            "clipped_fraction": 0.0,
+            "span_reference_score_diagnostic_only": {
+              "substitutions": 0,
+              "deletions": 9,
+              "insertions": 0,
+              "reference_words": 21,
+              "hypothesis_words": 12,
+              "errors": 9,
+              "wer": 0.42857142857142855
+            },
+            "path_dependent_baseline_deleted_tokens_in_common_span": 1,
+            "path_dependent_matches_of_those_tokens": 0,
+            "late_half_one_second_rms_min": 0.0014369720647294073,
+            "late_half_one_second_rms_max": 0.005733733318594351
+          }
+        ]
+      }
+    ],
+    "independent_start_time_window_errors_diagnostic_only": 7592
+  },
+  "native_full_dev": {
+    "experiment": "pretrained-whisper-small-native-timestamp-seek-full-dev-v1",
+    "created_utc": "2026-10-15T03:48:02.437326+00:00",
+    "code_sha": "cc1da94f662cbd0dff7d5786aebec46150a46b7b",
+    "working_tree_dirty": true,
+    "command": [
+      "SystemCode/models/asr/run_native_baseline.py",
+      "--output",
+      "Dataset/runs/asr/dev-native-timestamp-seek-v1"
+    ],
+    "source_sha256": {
+      "artifacts.py": "674c3bd31e6e5e9c532555ea9fda8108afff8d42a46bc13cc79b75800db00aa5",
+      "audit.py": "e7d17df5e2ed6292269c12a072dc25a72064c7895cb1d67b6646725b86a1ecde",
+      "audit_cli.py": "6d76137f05670c0ebe7de0570a4c5449c6583ebfbd3de47c7deb39c9860332e9",
+      "cli.py": "52df3141e38c70783aef8a9a71f0b38bd39cb0a51065ae40f52dc64370163d18",
+      "config.py": "539e3127e276518194ed987faf2695b3b8a39ecb54a6e07a74a8d1c1db6f8067",
+      "native.py": "04115ff26b81ebaaffea2d1a492dbbb81a2494f7ea41ce1ce7c5aa80c4c487d6",
+      "native_cli.py": "5b5fc8f1d5fb17bcf3e115e7d2977f03b609e1fee5a70409bdf036fadfbd9680",
+      "runtime.py": "d9cb8117dd69e13f0433cd8662993e8091655daab22d6c2082d24dad3108ea72",
+      "scoring.py": "4235fc897d6b02be8f87a2c6218484c1ef1341489d40db9897ff501bcafcb143",
+      "__init__.py": "2a0018d261b0366d084d037ab1d7aae854ccbd204972f1aa1e05b9b2d6e2f6e4"
+    },
+    "manifest_sha256": "b5688862f5bf137bab48f3d6c6ed5d64310276b335062fd31df92e795de11f36",
+    "config": {
+      "model_id": "openai/whisper-small",
+      "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "device": "cuda:0",
+      "dtype": "float16",
+      "chunk_seconds": 30,
+      "language": "english",
+      "task": "transcribe",
+      "num_beams": 1,
+      "do_sample": false,
+      "max_new_tokens": 440,
+      "seed": 0,
+      "normalizer": "english-ascii-v1"
+    },
+    "legacy_config_sha256": "b9a6f26cf02e6673818feea99f76e17ad44722a4fcc9d2914ee57531bcde26e7",
+    "config_sha256": "e2e0677b26d243e0f8d30b5ec271b2e735a7e8cd65b9581b92a7a0a803d63332",
+    "inference_policy": {
+      "name": "native-timestamp-seek-v1",
+      "outer_chunk_samples": 480000,
+      "return_timestamps": true,
+      "return_segments": true,
+      "condition_on_prev_tokens": false,
+      "text": "Whisper aggregate sequences, skip special tokens, strip; join outer windows with spaces",
+      "timing": "native coarse segment predictions only; no word times; out-of-input predictions retained and flagged"
+    },
+    "model_lock_sha256": "85da9f659846d6dcd420ad82842bf9091a495089c56831a427ac1a110914953c",
+    "normalization_policy": "english-ascii-v1: NFKD; remove combining marks; casefold; remove ASCII apostrophes inside words; replace every other non a-z/0-9 character with space; split whitespace. No number expansion, contraction expansion or filler removal. Same mapping on reference and hypothesis.",
+    "normalization_policy_sha256": "ddd1631ade5a3e1c95d1c4bf4a8c095a304ea4bb0139ce101693e9e64f54856d",
+    "reference_order": "start_sec, agent ASCII, source word event index",
+    "versions": {
+      "torch": "2.10.0+cu128",
+      "transformers": "4.57.6",
+      "safetensors": "0.7.0",
+      "numpy": "2.3.4",
+      "rapidfuzz": "3.14.3",
+      "tokenizers": "0.22.2",
+      "huggingface-hub": "0.36.2"
+    },
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "device": "NVIDIA GeForce RTX 5090",
+    "cuda_runtime": "12.8",
+    "dtype": "float16",
+    "load_seconds": 4.675456600030884,
+    "synthetic_silence_warmup_seconds": 1.052458600141108,
+    "timing_policy": "same legacy per-meeting WAV/hash/features/generation/synchronization timing; native seek may make multiple generation calls",
+    "meetings": [
+      {
+        "meeting_id": "ES2011a",
+        "substitutions": 396,
+        "deletions": 531,
+        "insertions": 228,
+        "reference_words": 2474,
+        "hypothesis_words": 2171,
+        "errors": 1155,
+        "wer": 0.46685529506871465,
+        "audio_sha256": "eef59d96abe292a2b421b39d8ea8fea250210a9028bfe92758d58e51d18f9f7a",
+        "duration_sec": 1113.845375,
+        "reference_sha256": "be1c527b7293bac727fcb1717b26a202698e53f35935f49d36dc6aa8edae5e66",
+        "prediction_sha256": "9d33501a7680126292f9b7268d85a46726aea1c11551e21a991936bb0d4ea99b",
+        "possible_token_cap_windows": 0,
+        "native_segment_outside_input_count": 3,
+        "inference_seconds": 67.16935049998574
+      },
+      {
+        "meeting_id": "ES2011b",
+        "substitutions": 422,
+        "deletions": 1034,
+        "insertions": 97,
+        "reference_words": 4614,
+        "hypothesis_words": 3677,
+        "errors": 1553,
+        "wer": 0.3365843086259211,
+        "audio_sha256": "9b194efd606e44b14f74845a90d9aa9f592d084d30f9ae312faf857866040ec6",
+        "duration_sec": 1581.269375,
+        "reference_sha256": "e2ee45bc1b8c5f4bd04d8d0d0b2861fbd94557c402b93de744a90cbf93c717df",
+        "prediction_sha256": "a0113a32ed6c33907950aecadd25d31cab8a00a38eb4389a1c64877288ede58d",
+        "possible_token_cap_windows": 0,
+        "native_segment_outside_input_count": 20,
+        "inference_seconds": 104.69891879986972
+      },
+      {
+        "meeting_id": "ES2011c",
+        "substitutions": 355,
+        "deletions": 1175,
+        "insertions": 99,
+        "reference_words": 4767,
+        "hypothesis_words": 3691,
+        "errors": 1629,
+        "wer": 0.34172435494021397,
+        "audio_sha256": "6bc15f79d36d630c681c640c6dedf51a19fd18ffda894f89804a380222f86e4c",
+        "duration_sec": 1616.064,
+        "reference_sha256": "be0d2d3a76c49e4e73e5cef8c4444794e509257836ca868b003fc8ef5950d4dd",
+        "prediction_sha256": "be6c96b5a5015c9a00aff12f89c064c5ca8455a352948fa8172aa3a93c1ebb2a",
+        "possible_token_cap_windows": 0,
+        "native_segment_outside_input_count": 22,
+        "inference_seconds": 108.31802779994905
+      },
+      {
+        "meeting_id": "ES2011d",
+        "substitutions": 889,
+        "deletions": 868,
+        "insertions": 144,
+        "reference_words": 4535,
+        "hypothesis_words": 3811,
+        "errors": 1901,
+        "wer": 0.41918412348401324,
+        "audio_sha256": "5162f6d349a575c2461218b1be8c8aea436410da2c7bb58c654197136d213e4f",
+        "duration_sec": 1982.325375,
+        "reference_sha256": "4a70f60ed2f7000b1d36dd0c703538171aa7e5b494a76dd2b297e99712ab1d36",
+        "prediction_sha256": "b8f12658f76a6dcb00f3d1470af2c58d943f6d7ea6619666be9dc8c7cf0bad21",
+        "possible_token_cap_windows": 1,
+        "native_segment_outside_input_count": 13,
+        "inference_seconds": 120.15383159997873
+      }
+    ],
+    "corpus": {
+      "substitutions": 2062,
+      "deletions": 3608,
+      "insertions": 568,
+      "reference_words": 16390,
+      "hypothesis_words": 13350,
+      "errors": 6238,
+      "wer": 0.3805979255643685
+    },
+    "wall_seconds": 406.8833466998767
+  },
+  "native_evidence_directory": "Dataset/runs/asr/dev-native-timestamp-seek-v1",
+  "native_summary_file_sha256": "4dc3f12453fe2156b5129933cb16cc6e0fa8e6a42d5b3c866ea528d4d5a93194",
+  "native_execution_tree_note": "All ASR execution module hashes match cc1da94. Additional synthetic tests and report documentation changed during the run; working_tree_dirty=true is preserved. No full-dev rerun or parameter search.",
+  "comparison": {
+    "absolute_wer_change_percentage_points": -7.5777913361806,
+    "relative_error_reduction": 0.16604278074866308
+  }
+}

@@ -9,7 +9,8 @@ import pytest
 from meettrace_asr.config import Config
 from meettrace_asr.native import NativeRuntime, NativeWhisperAsrService, identity
 from meettrace_asr.runtime import Runtime, WhisperAsrService
-from meettrace_backend.pipeline.contracts import Context, Cancelled
+from meettrace_backend.pipeline.contracts import Context, Cancelled, Recording
+from meettrace_contracts import SpeechIntervals
 
 
 class Tensor:
@@ -117,3 +118,52 @@ def test_full_dev_cli_predictions_before_references(tmp_path, monkeypatch):
     monkeypatch.setattr(native_cli.importlib.metadata, 'version', lambda _: 'stub')
     assert native_cli.main(['--output','out']) == 0
     assert read == mids and written[-1] == 'summary.json'
+
+
+def test_native_adapter_recognition_has_distinct_version_no_word_times(tmp_path):
+    value = runtime()
+    value.infer = lambda path, active: {'text': 'Hello world.', 'audio_sha256': 'a'*64,
+                                      'samples': 16000, 'duration_sec': 1.}
+    native = NativeWhisperAsrService(value)
+    recording = Recording(meeting_id='m', duration_sec=1., normalized_path=tmp_path/'x.wav',
+                          normalized_sha256='a'*64, normalized_samples=16000)
+    speech = SpeechIntervals(meeting_id='m', duration_sec=1., model_version='predicted-vad', intervals=[])
+    result = native(recording, speech, context())
+    assert result.model_version == native.version != WhisperAsrService(value).version
+    assert result.duration_sec == recording.duration_sec
+    assert [w.text for w in result.words] == ['Hello', 'world.']
+    assert set(result.words[0].model_dump()) == {'word_id','text'}
+
+
+@pytest.mark.parametrize('error,exit_code', [(Cancelled,130),(ValueError,1)])
+def test_native_cli_partial_failure_no_reference_or_summary(tmp_path, monkeypatch, capsys, error, exit_code):
+    from meettrace_asr import native_cli
+    reads, calls = [], []
+    class Data:
+        def __init__(self, root): pass
+        def inference_inputs(self, split):
+            return [{'meeting_id':m, 'audio_path':tmp_path/m, 'audio_sha256':'audio', 'duration_sec':1.}
+                    for m in ['ES2011a','ES2011b']]
+        def reference(self, mid): pytest.fail('reference read after prediction failure')
+    class Stub:
+        def __init__(self, config, active): pass
+        def decode(self, waveform, active): return ''
+        def infer(self, path, active, progress):
+            calls.append(path.name)
+            if len(calls) == 2: raise error('private details')
+            return {'audio_sha256':'audio','duration_sec':1.,'samples':16000,'text':'', 'chunks':[]}
+    def write(path, value): path.write_text(json.dumps(value), encoding='utf8')
+    monkeypatch.setattr(native_cli, 'SharedDataset', Data)
+    monkeypatch.setattr(native_cli, 'NativeRuntime', Stub)
+    monkeypatch.setattr(native_cli, 'dataset_path', lambda value: tmp_path / value)
+    monkeypatch.setattr(native_cli, 'write_json', write)
+    monkeypatch.setattr(native_cli, 'failure_record', lambda out, value: write(out/'failure.json', value))
+    assert native_cli.main(['--output','out']) == exit_code
+    assert (tmp_path/'out/ES2011a.prediction.json').exists()
+    assert not (tmp_path/'out/summary.json').exists()
+    failure = json.loads((tmp_path/'out/failure.json').read_text())
+    assert failure['no_summary_published'] and failure['status'] == ('cancelled' if exit_code == 130 else 'failed')
+    assert 'private' not in capsys.readouterr().err
+    before = (tmp_path/'out/failure.json').read_bytes()
+    assert native_cli.main(['--output','out']) == 1
+    assert (tmp_path/'out/failure.json').read_bytes() == before and len(calls) == 2
