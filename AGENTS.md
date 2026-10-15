@@ -2,11 +2,9 @@
 
 更新日期：2026-10-15。适用范围：本仓库及三名成员使用的 coding agent。
 
-当前补充：A第8步已实现独立预训练Whisper small获取/校验、离线audio-only推理、dev WER和无词时间Recognition适配器；见SystemCode/models/asr/README.md。下文第7步“真实模型未实现”指当时状态及尚未集成的完整pipeline/lifecycle；普通HTTP继续queued/vad，health.processing_ready=false，未微调/对齐/实现其它真实模型服务。
-
 ## 项目基线与任务范围
 
-- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第7步内部编排与显式模拟对接：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部服务契约、编排、版本/checkpoint与显式模拟CLI已实现；真实模型仍按明确任务实现。
+- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第8步独立预训练ASR与开发集基线：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部服务契约、编排、版本/checkpoint与显式模拟CLI已实现，第8步独立Whisper small获取/校验、离线audio-only推理、完整dev WER与无词时间Recognition适配器已实现；微调、对齐、其它真实模型及HTTP模型生命周期仍待明确任务。
 - 每次开始先读取本文、[项目范围](Miscellaneous/PROJECT_SCOPE.md)、[分工表](Miscellaneous/TEAM_WORK_ALLOCATION.md)和本次模块 README；查看分支及已有修改，保留其他人的工作。
 - 只实现当前授权任务。仓库初始化不包含启动训练、下载完整数据集、调用收费摘要服务或部署系统。
 - 角色能从任务确定时直接采用。已有授权内的实现、必要验证和修复持续完成，不重复要求确认。
@@ -29,7 +27,7 @@
 - Speaker 标签只在当前录音内有效。归属不清时保留未知值和回听提示，不自动识别真实姓名。
 - 转写有版本和稳定片段 ID；摘要引用当前版本中的片段。负责人或期限未知时为空；回听时间从转写查询。
 - 摘要失败仍保留转写，单独重试摘要。模拟结果明确标为模拟，不静默替代真实结果。
-- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；真实模型/LLM及HTTP retry/export仍未实现。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；模型仍未实现。
+- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；独立Whisper small预训练ASR及dev基线已实现，但未接HTTP生命周期；其它真实模型/LLM及HTTP retry/export仍未实现，health.processing_ready=false。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；ASR复现/基线见SystemCode/models/asr/README.md，未微调或实现完整真实pipeline。
 
 ## 环境与验证
 
