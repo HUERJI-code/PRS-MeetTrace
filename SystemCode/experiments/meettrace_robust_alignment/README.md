@@ -43,3 +43,5 @@ diagnose重新验证全部81窗fixed、4场full、emission hashes、词身份、
 两模型各用自己的字表argmax-collapse计算greedy diagnostic WER，同ASR frozen scorer；base greedy必须精确复现前审计64.5577%控制，Whisper WER仍38.0598%。greedy同属各自声学模型，不是独立真值或新ASR基线。不同模型posterior没有保证校准可比，同门槛只是这轮控制，候选覆盖增加不意味着时间更准确或模型全面优于，更不自动替换默认。
 
 全局/局部lexical edit path可能误配重复词，参考时间来自上游自动forced alignment，不是manual gold；候选subset统计不能冒充总体准确率。所有107病例包括bad/lost/uncertain均有本地HTML，展示四种路径、原source audio、raw及matched-reference±2s PCM、ASR/reference/greedy/字符分数。没有主观听音。真实词面/音频/诊断只留ignored Dataset；提交仅脱敏数字与hash。
+
+固定正式结果和不利案例讨论见[对照报告](../ctc-robust-libri-comparison.md)及[脱敏summary](../ctc-robust-libri-comparison.summary.json)。本实验不替换默认v1。
