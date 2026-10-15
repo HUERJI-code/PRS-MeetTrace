@@ -47,3 +47,6 @@ dev 在发布所有 WordTimeline后才可另做 reference 诊断；参考词时�
 正式四场dev结果与局限见[实验报告](../../experiments/ctc-word-alignment-dev.md)及[脱敏汇总](../../experiments/ctc-word-alignment-dev.summary.json)：13307原词、5530候选/7777failed，13个候选完全偏离其native来源窗（最大12.14246875秒）。这不是词时间准确率；ASR WER保持38.0598%。
 
 另有显式[来源窗A/B对照实验](WINDOW_COMPARISON.md)：同模型/门槛，以完整RF支持的来源窗限制DP，以及真实原窗PCM裁片两臂分离比较；不自动替换本v1服务。使用独立run_window_comparison.py infer/diagnose，预测全部发布后才能另读reference作诊断。
+# 失败词诊断入口
+
+固定 dev 缓存的分层失败词证据、诊断门槛消融与 reference-text 组件 oracle 位于 [experiments/meettrace_alignment_audit](../../experiments/meettrace_alignment_audit/README.md)。它不改变本模块 v1 服务、公开词表或来源窗实验 identity。
