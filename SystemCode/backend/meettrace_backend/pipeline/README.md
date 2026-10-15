@@ -84,3 +84,5 @@ SQLite schema3 有序新增 demo_provenance、pipeline_jobs、pipeline_checkpoin
 原始异常内容不写公开状态/CLI；仅保留安全类别及阶段。服务错误不会伪装 completed。文件与 SQLite 仍遵循现有 FileStore 崩溃恢复边界；当前不支持恶意本地程序同时改写管理目录，也不把回调本身当作安全沙箱。
 
 测试覆盖真实合成音频→CLI跨cwd→已有 run.py→HTTP/Range→停止→摘要重试→重启查询、正常上传隔离、阶段顺序/空/失败、部分对齐/坏输出/引用、取消/事务rollback、checkpoint重启、两连接互斥、并发旧摘要、版本历史及 v2→3迁移/失败回滚。
+
+第8步ASR独立基线与Recognition adapter已实现，见SystemCode/models/asr/README.md；此处原有模型未实现描述指完整pipeline/lifecycle，普通HTTP与health readiness保持不变。

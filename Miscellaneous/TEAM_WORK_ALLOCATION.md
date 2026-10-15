@@ -219,3 +219,5 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；audio/已实现；alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；第5步专用音频runner位于audio/，不执行模型pipeline。
 
 第6步共享数据现已冻结Scenario-only开发子集（train ES2002/ES2005、dev ES2011、test ES2004，各a/b/c/d）和Array1-01单远场输入；本地真实prepare/validate通过，B/C通过[数据reader](../SystemCode/data/README.md)读取reference和原时间轴并继承meeting split。VAD参考是含lexical的transcriber segment并集，speaker参考保留重叠；真实源13个坏nonlexical事件和1个坏nonlexical-only segment明确审计/排除。模型专用裁片仍由各模型负责人后续实现，端到端输入只有音频。
+
+第8步新增独立Whisper small预训练基线与Recognition适配，见ASR模块README；服务未注册进HTTP生命周期，真实全流程仍待后续任务。19个公共schema/config形状保持不变。

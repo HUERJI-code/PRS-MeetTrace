@@ -84,3 +84,6 @@ Use [the report outline](ProjectReport/REPORT_OUTLINE.md). The [proposal](Projec
 - [Sources and scaffold adaptation](Miscellaneous/TEMPLATE_SOURCE.md)
 
 Routine development follows feature branch → English PR → CI → automatic squash merge → main CI. Drafts, stale branches, failed checks and changes to `.github/` are excluded from automatic merging. Automation changes are checked and merged by the agent after successful CI under the project owner's standing authorization.
+
+
+A第8步已实现独立预训练Whisper small离线推理和完整四场dev基线：corpus WER45.6376%，详见SystemCode/models/asr/README.md及SystemCode/experiments/whisper-small-dev-baseline.md。未微调或完整HTTP模型生命周期集成，processing_ready=false和普通HTTP queued/vad保持不变。

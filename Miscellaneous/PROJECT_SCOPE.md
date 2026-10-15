@@ -26,3 +26,7 @@
 ## 待确定技术选项
 
 上传WAV/FLAC/MP3/M4A、1–2通道、8–96kHz、3600秒/200MiB，内部16kHz mono及原录音秒时间轴已作为工程默认冻结；实际解码支持按音频步骤实现。API与结果schema版本为1.0.0，详见[公共契约](API_CONTRACT.md)。AMI子集及房间麦克风已冻结；对齐工具、VAD网络/特征、聚类阈值和摘要API型号仍待后续任务确定；配置中的 null 保留待定含义。
+
+## A 第8步：独立预训练ASR基线
+
+SystemCode/models/asr提供固定Whisper small的显式下载/完整性校验、离线整段推理和完整四场dev WER入口，以及第7步Recognition适配器（无词时间）。真实测量与范围见该模块README和SystemCode/experiments/whisper-small-dev-baseline.md。尚未微调或完整HTTP模型生命周期集成；health.processing_ready=false、模型状态和普通HTTP queued/vad不变。

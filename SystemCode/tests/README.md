@@ -15,3 +15,5 @@
 第6步test_shared_ami_data.py使用原创现场生成XML/PCM，覆盖完整16场离线prepare/缓存恢复/validate、真跨cwd CLI、ID/namespace/href/漏标签、源nonlexical坏时间明确保留、官方split/物理参与者泄漏、下载hash/截断/取消/FD、ZIP路径/重复/特殊文件/炸弹/碰撞、index绑定/错置/时长，以及Windows junction拒绝。真实16场AMI已在本地单独核验，不进入CI；新增测试不获取外部数据或模型。
 
 第7步test_pipeline.py覆盖六阶段契约/顺序/版本、空结果与故意失败、摘要单独retry/幂等、部分词对齐失败、跨对象坏输出不留checkpoint、协作式取消/deadline、事务bundle回滚、两连接互斥、并发旧摘要fencing、恢复与schema3升级rollback。真实跨cwd模拟CLI→现有run.py HTTP/Range→普通上传隔离→停服→摘要retry→重启查询只使用临时原创WAV；Windows终止精确测试进程树，服务日志写tmp并核验脱敏，所有HTTP调用有timeout。
+
+第8步test_whisper_baseline.py新增独立ASR离线测试：原创PCM/stub覆盖严格配置、采样窗与原duration量化、下载完整性/恢复/取消/碰撞、文本归一化/编辑计数/corpus、无reference推理及取消无晚发布。仅依赖轻量RapidFuzz，不安装torch/模型、不联网。
