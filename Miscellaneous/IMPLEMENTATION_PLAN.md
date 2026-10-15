@@ -60,3 +60,7 @@ AMI Scenario-only开发子集及Array1-01单远场通道已冻结：train ES2002
 显式CLI创建新的原创合成WAV并真实解码后运行mock-*服务，独立默认Dataset/demo DB/storage，demo provenance与meeting/original同事务登记，AudioRecord.is_demo首次保存后不改写。success/silence/processing-failure/summary-failure均可由同一现有后端查询；静音不调用下游模型或摘要。正常HTTP上传仍is_demo=false并停queued/vad，health.processing_ready=false、真实模型not_implemented。内部与CLI摘要retry已实现，HTTP retry/export仍未实现。
 
 真实跨cwd CLI→已有run.py→HTTP/Range→停服→retry→重启查询纳入测试，模型/权重/Whisper baseline/WER/真实对齐或合并算法/LLM/前端/导出/数据下载与训练均未执行。同步适配器采用协作式120秒deadline，不能硬终止任意Python callback；详细恢复/集成限制见[编排说明](../SystemCode/backend/meettrace_backend/pipeline/README.md)。本地与远程CI/合并证据以本次PR及交付记录为准。
+
+## A 第8步范围（2026-10-15）
+
+独立预训练Whisper small获取/校验、audio-only长录音推理、四场完整dev corpus WER及Recognition adapter。配置/模型revision/hash冻结、原始预测和reference仅存ignored Dataset；test留最终比较。未微调、forced alignment、真实VAD/speaker/合并/LLM/前端/导出或HTTP模型生命周期集成。复现和测量见SystemCode/models/asr/README.md及实验记录。

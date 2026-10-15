@@ -1,0 +1,3 @@
+# Official Windows/Linux CUDA 12.8 wheel, supports Blackwell sm_120.
+--index-url https://download.pytorch.org/whl/cu128
+torch==2.10.0
