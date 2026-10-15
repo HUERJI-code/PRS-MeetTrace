@@ -8,6 +8,26 @@ from meettrace_asr.config import canonical_hash, dataset_path, LOCK
 from meettrace_data.manifest import REPOSITORY
 
 TRAIN = tuple('ES2002' + c for c in 'abcd') + tuple('ES2005' + c for c in 'abcd')
+TARGET_PREFIX = (50258, 50259, 50359, 50363)
+TARGET_EOS = 50257
+
+
+def configure_target_tokenizer(tokenizer):
+    """4.57.6 fast tokenizer attributes can disagree with backend templates.
+
+    Explicitly rebuild its postprocessor, then verify actual encoding against
+    fixed IDs from the immutable multilingual-small vocabulary, not properties.
+    """
+    tokenizer.set_prefix_tokens(language='english', task='transcribe', predict_timestamps=False)
+    expected = {'<|startoftranscript|>': 50258, '<|en|>': 50259,
+                '<|transcribe|>': 50359, '<|notimestamps|>': 50363, '<|endoftext|>': 50257}
+    if any(tokenizer.convert_tokens_to_ids(k) != v for k, v in expected.items()):
+        raise DataError('target special-token vocabulary differs from pinned multilingual small')
+    actual = list(tokenizer('', truncation=False).input_ids)
+    if actual != [*TARGET_PREFIX, TARGET_EOS]:
+        raise DataError('actual target backend did not install complete English/transcribe prefix')
+    return {'prefix_ids': list(TARGET_PREFIX), 'eos_id': TARGET_EOS, 'actual_empty_ids': actual,
+            'tokenizer_class': type(tokenizer).__name__}
 
 
 def partition(total, events):
@@ -54,8 +74,13 @@ def partition(total, events):
 
 def target_labels(tokenizer, text, decoder_start):
     ids = list(tokenizer(text, truncation=False).input_ids)
-    if not ids or ids[0] != decoder_start:
-        raise DataError('expected exactly one initial SOT')
+    if (type(decoder_start) is not int or decoder_start != TARGET_PREFIX[0]
+            or ids[:len(TARGET_PREFIX)] != list(TARGET_PREFIX)
+            or tokenizer.eos_token_id != TARGET_EOS
+            or any(type(i) is not int for i in ids)):
+        raise DataError('actual target encoding lacks frozen English/transcribe/no-timestamp prefix')
+    if any(not 0 <= i < TARGET_EOS for i in ids[len(TARGET_PREFIX):-1]):
+        raise DataError('unexpected special token inside lexical target')
     ids = ids[1:]
     if not ids or len(ids) > 448 or ids[-1] != tokenizer.eos_token_id:
         raise DataError('target exceeds decoder budget or lacks EOS')
@@ -115,6 +140,7 @@ def build_plan(dataset, tokenizer, decoder_start, config):
     if sum(not s['word_ids'] for s in samples) != 31:
         raise DataError('empty-target count differs from reviewed selection')
     return {'schema': 'whisper-train-plan-v1', 'config_sha256': config.identity(),
+            'target_tokenizer_proof': configure_target_tokenizer(tokenizer),
             'manifest_sha256': dataset.manifest_sha256, 'meetings': meetings, 'samples': samples}
 
 

@@ -25,10 +25,10 @@
 先新分支落库、离线/全套检查、主审审查和clean commit/source/config freeze。下列命令从仓库根运行，freeze复核前不要执行：
 
 ```powershell
-.venv/Scripts/python.exe SystemCode/experiments/run_whisper_finetune.py prepare --run Dataset/runs/whisper-finetune/first-v1
-.venv/Scripts/python.exe SystemCode/experiments/run_whisper_finetune.py smoke --run Dataset/runs/whisper-finetune/first-v1
+.venv/Scripts/python.exe SystemCode/experiments/run_whisper_finetune.py prepare --run Dataset/runs/whisper-finetune/first-v2
+.venv/Scripts/python.exe SystemCode/experiments/run_whisper_finetune.py smoke --run Dataset/runs/whisper-finetune/first-v2
 # 等主审核验checkpoint0 == base、checkpoint3 changed trainable/frozen unchanged、Adamstep3、GPU证据后：
-.venv/Scripts/python.exe SystemCode/experiments/run_whisper_finetune.py train --run Dataset/runs/whisper-finetune/first-v1 --resume checkpoints/<smoke.json中给出的step-000003目录名>
+.venv/Scripts/python.exe SystemCode/experiments/run_whisper_finetune.py train --run Dataset/runs/whisper-finetune/first-v2 --resume checkpoints/<smoke.json中给出的step-000003目录名>
 ```
 
 prepare仅读train标签，绑定原audio/ref/index/manifest/base/processor/source与clean HEAD，显式创建不可覆盖cache。cache为真实NumPy/safetensors，feature必须finite float32 80x3000、mask按真实样本长度匹配3000帧。训练前/逐tensor使用时校验hash，最终再次复核全部数据/包+wrapper来源和全git clean/HEAD冻结。
@@ -49,4 +49,6 @@ Fine-tuned身份显式包含新weights SHA、训练binding、旧base revision和
 
 ## 当前离线验证
 
-test_whisper_finetune.py只用原创事件、scalar gradient backend、NumPy tensor与真实safetensors文件IO；无真实torch/model forward/GPU/AMI训练cache。覆盖所有group token权重、EOS/pad、word-safe分窗、partial/between-step取消及step失败、不串run/乱shape/篡改manifest/partial、同shuffle resume、新wrapper checkpoint0 gate、dev发布屏障、smoke3→同run续训/不误报3epoch及memory gate。按项目pytest配置执行，33项原创合成用例不接触真实训练数据。
+test_whisper_finetune.py只用原创事件、scalar gradient backend、NumPy tensor与真实safetensors文件IO；无真实torch/model forward/GPU/AMI训练cache。覆盖所有group token权重、EOS/pad、word-safe分窗、partial/between-step取消及step失败、不串run/乱shape/篡改manifest/partial、同shuffle resume、新wrapper checkpoint0 gate、dev发布屏障、smoke3→同run续训/不误报3epoch及memory gate。按项目pytest配置执行，39项原创合成用例不接触真实训练数据。
+
+首次预检失败保留：`Dataset/runs/whisper-finetune/first-v1` 在零次训练更新、零次forward时被严格generation配置校验拒绝。4.57.6保存会将旧model.config的suppress_tokens覆盖generation_config；现仅在临时配置副本中消除旧迁移字段，保存后恢复原对象。独立核验同时发现fast tokenizer属性虽有English/transcribe，实际backend编码缺两项，旧524个targets最长164；现显式set_prefix_tokens并硬校验实际空串五ID及每个target完整前缀，正确预期最长166。旧失败证据与独立proof保留，不resume或覆盖；新代码冻结后使用first-v2。

@@ -17,7 +17,7 @@ from safetensors.numpy import save_file
 from meettrace_backend.pipeline.contracts import Context, Cancelled
 from meettrace_data.io import DataError, digest
 from meettrace_whisper_finetune.config import TrainConfig, sources
-from meettrace_whisper_finetune.data import partition, pad_labels, target_labels, validate_arrays, validate_cache, load_batch
+from meettrace_whisper_finetune.data import partition, pad_labels, target_labels, configure_target_tokenizer, validate_arrays, validate_cache, load_batch
 from meettrace_whisper_finetune.engine import train_epoch, permutation, choose_checkpoint, UnsafeStepError
 from meettrace_whisper_finetune.state import validate_state, publish_checkpoint, read_checkpoint, optimizer_pack, restore_optimizer, SCHEMA
 
@@ -66,21 +66,56 @@ def test_partition_rejects_bad_events(events):
     with pytest.raises(DataError):partition(10,events)
 
 
+class TargetTokenizer:
+    eos_token_id=50257
+    prefix_tokens=[50258,50259,50359,50363]
+    def __init__(self):self.backend_prefix=[50258,50363]
+    def set_prefix_tokens(self,**kwargs):
+        assert kwargs==dict(language='english',task='transcribe',predict_timestamps=False)
+        self.backend_prefix=self.prefix_tokens.copy()
+    def convert_tokens_to_ids(self,token):
+        return dict(zip(('<|startoftranscript|>','<|en|>','<|transcribe|>','<|notimestamps|>','<|endoftext|>'),
+                        (50258,50259,50359,50363,50257)))[token]
+    def __call__(self,text,truncation):
+        assert truncation is False
+        return SimpleNamespace(input_ids=self.backend_prefix+([7] if text else [])+[50257])
+
+
+def test_ignored_processor_kwargs_require_actual_backend_prefix_rebuild():
+    tok=TargetTokenizer()  # correct public properties, stale fast backend
+    assert tok.prefix_tokens==[50258,50259,50359,50363]
+    with pytest.raises(DataError):target_labels(tok,'hello',50258)
+    proof=configure_target_tokenizer(tok)
+    assert proof['actual_empty_ids']==[50258,50259,50359,50363,50257]
+    assert target_labels(tok,'hello',50258)==[50259,50359,50363,7,50257]
+    tok.set_prefix_tokens=lambda **kwargs:None
+    tok.backend_prefix=[50258,50363]
+    with pytest.raises(DataError,match='actual target backend'):configure_target_tokenizer(tok)
+
+
 def test_eos_pad_same_id_and_bos_removed_exactly_once():
-    tok=SimpleNamespace(eos_token_id=9)
-    class Tokenizer:
-        eos_token_id=9
-        def __call__(self,text,truncation):
-            assert truncation is False
-            return SimpleNamespace(input_ids=[1,2,3,4]+([7] if text else [])+[9])
-    assert target_labels(Tokenizer(),'hello',1)==[2,3,4,7,9]
-    assert target_labels(Tokenizer(),'',1)==[2,3,4,9]
-    labels=pad_labels([[2,3,4,7,9],[2,3,4,9]],9)
-    assert labels.tolist()==[[2,3,4,7,9],[2,3,4,9,-100]]
+    tok=TargetTokenizer();configure_target_tokenizer(tok)
+    full=target_labels(tok,'hello',50258);empty=target_labels(tok,'',50258)
+    assert full==[50259,50359,50363,7,50257]
+    assert empty==[50259,50359,50363,50257]
+    labels=pad_labels([full,empty],50257)
+    assert labels.tolist()==[full,empty+[-100]]
     assert int((labels!=-100).sum())==9
-    class TooLong(Tokenizer):
-        def __call__(self,*a,**k):return SimpleNamespace(input_ids=[1]+[7]*448+[9])
-    with pytest.raises(DataError):target_labels(TooLong(),'x',1)
+    class TooLong(TargetTokenizer):
+        def __call__(self,*a,**k):return SimpleNamespace(input_ids=self.prefix_tokens+[7]*445+[50257])
+    with pytest.raises(DataError):target_labels(TooLong(),'x',50258)
+    class Exact(TargetTokenizer):
+        def __call__(self,*a,**k):return SimpleNamespace(input_ids=self.prefix_tokens+[7]*444+[50257])
+    assert len(target_labels(Exact(),'x',50258))==448
+
+
+@pytest.mark.parametrize('ids',[[50258,50363,7,50257], [50258,50259,50359,50363,50258,50257],
+    [50258,50259,50359,50363,7], [50258,50259,50359,50363,True,50257]])
+def test_target_rejects_incomplete_prefix_body_special_or_missing_eos(ids):
+    class Bad:
+        eos_token_id=50257
+        def __call__(self,*a,**k):return SimpleNamespace(input_ids=ids)
+    with pytest.raises(DataError):target_labels(Bad(),'x',50258)
 
 
 @pytest.mark.parametrize('value',[{'batch_size':True},{'seed':0.0},{'epochs':2},{'precision':'fp16'},
@@ -370,15 +405,32 @@ def test_cli_does_not_mutate_existing_foreign_run_and_restores_handlers(tmp_path
     assert all(signal.getsignal(s) is h for s,h in handlers.items())
 
 
-def test_model_writer_restores_training_cache_flag(tmp_path):
+@pytest.mark.parametrize('fail',[False,True])
+def test_model_writer_prevents_legacy_migration_and_restores_both_live_objects(tmp_path,fail):
     from meettrace_whisper_finetune.runner import model_writer
+    class Config:
+        use_cache=False
+        suppress_tokens=[1]
+        def _get_non_default_generation_parameters(self):
+            return {'suppress_tokens':self.suppress_tokens} if self.suppress_tokens is not None else {}
     class Model:
-        config=SimpleNamespace(use_cache=False)
+        config=Config()
+        generation_config=SimpleNamespace(suppress_tokens=[1,50358,50359])
         def save_pretrained(self,path,safe_serialization):
             assert safe_serialization is True and self.config.use_cache is True
+            # Exact 4.57.6 migration behavior: legacy values override generation.
+            for name,value in self.config._get_non_default_generation_parameters().items():
+                setattr(self.generation_config,name,value);setattr(self.config,name,None)
+            assert self.generation_config.suppress_tokens==[1,50358,50359]
+            if fail:raise OSError('synthetic disk failure')
             writer(path)
-    model=Model();model_writer(model)(tmp_path)
-    assert model.config.use_cache is False
+    model=Model();original_config=model.config;original_generation=model.generation_config
+    if fail:
+        with pytest.raises(OSError):model_writer(model)(tmp_path)
+    else:model_writer(model)(tmp_path)
+    assert model.config is original_config and model.generation_config is original_generation
+    assert model.config.use_cache is False and model.config.suppress_tokens==[1]
+    assert model.generation_config.suppress_tokens==[1,50358,50359]
 
 
 @pytest.mark.parametrize('peak_bytes',[1000000,27*1024**3])
@@ -407,7 +459,7 @@ def test_smoke_three_updates_then_same_run_resume_no_replay_or_false_three_epoch
         def numel(self):return 3
     class Model:
         def __init__(self):
-            self.config=SimpleNamespace(use_cache=False,to_dict=lambda:{'use_cache':self.config.use_cache})
+            self.config=SimpleNamespace(use_cache=False,_get_non_default_generation_parameters=lambda:{},to_dict=lambda:{'use_cache':self.config.use_cache})
             self.generation_config=SimpleNamespace(to_dict=lambda:{'fixed':'native'})
             self._meettrace_loading_info={k:[] for k in ('missing_keys','unexpected_keys','mismatched_keys','error_msgs')}
         def parameters(self):return [Param()]

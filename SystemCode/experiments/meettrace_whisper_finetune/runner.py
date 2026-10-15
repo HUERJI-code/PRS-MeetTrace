@@ -20,7 +20,7 @@ from meettrace_data.index import SharedDataset
 from meettrace_data.io import DataError, digest, secure_path, write_json
 from meettrace_data.manifest import REPOSITORY
 from .config import TrainConfig, configure_environment, load_json, sources
-from .data import build_plan, cache_features, validate_cache
+from .data import build_plan, cache_features, validate_cache, configure_target_tokenizer
 from .engine import TorchBackend, train_epoch, permutation, learning_rate, choose_checkpoint
 from .evaluation import baseline_record, verify_base_parity, FineTunedNativeRuntime, evaluate_dev, verify_model_configs, validate_loading_info
 from .state import SCHEMA, capture_rng, restore_rng, validate_state, optimizer_pack, restore_optimizer, publish_checkpoint, read_checkpoint
@@ -54,6 +54,7 @@ def prepare(run, context, attempt_id=None):
     from transformers import WhisperProcessor
     processor = WhisperProcessor.from_pretrained(base, local_files_only=True,
         language='english', task='transcribe', predict_timestamps=False)
+    configure_target_tokenizer(processor.tokenizer)
     dataset = SharedDataset(REPOSITORY / 'Dataset')
     plan = build_plan(dataset, processor.tokenizer,
                       load_json(base / 'config.json')['decoder_start_token_id'], config)
@@ -191,12 +192,19 @@ def previous_wall(run, binding):
 
 def model_writer(model):
     def write(path):
-        before = model.config.use_cache
+        original_config, original_generation = model.config, model.generation_config
         try:
+            # 4.57.6 save_pretrained migrates legacy generation fields and can
+            # overwrite the pinned suppress_tokens list. Neutralize ONLY a
+            # serialization copy; preserve both live original objects exactly.
+            model.config = copy.deepcopy(original_config)
+            model.generation_config = copy.deepcopy(original_generation)
+            for name in model.config._get_non_default_generation_parameters():
+                setattr(model.config, name, None)
             model.config.use_cache = True
             model.save_pretrained(path, safe_serialization=True)
         finally:
-            model.config.use_cache = before
+            model.config, model.generation_config = original_config, original_generation
     return write
 
 
