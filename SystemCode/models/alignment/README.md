@@ -50,3 +50,7 @@ dev 在发布所有 WordTimeline后才可另做 reference 诊断；参考词时�
 # 失败词诊断入口
 
 固定 dev 缓存的分层失败词证据、诊断门槛消融与 reference-text 组件 oracle 位于 [experiments/meettrace_alignment_audit](../../experiments/meettrace_alignment_audit/README.md)。它不改变本模块 v1 服务、公开词表或来源窗实验 identity。
+
+## 当前模型与Robust-Libri对照
+
+显式固定模型对照位于[独立实验入口](../../experiments/meettrace_robust_alignment/README.md)，正式结果见[对照报告](../../experiments/ctc-robust-libri-comparison.md)。使用同ASR文字/CTC/质量门槛，先107固定词的81来源窗、再四场全局dev；coverage上升同时保留新增偏离与候选损失，不自动替换本v1默认服务或改变历史identity。
