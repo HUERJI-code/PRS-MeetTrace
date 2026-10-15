@@ -106,7 +106,8 @@ def main(argv=None):
     except BaseException as exc:
         if created and out is not None and not (out/'run-summary.json').exists():
             try:write_json(out/'failure.json',{'success':False,'type':type(exc).__name__,
-                'resource_after_close':getattr(exc,'resource_after_close',{})})
+                'resource_after_close':getattr(exc,'resource_after_close',{}),
+                'stage':getattr(exc,'stage',None),'cause_type':getattr(exc,'cause_type',None)})
             except (OSError,ValueError):pass
         if isinstance(exc,Cancelled):return 130
         if isinstance(exc,(DataError,Busy,RuntimeError,OSError)):

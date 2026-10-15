@@ -298,7 +298,7 @@ def test_thread_and_reentrant_calls_share_one_lease(portable,tmp_path):
     assert trace.count('asr-load')==1 and not (tmp_path/'deployment-lock/cuda0.lock').exists()
 
 
-def test_constructor_half_failure_scrubs_model_and_activation_before_rethrow(portable,monkeypatch):
+def test_constructor_half_failure_scrubs_model_and_activation_before_rethrow(portable,tmp_path,monkeypatch):
     import sys
     class Owned:pass
     references=[];closes=[]
@@ -314,8 +314,13 @@ def test_constructor_half_failure_scrubs_model_and_activation_before_rethrow(por
     processor=NS(tokenizer=NS(set_prefix_tokens=lambda **kwargs:None,encode=lambda *args,**kwargs:[50258,50259,50359,50257]))
     monkeypatch.setitem(sys.modules,'transformers',NS(WhisperProcessor=NS(from_pretrained=lambda *args,**kwargs:processor),
         WhisperForConditionalGeneration=NS(from_pretrained=load),StoppingCriteria=object,StoppingCriteriaList=list))
-    with pytest.raises(life.InferenceFailure) as caught:rt.WhisperRuntime(portable[0],{},context())
+    engine=s.Assembly(portable[0],context(),lease_dir=tmp_path/'lease',
+        _factories={'asr':rt.WhisperRuntime})
+    with pytest.raises(life.InferenceFailure) as caught:engine._stage('asr',lambda runtime:None,context())
     assert closes==['empty'] and all(ref() is None for ref in references)
+    assert caught.value.resource_after_close=={'cuda_allocated_bytes_after_close':0,'cuda_reserved_bytes_after_close':0}
+    assert caught.value.stage=='Whisper loading' and caught.value.cause_type=='RuntimeError'
+    assert 'private activation' not in str(caught.value)
     assert caught.value.__context__ is None and caught.value.__cause__ is None
 
 
@@ -450,3 +455,41 @@ def test_export_cancel_during_copy_keeps_partial_bytes_without_success_manifest(
     with pytest.raises(Cancelled):b.export_bundle(output,ctx)
     assert 0<(output/'asr/tokenizer.json').stat().st_size<(assets/'asr/tokenizer.json').stat().st_size
     assert not (output/'bundle.json').exists() and (output/'export-failure.json').exists()
+
+
+def test_fresh_cuda_initialization_precedes_peak_reset_and_loading(portable,monkeypatch):
+    import sys
+    trace=[]
+    cuda=NS(is_available=lambda:True,init=lambda:trace.append('init'),set_device=lambda device:trace.append(('device',device)),
+        reset_peak_memory_stats=lambda device:trace.append(('reset',device)),empty_cache=lambda:None,
+        memory_allocated=lambda _:0,memory_reserved=lambda _:0)
+    torch=NS(cuda=cuda,float16='fp16',manual_seed=lambda _:None,use_deterministic_algorithms=lambda _:None,
+        backends=NS(cuda=NS(matmul=NS(allow_tf32=True)),cudnn=NS(allow_tf32=True)))
+    monkeypatch.setitem(sys.modules,'torch',torch)
+    monkeypatch.setattr(rt.importlib.metadata,'version',lambda package:rt.VERSIONS[package])
+    monkeypatch.delenv('CUBLAS_WORKSPACE_CONFIG',raising=False)
+    def load(*args,**kwargs):
+        trace.append('load');raise OSError('original synthetic loader failure')
+    processor=NS(tokenizer=NS(set_prefix_tokens=lambda **kwargs:None,encode=lambda *a,**k:[50258,50259,50359,50257]))
+    monkeypatch.setitem(sys.modules,'transformers',NS(WhisperProcessor=NS(from_pretrained=lambda *a,**k:processor),
+        WhisperForConditionalGeneration=NS(from_pretrained=load),StoppingCriteria=object,StoppingCriteriaList=list))
+    with pytest.raises(life.InferenceFailure) as caught:rt.WhisperRuntime(portable[0],{},context())
+    assert trace==['init',('device',0),('reset',0),'load']
+    assert caught.value.cause_type=='OSError' and caught.value.resource_after_close['cuda_allocated_bytes_after_close']==0
+
+
+def test_sanitized_failure_copies_only_primitive_safe_attributes():
+    class Owned:pass
+    model=Owned();ref=weakref.ref(model)
+    exc=RuntimeError('private text')
+    exc.stage=model;exc.cause_type=model
+    exc.resource_after_close={'cuda_allocated_bytes_after_close':model,'cuda_reserved_bytes_after_close':False,'unknown':model}
+    failure=life.scrub_failure(exc,'asr')
+    del exc,model
+    assert ref() is None
+    assert failure.stage=='asr' and failure.cause_type=='RuntimeError' and failure.resource_after_close=={}
+    exc=RuntimeError();resources={'cuda_allocated_bytes_after_close':0,'cuda_reserved_bytes_after_close':123}
+    exc.resource_after_close=resources
+    failure=life.scrub_failure(exc,'alignment')
+    resources['cuda_allocated_bytes_after_close']=999
+    assert failure.resource_after_close=={'cuda_allocated_bytes_after_close':0,'cuda_reserved_bytes_after_close':123}

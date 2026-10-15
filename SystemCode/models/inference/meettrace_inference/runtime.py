@@ -30,6 +30,8 @@ def prepare_torch(context):
             raise DataError('unsupported runtime version: '+package)
     import torch
     if not torch.cuda.is_available():raise DataError('CUDA:0 required; no CPU fallback')
+    # Peak accounting requires an initialized CUDA context on a fresh process.
+    torch.cuda.init();torch.cuda.set_device(0)
     torch.manual_seed(0);torch.use_deterministic_algorithms(True)
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     context.check();return torch
@@ -83,7 +85,8 @@ class WhisperRuntime(ManagedRuntime,NativeRuntime):
                 raise DataError('Whisper inference cache/eval configuration differs')
             context.check()
         except BaseException as exc:
-            failure=scrub_failure(exc,'Whisper loading');self.close()
+            failure=scrub_failure(exc,'Whisper loading')
+            failure.resource_after_close=self.close()
         if failure is not None:raise failure from None
 
     def infer(self,path,context,*,progress=None):
@@ -123,7 +126,8 @@ class RobustRuntime(ManagedRuntime):
                 raise DataError('Robust official geometry/processor/config/vocabulary differs')
             self.model=self.model.to('cuda:0').eval();context.check()
         except BaseException as exc:
-            failure=scrub_failure(exc,'Robust loading');self.close()
+            failure=scrub_failure(exc,'Robust loading')
+            failure.resource_after_close=self.close()
         if failure is not None:raise failure from None
 
     def environment(self):

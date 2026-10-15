@@ -23,6 +23,16 @@ class InferenceFailure(RuntimeError):
 
 def scrub_failure(exc, stage):
     failure=Cancelled('Inference cancelled or deadline exceeded.') if isinstance(exc,Cancelled) else InferenceFailure(stage+' failed; no success result was published.')
+    stages={'Whisper loading','Robust loading','asr','alignment','asr release','alignment release'}
+    inherited_stage=getattr(exc,'stage',None)
+    failure.stage=inherited_stage if type(inherited_stage) is str and inherited_stage in stages else stage if stage in stages else 'inference'
+    allowed={'DataError','RuntimeError','ValueError','TypeError','OSError','MemoryError','Cancelled','InferenceFailure'}
+    inherited_cause=getattr(exc,'cause_type',None)
+    failure.cause_type=inherited_cause if type(inherited_cause) is str and inherited_cause in allowed else type(exc).__name__ if type(exc).__name__ in allowed else 'Exception'
+    resources=getattr(exc,'resource_after_close',None)
+    if type(resources) is dict:
+        keys={'cuda_allocated_bytes_after_close','cuda_reserved_bytes_after_close'}
+        failure.resource_after_close={key:resources[key] for key in keys if key in resources and type(resources[key]) is int and resources[key]>=0}
     if exc.__traceback__ is not None:traceback.clear_frames(exc.__traceback__)
     exc.__traceback__=None;exc.__cause__=None;exc.__context__=None
     return failure

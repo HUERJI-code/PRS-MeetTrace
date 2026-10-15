@@ -135,7 +135,7 @@ class Assembly:
                     if failure is None:failure=close_failure
         # Raise outside except: the original exception is not retained as __context__.
         if failure is not None:
-            failure.resource_after_close=post_close
+            if runtime is not None:failure.resource_after_close=post_close
             raise failure from None
         return value,{**environment,**post_close}
 
