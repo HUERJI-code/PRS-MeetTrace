@@ -28,7 +28,7 @@ model.lock.json固定revision973afd24965f72e36ca33b3055d56a652f456b4d及11文件
 
 任意cwd可用绝对脚本路径；相对路径锚定仓库。audio/output限定Dataset内，无..或链接；输出必须新目录，不覆盖证据。config严格拒绝未知字段、其它revision/模型/提示词/采样设置。固定English/transcribe、greedy/beam1、temperature0、max_new_tokens440、seed0、float16 CUDA0、eager attention、deterministic algorithms、关闭TF32及CUBLAS_WORKSPACE_CONFIG=:4096:8。不承诺跨设备逐token相同。
 
-输入仅16k mono PCM16完整音频，按样本[0,480000),[480000,960000),…连续无重叠30秒窗，最后不足30秒由processor补零。独立窗口无前文prompt，无oracle VAD、reference crop、人数或身份提示。按窗用空格串接，保留重复边界文本；窗口可切断词/失去上下文，静音可能幻觉。输入start/end_sample不是词/句时间。记录token序列长度、EOS与possible_token_cap（未以EOS结束）供审计，不隐去截断。
+输入仅16k mono PCM16完整音频，按样本[0,480000),[480000,960000),…连续无重叠30秒窗，最后不足30秒由processor补零。独立窗口无前文prompt，无oracle VAD、reference crop、人数或身份提示。按窗用空格串接，保留重复边界文本；窗口可切断词/失去上下文，静音可能幻觉。输入start/end_sample不是词/句时间。使用return_dict_in_generate=True保留原始prefix/EOS，记录token序列长度、EOS与possible_token_cap（未以EOS结束）供审计，不隐去截断。
 
 baseline通过共享audio-only索引跑ES2011a/b/c/d全部6293.504125秒，所有预测保存后才读取reference评分。ES2004 test本步不推理/评分，留最终冻结比较；已有16场数据不修改/重下。
 
@@ -38,6 +38,8 @@ ignored每场prediction/scoring JSON含全文与逐窗，summary含audio/referen
 
 ## 第7步适配与离线测试
 
-WhisperAsrService(runtime)符合AsrService：Recording/预测SpeechIntervals/Context -> Recognition，明确使用全音频而忽略speech裁剪。只有稳定word_id/text/model_version，无伪时间；原始duration保持，允许标准化量化<=0.5sample。调用者须将adapter.version填入Services.versions.asr。每窗及每generation token迭代检查context，返回前检查；load/features/kernel不是硬终止worker。baseline独立6小时deadline，pipeline沿用传入120秒协作deadline，无晚发布。仍需未来真实其它服务/生命周期集成。
+WhisperAsrService(runtime)符合AsrService：Recording/预测SpeechIntervals/Context -> Recognition，明确使用全音频而忽略speech裁剪。只有稳定word_id/text/model_version，无伪时间；原始duration保持，允许标准化量化<=0.5sample；极短源音频按PreparedAudio的min-one-sample规则保留一个标准样本。调用者须将adapter.version填入Services.versions.asr。每窗及每generation token迭代检查context，返回前检查；load/features/kernel不是硬终止worker。baseline独立6小时deadline，pipeline沿用传入120秒协作deadline，无晚发布。仍需未来真实其它服务/生命周期集成。
 
 test_whisper_baseline.py用原创PCM/stub覆盖配置、hash/download错误/取消/恢复/碰撞、normalizer/S/D/I/corpus、reference顺序、窗口拼接、adapter量化/无词时间、取消无晚发布。CI不接触模型/AMI。
+
+Runtime设置进程级torch随机种子、deterministic algorithms、TF32与CUBLAS_WORKSPACE_CONFIG；同进程其它模型使用者须评估这些固定全局设置。

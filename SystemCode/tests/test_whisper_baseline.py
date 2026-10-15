@@ -5,6 +5,7 @@ import json
 import threading
 import time
 import wave
+from contextlib import nullcontext
 from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
@@ -43,6 +44,41 @@ def test_runtime_rejects_bypassed_config_before_loading_model():
     from meettrace_asr.runtime import Runtime
     with pytest.raises(ValidationError):
         Runtime(Config().model_copy(update={'num_beams': 2}), context())
+
+
+def test_decode_uses_eos_retaining_model_output_for_cap_diagnostics():
+    from meettrace_asr.runtime import Runtime
+    class Tensor:
+        shape = (1, 9)
+        def __init__(self, terminal): self.terminal = terminal
+        def __getitem__(self, key): return SimpleNamespace(item=lambda:self.terminal)
+        def to(self,*args,**kwargs): return self
+    class Processor:
+        def __call__(self,*args,**kwargs):
+            return SimpleNamespace(input_features=Tensor(0),attention_mask=Tensor(0))
+        def batch_decode(self,ids,**kwargs):
+            assert isinstance(ids,Tensor)
+            return ['same decoded text']
+    runtime = object.__new__(Runtime)
+    runtime.config = Config()
+    runtime.dtype = 'stub-float16'
+    runtime.processor = Processor()
+    runtime.torch = SimpleNamespace(inference_mode=nullcontext)
+    runtime.StoppingCriteria = object
+    runtime.StoppingCriteriaList = list
+    runtime.synchronize = lambda:None
+    captured = {}
+    def generate(*args,**kwargs):
+        captured.update(kwargs)
+        return SimpleNamespace(sequences=Tensor(50257))
+    runtime.model = SimpleNamespace(generate=generate,generation_config=SimpleNamespace(eos_token_id=50257))
+    assert runtime.decode([],context()) == 'same decoded text'
+    assert captured['return_dict_in_generate'] is True
+    assert captured['return_timestamps'] is False
+    assert runtime.last_decode == dict(token_sequence_length=9,ended_with_eos=True,possible_token_cap=False)
+    runtime.model.generate = lambda *a,**k: SimpleNamespace(sequences=Tensor(99))
+    runtime.decode([],context())
+    assert runtime.last_decode['possible_token_cap'] is True
 
 
 def test_normalization_frozen_examples():

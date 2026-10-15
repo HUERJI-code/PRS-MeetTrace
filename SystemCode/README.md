@@ -13,3 +13,6 @@
 | [models/vad](models/vad/README.md) | VAD | C |
 | [experiments](experiments/README.md) | 固定划分上的评估 | 各自负责 |
 | [tests](tests/README.md) | Python 业务测试 | 各自负责 |
+
+
+A第8步已实现独立预训练Whisper small离线推理和完整四场dev基线：corpus WER45.6376%，详见SystemCode/models/asr/README.md及SystemCode/experiments/whisper-small-dev-baseline.md。未微调或完整HTTP模型生命周期集成，processing_ready=false和普通HTTP queued/vad保持不变。
