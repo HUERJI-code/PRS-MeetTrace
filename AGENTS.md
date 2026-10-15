@@ -2,6 +2,8 @@
 
 更新日期：2026-10-15。适用范围：本仓库及三名成员使用的 coding agent。
 
+当前补充：A第8步已实现独立预训练Whisper small获取/校验、离线audio-only推理、dev WER和无词时间Recognition适配器；见SystemCode/models/asr/README.md。下文第7步“真实模型未实现”指当时状态及尚未集成的完整pipeline/lifecycle；普通HTTP继续queued/vad，health.processing_ready=false，未微调/对齐/实现其它真实模型服务。
+
 ## 项目基线与任务范围
 
 - 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第7步内部编排与显式模拟对接：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部服务契约、编排、版本/checkpoint与显式模拟CLI已实现；真实模型仍按明确任务实现。

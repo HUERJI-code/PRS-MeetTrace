@@ -83,7 +83,11 @@ class Runtime:
             ids = self.model.generate(inputs, attention_mask=mask, language='english', task='transcribe',
                 do_sample=False, num_beams=1, max_new_tokens=440, return_timestamps=False,
                 condition_on_prev_tokens=False, temperature=0.0,
+                return_dict_in_generate=True,
                 stopping_criteria=self.StoppingCriteriaList([Check()]))
+        # Whisper's default tensor output strips EOS. The documented raw
+        # ModelOutput retains prefix/EOS, required for honest cap diagnostics.
+        ids = ids.sequences
         self.synchronize()
         context.check()
         terminal = int(ids[0, -1].item())
@@ -132,9 +136,13 @@ class WhisperAsrService:
         if speech.meeting_id != recording.meeting_id or speech.duration_sec != recording.duration_sec:
             raise DataError('ASR predicted interval identity differs')
         result = self.runtime.infer(recording.normalized_path, context)
+        quantized = abs(result['duration_sec'] - recording.duration_sec) <= 0.5 / 16000 + 1e-12
+        # PreparedAudio rounds with max(1, floor(samples * 16000 / rate + .5)).
+        # A sub-sample original therefore has one normalized sample.
+        min_one = result['samples'] == 1 and 0 < recording.duration_sec <= 1.5 / 16000
         if (result['audio_sha256'] != recording.normalized_sha256
                 or result['samples'] != recording.normalized_samples
-                or abs(result['duration_sec'] - recording.duration_sec) > 0.5 / 16000 + 1e-12):
+                or not (quantized or min_one)):
             raise DataError('ASR recording identity differs')
         context.check()
         return Recognition(meeting_id=recording.meeting_id, duration_sec=recording.duration_sec,

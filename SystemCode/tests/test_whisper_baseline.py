@@ -147,6 +147,19 @@ def test_adapter_no_times_reference_hints_and_late_cancel(tmp_path):
         adapter(recording,speech,context())
 
 
+def test_adapter_one_normalized_sample_quantization(tmp_path):
+    path = wav(tmp_path/'tiny.wav',1)
+    recording = Recording(meeting_id='m',duration_sec=1/96000,normalized_path=path,
+        normalized_sha256=digest(path),normalized_samples=1)
+    runtime = SimpleNamespace(config=Config(),infer=lambda p,c:{**inspect_audio(p),'text':''})
+    adapter = WhisperAsrService(runtime)
+    speech = SpeechIntervals(meeting_id='m',duration_sec=recording.duration_sec,model_version='vad',intervals=[])
+    assert adapter(recording,speech,context()).duration_sec == 1/96000
+    bad = recording.model_copy(update={'duration_sec':2/16000})
+    with pytest.raises(DataError):
+        adapter(bad,speech.model_copy(update={'duration_sec':bad.duration_sec}),context())
+
+
 def test_artifact_acquisition_reuse_restart_and_validation(tmp_path,monkeypatch):
     data = b'safe synthetic model bytes'
     spec = {'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
