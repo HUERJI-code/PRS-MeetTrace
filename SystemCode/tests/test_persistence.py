@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from meettrace_backend import create_app
 from meettrace_backend.settings import RuntimeSettings, StartupConfigurationError
 from meettrace_backend.persistence import Database, Repository, FileStore, PersistenceError, Conflict, Missing, Corrupt
-from meettrace_backend.persistence.database import MIGRATIONS
+from meettrace_backend.persistence.database import MIGRATIONS, SCHEMA_VERSION
 from meettrace_contracts import AudioRecord, SpeechIntervals, WordTimeline, SpeakerTimeline
 from meettrace_contracts.examples import examples
 
@@ -57,11 +57,12 @@ def test_v1_upgrade_preserves_audio_files_and_result_history(tmp_path):
     record,audio=meeting(repo,store);transcript=save_transcript(repo);summary=save_summary(repo)
     # Recreate the exact old v1 schema around persisted v1 content, then migrate it.
     with db.transaction() as c:
+        c.execute('DROP TABLE pipeline_checkpoints');c.execute('DROP TABLE pipeline_jobs');c.execute('DROP TABLE demo_provenance')
         c.execute('DROP TABLE normalized_audio');c.execute('DROP TABLE audio_jobs');c.execute('PRAGMA user_version=1')
     db.close();upgraded=Database(path)
     try:
         fresh=Repository(upgraded);files=FileStore(store.root,fresh)
-        assert upgraded.ready() and upgraded.connection.execute('PRAGMA user_version').fetchone()[0]==2
+        assert upgraded.ready() and upgraded.connection.execute('PRAGMA user_version').fetchone()[0]==SCHEMA_VERSION
         assert fresh.get_meeting('mt_demo')['audio']==audio
         assert files.get_file('mt_demo',record['file_id'])==record
         assert fresh.get_result('mt_demo','transcript',1)==transcript
@@ -317,7 +318,7 @@ def test_stable_pagination_ties(persistence):
     assert [r['meeting_id'] for r in repo.list_meetings(limit=2)['items']]==['a','b']
     assert [r['meeting_id'] for r in repo.list_meetings(offset=2,limit=2)['items']]==['c']
 
-@pytest.mark.parametrize('version,table', [(3,None),(0,'CREATE TABLE unknown(x)'),(1,'CREATE TABLE meetings(meeting_id TEXT)')])
+@pytest.mark.parametrize('version,table', [(SCHEMA_VERSION+1,None),(0,'CREATE TABLE unknown(x)'),(1,'CREATE TABLE meetings(meeting_id TEXT)')])
 def test_unknown_future_or_partial_schema_never_reset(tmp_path,version,table):
     path=tmp_path/'db.sqlite3'
     with closing(sqlite3.connect(path)) as c:

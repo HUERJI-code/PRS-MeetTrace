@@ -13,3 +13,5 @@
 第5步test_audio_preparation.py现场生成真实WAV/FLAC/MP3/M4A并运行实际PyAV子进程；覆盖时间/codec padding/编辑拒绝、降混、边界、失败cleanup、独立DB连接领取与恢复。默认CLI烟测改为真实WAV准备→重启复用normalized；旧synthetic HTTP fixture私下禁用runner保持明确模拟隔离。v1→v2迁移保留历史与失败rollback。Windows/Linux的Python3.11固定wheel解码测试不能缺codec skip；仅已有Windows无权限symlink测试可跳过。
 
 第6步test_shared_ami_data.py使用原创现场生成XML/PCM，覆盖完整16场离线prepare/缓存恢复/validate、真跨cwd CLI、ID/namespace/href/漏标签、源nonlexical坏时间明确保留、官方split/物理参与者泄漏、下载hash/截断/取消/FD、ZIP路径/重复/特殊文件/炸弹/碰撞、index绑定/错置/时长，以及Windows junction拒绝。真实16场AMI已在本地单独核验，不进入CI；新增测试不获取外部数据或模型。
+
+第7步test_pipeline.py覆盖六阶段契约/顺序/版本、空结果与故意失败、摘要单独retry/幂等、部分词对齐失败、跨对象坏输出不留checkpoint、协作式取消/deadline、事务bundle回滚、两连接互斥、并发旧摘要fencing、恢复与schema3升级rollback。真实跨cwd模拟CLI→现有run.py HTTP/Range→普通上传隔离→停服→摘要retry→重启查询只使用临时原创WAV；Windows终止精确测试进程树，服务日志写tmp并核验脱敏，所有HTTP调用有timeout。

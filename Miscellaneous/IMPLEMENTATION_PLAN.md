@@ -52,3 +52,11 @@ AMI Scenario-only开发子集及Array1-01单远场通道已冻结：train ES2002
 有界HTTPS下载/不可变缓存、selected-only安全ZIP读取、NXT namespace/href/ID/逐meeting physicalID、原秒时间轴与source provenance均可复查。13个上游nonlexical坏事件与1个nonlexical-only坏segment保留raw值并明确排除，不修造时间。VAD/speaker参考采用含lexical的transcriber segment；词时为上游forced alignment，非手工精确语音边界。口径、运行命令、真实统计和异常见[数据说明](../SystemCode/data/README.md)。
 
 离线测试现场创建原创小XML/PCM，不在CI联网或下载AMI/模型；本地验收包含真实16场prepare→复用→validate，以及公共契约/HTTP/存储/audio/共享数据和47infra回归。远程CI和合并以本次PR为准。本步没有模型专用crop、训练、forced alignment、推理、摘要API或完整pipeline；开发子集不代表完整AMI benchmark或模型效果。
+
+## A 第7步验收范围（2026-10-15）
+
+新增A/B/C六服务严格内部契约、显式同步编排、阶段状态/安全结构化事件、全套模型版本与checkpoint、token/PID创建身份及双revision CAS。VAD→ASR→alignment→speaker→transcript→summary按预测输入执行，不读取AMI reference/真实人数；WordTimeline/转写bundle同事务发布，摘要失败保留转写，单独retry不重跑前阶段。schema3有序迁移保留v1/v2数据与历史；失败rollback、旧owner/旧摘要fencing及版本更新均有行为回归。
+
+显式CLI创建新的原创合成WAV并真实解码后运行mock-*服务，独立默认Dataset/demo DB/storage，demo provenance与meeting/original同事务登记，AudioRecord.is_demo首次保存后不改写。success/silence/processing-failure/summary-failure均可由同一现有后端查询；静音不调用下游模型或摘要。正常HTTP上传仍is_demo=false并停queued/vad，health.processing_ready=false、真实模型not_implemented。内部与CLI摘要retry已实现，HTTP retry/export仍未实现。
+
+真实跨cwd CLI→已有run.py→HTTP/Range→停服→retry→重启查询纳入测试，模型/权重/Whisper baseline/WER/真实对齐或合并算法/LLM/前端/导出/数据下载与训练均未执行。同步适配器采用协作式120秒deadline，不能硬终止任意Python callback；详细恢复/集成限制见[编排说明](../SystemCode/backend/meettrace_backend/pipeline/README.md)。本地与远程CI/合并证据以本次PR及交付记录为准。

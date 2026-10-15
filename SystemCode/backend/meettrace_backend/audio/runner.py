@@ -148,7 +148,8 @@ class AudioRunner:
                 original=c.execute("SELECT * FROM files WHERE meeting_id=? AND kind='original'",(meeting_id,)).fetchone()
                 audio=AudioRecord(meeting_id=meeting_id,title=raw['title'],original_filename=raw['original_filename'],format=metadata.format,
                     upload_bytes=original['byte_size'],duration_sec=metadata.duration_sec,original_sample_rate_hz=metadata.original_sample_rate_hz,
-                    original_channels=metadata.original_channels,audio_url=f'/api/v1/meetings/{meeting_id}/audio',is_demo=False)
+                    original_channels=metadata.original_channels,audio_url=f'/api/v1/meetings/{meeting_id}/audio',
+                    is_demo=c.execute('SELECT 1 FROM demo_provenance WHERE meeting_id=?',(meeting_id,)).fetchone() is not None)
                 with output.open('rb') as file:
                     record=self.files.save_file(meeting_id,'processed',file,_connection=c)
                 c.execute('INSERT INTO normalized_audio VALUES(?,?,?)',(meeting_id,record['file_id'],metadata.model_dump_json()))
