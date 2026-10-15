@@ -233,3 +233,7 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 ## A integration前独立推理交接
 
 显式候选v1已完成独立bundle导出、CPU完整tensor预检、通用CLI与AsrService/AlignmentService装配、资源/取消和B/C接口说明。clean freeze3e3bbce完成整场generic输入及无Git/无experiments/旧Dataset隔离便携真实验收，模型与固定CTC结果精确复现，仍保留低候选比例与2来源异常。751本地测试通过/2skip，16份主审验收与失败证据已归档。生产只需相容执行代码+完整包，不依赖旧训练run、dev索引或Git HEAD。见[A交接报告](../ProjectReport/A_PREINTEGRATION.md)。B/C真实模型、HTTP生命周期/任务队列、前端/LLM/retry/export及端到端联调仍待integration，普通HTTP/default/公共19资产不改。
+
+## A 固定路径门槛对照
+
+独立CPU门槛实验已在clean freeze f203f11完成9预注册臂/4dev盲mask与后置诊断，文本、CTC路径/raw时间及非score门槛固定。最宽候选8195/16135→9955/16135（61.6982%），新增global配对中点>1/>2秒14/5、终点43/11，unknown351；候选率不是准确率，working单例不构成改默认依据。原passed时间和2来源异常不变，未GPU/训练/碰test；184旧资产不变。792测试通过/2skip与主审路径/mask/全诊断及52PCM独立复验完成，见[报告](../SystemCode/experiments/threshold-ablation-v1.md)。下一步人工校准或ASR协议/更强模型/新训练数据对照须另行授权，本轮不切默认或实现HTTP集成。
