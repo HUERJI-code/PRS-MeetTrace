@@ -663,5 +663,140 @@
     "pip_check": "passed",
     "new_alignment_tests_passed": 85
   },
-  "scope": "Only fixed pretrained acoustic alignment service/CLI/dev evidence. No real VAD, speaker, merge, LLM, training, test split scoring, or HTTP model lifecycle. No reference body read by alignment. AMI word timing is upstream forced alignment, not human boundary truth."
+  "scope": "Only fixed pretrained acoustic alignment service/CLI/dev evidence. No real VAD, speaker, merge, LLM, training, test split scoring, or HTTP model lifecycle. No reference body read by alignment. AMI word timing is upstream forced alignment, not human boundary truth.",
+  "independent_post_publication_review": {
+    "evidence_directory": "Dataset/runs/alignment/native-full-dev-review-v1",
+    "summary_file_sha256": "378c50e99a6da73f9695ace4a3f3c1588f8f85bf24a2e0b0a448899779c82cc3",
+    "cuda_spotchecks_file_sha256": "65e3eb0e9bb215ae49cbe6ba7bf28c5a4acecd44faebdd3328c93c5acd3f8408",
+    "review": {
+      "scope": "Independent post-publication review only; reference times are upstream forced alignment, lexical edit-path matching can be ambiguous; no human timing accuracy claim. No reference supplied to alignment.",
+      "official_run_summary_sha256": "cf63aad0481688423ef1938a2f7ec1365c865d3fa0529629581edfba56b53928",
+      "artifact_identity_and_quality_checks": [
+        {
+          "meeting": "ES2011a",
+          "words": 2167,
+          "candidates": 646,
+          "failed": 1521,
+          "source_disjoint": 3,
+          "max_displacement_seconds": 0.2375312499999609,
+          "acoustic_windows": 43
+        },
+        {
+          "meeting": "ES2011b",
+          "words": 3671,
+          "candidates": 1744,
+          "failed": 1927,
+          "source_disjoint": 0,
+          "max_displacement_seconds": 0.0,
+          "acoustic_windows": 61
+        },
+        {
+          "meeting": "ES2011c",
+          "words": 3687,
+          "candidates": 1752,
+          "failed": 1935,
+          "source_disjoint": 8,
+          "max_displacement_seconds": 12.142468750000035,
+          "acoustic_windows": 63
+        },
+        {
+          "meeting": "ES2011d",
+          "words": 3782,
+          "candidates": 1388,
+          "failed": 2394,
+          "source_disjoint": 2,
+          "max_displacement_seconds": 0.802468749999889,
+          "acoustic_windows": 77
+        }
+      ],
+      "reference_time_consistency_diagnostic": [
+        {
+          "meeting": "ES2011a",
+          "lexically_equal_candidate_token_pairs": 598,
+          "median_abs_midpoint_difference_seconds": 0.032468749999964075,
+          "p90_abs_midpoint_difference_seconds": 0.1640312500000508,
+          "within_0_2_seconds": 548,
+          "within_1_second": 592,
+          "positive_interval_overlap": 572,
+          "zero_duration_reference_pairs": 0,
+          "wer_errors_unchanged": 1155
+        },
+        {
+          "meeting": "ES2011b",
+          "lexically_equal_candidate_token_pairs": 1684,
+          "median_abs_midpoint_difference_seconds": 0.027468750000139153,
+          "p90_abs_midpoint_difference_seconds": 0.14253124999998334,
+          "within_0_2_seconds": 1561,
+          "within_1_second": 1677,
+          "positive_interval_overlap": 1629,
+          "zero_duration_reference_pairs": 0,
+          "wer_errors_unchanged": 1553
+        },
+        {
+          "meeting": "ES2011c",
+          "lexically_equal_candidate_token_pairs": 1708,
+          "median_abs_midpoint_difference_seconds": 0.027468750000139153,
+          "p90_abs_midpoint_difference_seconds": 0.18253124999995407,
+          "within_0_2_seconds": 1548,
+          "within_1_second": 1676,
+          "positive_interval_overlap": 1631,
+          "zero_duration_reference_pairs": 0,
+          "wer_errors_unchanged": 1629
+        },
+        {
+          "meeting": "ES2011d",
+          "lexically_equal_candidate_token_pairs": 1277,
+          "median_abs_midpoint_difference_seconds": 0.03246874999990723,
+          "p90_abs_midpoint_difference_seconds": 0.17453125000006411,
+          "within_0_2_seconds": 1164,
+          "within_1_second": 1263,
+          "positive_interval_overlap": 1237,
+          "zero_duration_reference_pairs": 0,
+          "wer_errors_unchanged": 1901
+        }
+      ],
+      "totals": {
+        "words": 13307,
+        "candidates": 5530,
+        "failed": 7777,
+        "source_disjoint": 13,
+        "wer": 0.3805979255643685
+      }
+    },
+    "cuda_spotchecks": {
+      "independent_offline_cuda_spotchecks": [
+        {
+          "case_id": "ES2011c-c024",
+          "words": 114,
+          "candidates": 70,
+          "full_candidate_and_failure_diagnostics_exactly_reproduced": true
+        },
+        {
+          "case_id": "ES2011d-c002",
+          "words": 43,
+          "candidates": 10,
+          "full_candidate_and_failure_diagnostics_exactly_reproduced": true
+        }
+      ],
+      "training_only_flags_equivalence": {
+        "eval_flags_logit_exactly_equal": true,
+        "max_abs_difference": 0.0
+      },
+      "strict_loading_info": {
+        "missing_keys": [],
+        "unexpected_keys": [],
+        "mismatched_keys": [],
+        "error_msgs": []
+      }
+    },
+    "reference_diagnostic_count_totals": {
+      "lexically_equal_candidate_token_pairs": 5267,
+      "within_0_2_seconds": 4821,
+      "within_1_second": 5208,
+      "positive_interval_overlap": 5069,
+      "zero_duration_reference_pairs": 0,
+      "wer_errors_unchanged": 6238
+    },
+    "aggregation_limit": "No corpus median/p90 inferred from per-meeting quantiles. Lexically equal normalized candidate token pairs are a selected subset; no all-word or human timing accuracy estimate."
+  }
 }

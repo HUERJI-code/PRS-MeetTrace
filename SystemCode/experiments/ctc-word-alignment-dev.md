@@ -46,6 +46,24 @@ smoke-v2遇Windows sandbox拒绝hard-link结果发布，仅留首clip。v1/v2同
 
 新增85项原创离线PCM/logits/stub测试及独立路径枚举oracle，完整本地526passed/2既有Windows链接权限skip；47项infra、repository checker、pip check通过。CI不下载AMI或模型、不用GPU；PR远程结果单独核验。
 
+## 发布后的独立审查诊断
+
+主Agent在所有WordTimeline发布后独立核验全部字词/音频/时间/质量门槛/hash，再读取reference正文做诊断，另重评分确认6238/16390错误、WER仍38.0598%。审查原文件 `Dataset/runs/alignment/native-full-dev-review-v1/summary.json` SHA `378c50e99a6da73f9695ace4a3f3c1588f8f85bf24a2e0b0a448899779c82cc3`，脱敏数字完整保留机器报告；这些信息没有提供给对齐模型，也未用于调整门槛。
+
+以下只比较全局最短编辑路径中词面相同、且预测有候选时间的归一化计分token pairs。它是经过筛选的子集，重复词/重叠语音可使编辑路径匹配平移；一个Recognition词也可能产生多个计分token。参考时间来自上游自动forced alignment，非人工边界ground truth，因此不能称作词时间准确率或代表全部13307词。表中是候选/参考区间中点差绝对值：
+
+| Meeting | 词面相同候选token pairs | 中位差秒 | P90差秒 | 差<=0.2秒 | 差<=1秒 | 区间正交集 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ES2011a | 598 | 0.032469 | 0.164031 | 548 | 592 | 572 |
+| ES2011b | 1684 | 0.027469 | 0.142531 | 1561 | 1677 | 1629 |
+| ES2011c | 1708 | 0.027469 | 0.182531 | 1548 | 1676 | 1631 |
+| ES2011d | 1277 | 0.032469 | 0.174531 | 1164 | 1263 | 1237 |
+| Count sum | 5267 | — | — | 4821 | 5208 | 5069 |
+
+不从各场分位数推导corpus中位数/P90。零时长参考pair为0；这些局部一致性数字不消除前述13个来源窗偏离或高失败率。
+
+主Agent另亲自GPU重跑ES2011c-c024、ES2011d-c002，分别114/43原词、70/10候选；全部候选/failed/public时间及完整字符诊断精确复现。它还独立确认eval训练flags切换logits逐值相等、maxdiff=0、strict loading_info四项为空。证据 `cuda_spotchecks.json` SHA `65e3eb0e9bb215ae49cbe6ba7bf28c5a4acecd44faebdd3328c93c5acd3f8408` 绑定于机器报告。
+
 ## 对接边界
 
 `aligned`是通过声学heuristic的候选，不是准确边界承诺；下游B的归属/合并必须保留失败与复核语义。本步未实现真实VAD、speaker、merge、LLM、训练、测试集评分或HTTP完整模型生命周期，19公共schema/config形状保持。参考词时间本身来自上游自动forced alignment，不是人工ground truth；任何后续参考时间比较都仅为诊断，不能用于推理或反向调这次冻结策略。
