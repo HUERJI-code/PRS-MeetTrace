@@ -1,0 +1,32 @@
+{
+  "contract_version": "1.0.0",
+  "result_schema_version": "1.0.0",
+  "meeting_id": "synthetic-handoff-only",
+  "duration_sec": 1.0,
+  "model_version": "whisper-small-ft-native-e7c728a8c927b99fae919b488c4bd926",
+  "transcript_revision": 1,
+  "alignment_version": "synthetic-candidate-illustration",
+  "words": [
+    {
+      "text": "Hello",
+      "start_sec": 0.12,
+      "end_sec": 0.4,
+      "alignment_status": "aligned",
+      "word_id": "asr-000000"
+    },
+    {
+      "text": "42",
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "failed",
+      "word_id": "asr-000001"
+    },
+    {
+      "text": "maybe",
+      "start_sec": null,
+      "end_sec": null,
+      "alignment_status": "failed",
+      "word_id": "asr-000002"
+    }
+  ]
+}

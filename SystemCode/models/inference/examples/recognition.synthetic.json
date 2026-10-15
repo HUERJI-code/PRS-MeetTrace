@@ -1,0 +1,19 @@
+{
+  "meeting_id": "synthetic-handoff-only",
+  "duration_sec": 1.0,
+  "model_version": "whisper-small-ft-native-e7c728a8c927b99fae919b488c4bd926",
+  "words": [
+    {
+      "word_id": "asr-000000",
+      "text": "Hello"
+    },
+    {
+      "word_id": "asr-000001",
+      "text": "42"
+    },
+    {
+      "word_id": "asr-000002",
+      "text": "maybe"
+    }
+  ]
+}

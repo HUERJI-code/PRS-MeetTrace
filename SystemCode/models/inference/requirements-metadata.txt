@@ -1,0 +1,18 @@
+# CPU-only bundle metadata/tokenizer validation; no Torch or Transformers.
+numpy==2.3.4
+safetensors==0.7.0
+tokenizers==0.22.2
+huggingface-hub==0.36.2
+filelock==3.32.3
+fsspec==2026.7.0
+packaging==26.3
+PyYAML==6.0.3
+requests==2.34.2
+urllib3==2.8.0
+charset-normalizer==3.5.2
+certifi==2026.7.22
+idna==3.20
+tqdm==4.70.1
+typing-extensions==4.16.0
+# Hub's architecture-conditional optional transfer dependency; never used offline.
+hf-xet==1.1.10; platform_machine == "x86_64" or platform_machine == "amd64" or platform_machine == "arm64" or platform_machine == "aarch64"

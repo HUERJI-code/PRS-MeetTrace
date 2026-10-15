@@ -42,3 +42,7 @@ SystemCode/models/alignment提供固定英语预训练Wav2Vec2 CTC依赖的获�
 ## 最佳Whisper权重与固定Robust全局对照
 
 四场dev/212窗真实ASR重跑及fresh Robust全场概率/原native精确控制已完成，执行与后置诊断全程clean freeze1da86ae；test未使用。WER38.0598%→30.0305%，候选7658/13307（57.5487%）→8195/16135（50.7902%），source-disjoint19→2。自动参考尾部减少但仍存在，coverage不是时间准确率，默认服务与门槛保持。见[报告](../SystemCode/experiments/ft-native-robust-global-v1.md)。
+
+## A integration前独立推理交接
+
+显式候选v1已完成独立bundle导出、CPU完整tensor预检、通用CLI与AsrService/AlignmentService装配、资源/取消和B/C接口说明。clean freeze3e3bbce完成整场generic输入及无Git/无experiments/旧Dataset隔离便携真实验收，模型与固定CTC结果精确复现，仍保留低候选比例与2来源异常。751本地测试通过/2skip，16份主审验收与失败证据已归档。生产只需相容执行代码+完整包，不依赖旧训练run、dev索引或Git HEAD。见[A交接报告](../ProjectReport/A_PREINTEGRATION.md)。B/C真实模型、HTTP生命周期/任务队列、前端/LLM/retry/export及端到端联调仍待integration，普通HTTP/default/公共19资产不改。

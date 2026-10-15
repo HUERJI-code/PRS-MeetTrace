@@ -229,3 +229,7 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 ## A 最佳FT权重的独立下游验证
 
 首轮最优epoch1权重已在独立experiment重跑全部4dev native ASR，并以固定Robust全场概率/全局CTC和原质量门槛对照原native文字。WER改善但候选比例57.5487%→50.7902%，来源窗异常19→2，仍有自动参考长尾；不切换B/C输入契约或默认HTTP模型。协议、分母变化、所有坏case和独立proof见[报告](../SystemCode/experiments/ft-native-robust-global-v1.md)。test未访问，未追加训练/调门槛。
+
+## A integration前独立推理交接
+
+显式候选v1已完成独立bundle导出、CPU完整tensor预检、通用CLI与AsrService/AlignmentService装配、资源/取消和B/C接口说明。clean freeze3e3bbce完成整场generic输入及无Git/无experiments/旧Dataset隔离便携真实验收，模型与固定CTC结果精确复现，仍保留低候选比例与2来源异常。751本地测试通过/2skip，16份主审验收与失败证据已归档。生产只需相容执行代码+完整包，不依赖旧训练run、dev索引或Git HEAD。见[A交接报告](../ProjectReport/A_PREINTEGRATION.md)。B/C真实模型、HTTP生命周期/任务队列、前端/LLM/retry/export及端到端联调仍待integration，普通HTTP/default/公共19资产不改。

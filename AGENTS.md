@@ -74,3 +74,7 @@
 ## 最佳FT文字与Robust全局对齐
 
 独立`meettrace_ft_alignment`已在clean freeze `1da86ae`完成4dev/212窗ASR真实重跑、fresh Robust全场概率控制与双臂global CTC；全部原native公开词/字符/CTC精确复现，参考仅在完整预测后诊断。WER38.0598%→30.0305%，候选7658/13307（57.5487%）→8195/16135（50.7902%），来源窗异常19→2/max54.8975→10.1025秒；候选比例下降且自动参考仍有长尾，不替换默认模型/门槛/HTTP。见[报告](SystemCode/experiments/ft-native-robust-global-v1.md)。17项新增原创离线测试、690通过/2Windows skip及6份主审独立proof已完成；历史run loader只接受原clean执行HEAD，后续报告HEAD不伪装原freeze。
+
+## A integration前独立推理交接
+
+显式候选v1已完成独立bundle导出、CPU完整tensor预检、通用CLI与AsrService/AlignmentService装配、资源/取消和B/C接口说明。clean freeze3e3bbce完成整场generic输入及无Git/无experiments/旧Dataset隔离便携真实验收，模型与固定CTC结果精确复现，仍保留低候选比例与2来源异常。751本地测试通过/2skip，16份主审验收与失败证据已归档。生产只需相容执行代码+完整包，不依赖旧训练run、dev索引或Git HEAD。见[A交接报告](ProjectReport/A_PREINTEGRATION.md)。B/C真实模型、HTTP生命周期/任务队列、前端/LLM/retry/export及端到端联调仍待integration，普通HTTP/default/公共19资产不改。

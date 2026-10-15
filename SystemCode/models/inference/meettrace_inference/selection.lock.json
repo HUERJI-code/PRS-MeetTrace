@@ -1,0 +1,5956 @@
+{
+  "schema": "meettrace-selected-inference-assets-v1",
+  "files": {
+    "asr/added_tokens.json": {
+      "bytes": 34604,
+      "sha256": "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1"
+    },
+    "asr/config.json": {
+      "bytes": 1386,
+      "sha256": "bd8f70f26f7f3e56550dbc55528b6bfb921c0d035ae2d85f194e18646c6cba0f"
+    },
+    "asr/generation_config.json": {
+      "bytes": 4127,
+      "sha256": "db74d2442ffd3a826634103b5c81069515d016e21b8abfd7efe9e857851a80b5"
+    },
+    "asr/merges.txt": {
+      "bytes": 493869,
+      "sha256": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6"
+    },
+    "asr/model.safetensors": {
+      "bytes": 966995080,
+      "sha256": "4d2079013bf3f41bea2bb296b73552fd2c093bc5f3e71a8a8c5be23037939bc0"
+    },
+    "asr/normalizer.json": {
+      "bytes": 52666,
+      "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd"
+    },
+    "asr/preprocessor_config.json": {
+      "bytes": 184990,
+      "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+    },
+    "asr/special_tokens_map.json": {
+      "bytes": 2194,
+      "sha256": "e67ae3a0aaa99abcd9f187138e12db1f65c16a14761c50ef10eef2c174a7a691"
+    },
+    "asr/tokenizer.json": {
+      "bytes": 2480466,
+      "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+    },
+    "asr/tokenizer_config.json": {
+      "bytes": 282683,
+      "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce"
+    },
+    "asr/vocab.json": {
+      "bytes": 835550,
+      "sha256": "8f680bba319e01a653d2e8a5dbc17a9157179e0576e6ce74ce0c06356c6e24f9"
+    },
+    "alignment/config.json": {
+      "bytes": 1574,
+      "sha256": "cd925a7f47cc02b602814ec85b3f9122b2a1436e8d91e494f97fa8247ce4b28e"
+    },
+    "alignment/model.safetensors": {
+      "bytes": 1261938632,
+      "sha256": "01da1b7f46934191dc10ec3891878c537a634d1daf591a4e3c41133ba8173f08"
+    },
+    "alignment/preprocessor_config.json": {
+      "bytes": 212,
+      "sha256": "a2254a5b58f72cd4de3632f8eee64f3f098b7c1402128d2f419e7d00ae13e335"
+    },
+    "alignment/README.md": {
+      "bytes": 3964,
+      "sha256": "22ba45cf247e237b62e29a148f726037a0e5ad09629184ded99dc05c92c4dd7a"
+    },
+    "alignment/special_tokens_map.json": {
+      "bytes": 85,
+      "sha256": "bb7068de1150661a10b55f9e4b12a0e77af8bf91f5e45e1b58afaf1d0e17f675"
+    },
+    "alignment/tokenizer_config.json": {
+      "bytes": 181,
+      "sha256": "981c86ec4dedea9836497381a1e58b2f8cfc2f49ab6a741eaeec23bba4629930"
+    },
+    "alignment/vocab.json": {
+      "bytes": 292,
+      "sha256": "6325f7b45b74c4836bd40250203396aac378a08e5eb64739a717f41169424b3d"
+    },
+    "NOTICE.md": {
+      "bytes": 1073,
+      "sha256": "8ba9c2c313adacace28196aef5ac88b030a6d8e8921d08483bf2381d3ada4b1b"
+    },
+    "LICENSE-APACHE-2.0": {
+      "bytes": 11418,
+      "sha256": "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049"
+    }
+  },
+  "tensors": {
+    "asr/model.safetensors": {
+      "model.decoder.embed_positions.weight": {
+        "dtype": "F32",
+        "shape": [
+          448,
+          768
+        ]
+      },
+      "model.decoder.embed_tokens.weight": {
+        "dtype": "F32",
+        "shape": [
+          51865,
+          768
+        ]
+      },
+      "model.decoder.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.0.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.0.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.0.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.0.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.1.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.1.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.1.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.1.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.10.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.10.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.10.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.10.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.11.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.11.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.11.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.11.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.2.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.2.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.2.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.2.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.3.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.3.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.3.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.3.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.4.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.4.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.4.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.4.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.5.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.5.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.5.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.5.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.6.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.6.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.6.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.6.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.7.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.7.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.7.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.7.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.8.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.8.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.8.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.8.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.encoder_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.decoder.layers.9.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.decoder.layers.9.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.decoder.layers.9.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.decoder.layers.9.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.conv1.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.conv1.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          80,
+          3
+        ]
+      },
+      "model.encoder.conv2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.conv2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768,
+          3
+        ]
+      },
+      "model.encoder.embed_positions.weight": {
+        "dtype": "F32",
+        "shape": [
+          1500,
+          768
+        ]
+      },
+      "model.encoder.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.0.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.0.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.0.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.0.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.1.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.1.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.1.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.1.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.10.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.10.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.10.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.10.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.11.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.11.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.11.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.11.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.2.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.2.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.2.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.2.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.3.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.3.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.3.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.3.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.4.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.4.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.4.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.4.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.5.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.5.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.5.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.5.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.6.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.6.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.6.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.6.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.7.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.7.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.7.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.7.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.8.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.8.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.8.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.8.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.fc1.bias": {
+        "dtype": "F32",
+        "shape": [
+          3072
+        ]
+      },
+      "model.encoder.layers.9.fc1.weight": {
+        "dtype": "F32",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      "model.encoder.layers.9.fc2.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.fc2.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          3072
+        ]
+      },
+      "model.encoder.layers.9.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      },
+      "model.encoder.layers.9.self_attn_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          768
+        ]
+      }
+    },
+    "alignment/model.safetensors": {
+      "lm_head.bias": {
+        "dtype": "F32",
+        "shape": [
+          32
+        ]
+      },
+      "lm_head.weight": {
+        "dtype": "F32",
+        "shape": [
+          32,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.0.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.0.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.0.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.1.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.1.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.1.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.10.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.10.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.10.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.11.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.11.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.11.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.12.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.12.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.12.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.13.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.13.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.13.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.14.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.14.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.14.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.15.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.15.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.15.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.16.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.16.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.16.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.17.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.17.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.17.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.18.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.18.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.18.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.19.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.19.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.19.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.2.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.2.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.2.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.20.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.20.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.20.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.21.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.21.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.21.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.22.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.22.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.22.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.23.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.23.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.23.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.3.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.3.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.3.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.4.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.4.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.4.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.5.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.5.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.5.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.6.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.6.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.6.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.7.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.7.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.7.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.8.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.8.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.8.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.k_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.k_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.out_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.out_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.q_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.q_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.v_proj.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.attention.v_proj.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.feed_forward.intermediate_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.9.feed_forward.intermediate_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          4096,
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.feed_forward.output_dense.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.feed_forward.output_dense.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          4096
+        ]
+      },
+      "wav2vec2.encoder.layers.9.final_layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.final_layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.layers.9.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.pos_conv_embed.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.encoder.pos_conv_embed.conv.weight_g": {
+        "dtype": "F32",
+        "shape": [
+          1,
+          1,
+          128
+        ]
+      },
+      "wav2vec2.encoder.pos_conv_embed.conv.weight_v": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          64,
+          128
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.0.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.0.conv.weight": {
+        "dtype": "F32",
+        "shape": [
+          512,
+          1,
+          10
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.0.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.0.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.1.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.1.conv.weight": {
+        "dtype": "F32",
+        "shape": [
+          512,
+          512,
+          3
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.1.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.1.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.2.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.2.conv.weight": {
+        "dtype": "F32",
+        "shape": [
+          512,
+          512,
+          3
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.2.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.2.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.3.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.3.conv.weight": {
+        "dtype": "F32",
+        "shape": [
+          512,
+          512,
+          3
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.3.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.3.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.4.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.4.conv.weight": {
+        "dtype": "F32",
+        "shape": [
+          512,
+          512,
+          3
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.4.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.4.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.5.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.5.conv.weight": {
+        "dtype": "F32",
+        "shape": [
+          512,
+          512,
+          2
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.5.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.5.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.6.conv.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.6.conv.weight": {
+        "dtype": "F32",
+        "shape": [
+          512,
+          512,
+          2
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.6.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_extractor.conv_layers.6.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_projection.layer_norm.bias": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_projection.layer_norm.weight": {
+        "dtype": "F32",
+        "shape": [
+          512
+        ]
+      },
+      "wav2vec2.feature_projection.projection.bias": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      },
+      "wav2vec2.feature_projection.projection.weight": {
+        "dtype": "F32",
+        "shape": [
+          1024,
+          512
+        ]
+      },
+      "wav2vec2.masked_spec_embed": {
+        "dtype": "F32",
+        "shape": [
+          1024
+        ]
+      }
+    }
+  },
+  "weight_identity": {
+    "base_model_revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+    "weights_sha256": "4d2079013bf3f41bea2bb296b73552fd2c093bc5f3e71a8a8c5be23037939bc0",
+    "training_binding": {
+      "schema": "whisper-ft-run-v1",
+      "run_id": "921fd43f986c4174b6cc823d9ed74b36",
+      "code_sha": "3bc8870621cb629d1fc62ca7642c2d79b1d7f99f",
+      "source_sha256": {
+        "meettrace_whisper_finetune/__init__.py": "32b41241ed9be375a4e005633c56733f27eef68377372fef235dbd2d284dfa98",
+        "meettrace_whisper_finetune/cli.py": "28528d5bc1ffe6dc70ad24f7b00e1cc854fbc4a909aa5979e0927b2ea964d0bb",
+        "meettrace_whisper_finetune/config.py": "ac6012bc7c1167de1c086502ec7f284db7ba8efdff61805d4e561be736df55c3",
+        "meettrace_whisper_finetune/data.py": "e19c17762c41368f221699cad2e55e361b3d2a216574ae8cb971296348581e72",
+        "meettrace_whisper_finetune/engine.py": "069e116802c389a024e6a660067af8c7601707e7dbf0ab32810348119f6e5463",
+        "meettrace_whisper_finetune/evaluation.py": "601dd297062c34eb7948f9a1db2bf5d55e9f04d5234f68b1e08ec48d5ffb0f73",
+        "meettrace_whisper_finetune/runner.py": "cb6cd2a92df9b80f571bdc3b168d10c817386ef99dcac5fc4fb2f6dab1e8d8fe",
+        "meettrace_whisper_finetune/state.py": "f1511066ce1942cfcd74429bcc9a1d13b7cb68951901d2e5e24a686aee0b419f",
+        "run_whisper_finetune.py": "033528028b144db50128bbedb6f0e1a9bb24a975aa1289d434eb6ee3429ff7e5"
+      },
+      "config_sha256": "5978910f9987447b708b1fb60b9cf1e24cfd759398e6c9a2a7d2ece3012dd667",
+      "plan_sha256": "f2955eda342150ff3417dd7d582d7a1077e149293eb5adb1b079904cc9b47b9b",
+      "base_lock_sha256": "85da9f659846d6dcd420ad82842bf9091a495089c56831a427ac1a110914953c",
+      "data_provenance": {
+        "manifest_sha256": "b5688862f5bf137bab48f3d6c6ed5d64310276b335062fd31df92e795de11f36",
+        "audio_index_sha256": "aab5fbd495734ae758bf78d78c4df20eb878758941e23dd2ffbbc8854d4c8052",
+        "reference_index_sha256": "6a807d76f0e4ac04848b5284c0d120ab71836ac8cd7fa7f3c0a64bb8bddd749d"
+      },
+      "baseline_summary_sha256": "4dc3f12453fe2156b5129933cb16cc6e0fa8e6a42d5b3c866ea528d4d5a93194"
+    },
+    "inference_config": {
+      "model_id": "openai/whisper-small",
+      "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "device": "cuda:0",
+      "dtype": "float16",
+      "chunk_seconds": 30,
+      "language": "english",
+      "task": "transcribe",
+      "num_beams": 1,
+      "do_sample": false,
+      "max_new_tokens": 440,
+      "seed": 0,
+      "normalizer": "english-ascii-v1"
+    },
+    "native_policy": {
+      "name": "native-timestamp-seek-v1",
+      "outer_chunk_samples": 480000,
+      "return_timestamps": true,
+      "return_segments": true,
+      "condition_on_prev_tokens": false,
+      "text": "Whisper aggregate sequences, skip special tokens, strip; join outer windows with spaces",
+      "timing": "native coarse segment predictions only; no word times; out-of-input predictions retained and flagged"
+    }
+  },
+  "weight_identity_sha256": "e7c728a8c927b99fae919b488c4bd926db97e88ce5899c99ef4caf34b204ddee",
+  "export_sources": {
+    "asr/added_tokens.json": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/added_tokens.json",
+    "asr/config.json": "Dataset/runs/whisper-finetune/first-v2/checkpoints/step-000066-6c0b0be4668148cfa72364b880ec18e6/config.json",
+    "asr/generation_config.json": "Dataset/runs/whisper-finetune/first-v2/checkpoints/step-000066-6c0b0be4668148cfa72364b880ec18e6/generation_config.json",
+    "asr/merges.txt": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/merges.txt",
+    "asr/model.safetensors": "Dataset/runs/whisper-finetune/first-v2/checkpoints/step-000066-6c0b0be4668148cfa72364b880ec18e6/model.safetensors",
+    "asr/normalizer.json": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/normalizer.json",
+    "asr/preprocessor_config.json": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/preprocessor_config.json",
+    "asr/special_tokens_map.json": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/special_tokens_map.json",
+    "asr/tokenizer.json": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/tokenizer.json",
+    "asr/tokenizer_config.json": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/tokenizer_config.json",
+    "asr/vocab.json": "Dataset/checkpoints/asr/whisper-small/973afd24965f72e36ca33b3055d56a652f456b4d/vocab.json",
+    "alignment/config.json": "Dataset/checkpoints/alignment/wav2vec2-large-robust-ft-libri-960h/5d28473cc25ef7b338c9f731fe55626c4b082f58/config.json",
+    "alignment/model.safetensors": "Dataset/checkpoints/alignment/wav2vec2-large-robust-ft-libri-960h/5d28473cc25ef7b338c9f731fe55626c4b082f58/model.safetensors",
+    "alignment/preprocessor_config.json": "Dataset/checkpoints/alignment/wav2vec2-large-robust-ft-libri-960h/5d28473cc25ef7b338c9f731fe55626c4b082f58/preprocessor_config.json",
+    "alignment/README.md": "Dataset/checkpoints/alignment/wav2vec2-large-robust-ft-libri-960h/5d28473cc25ef7b338c9f731fe55626c4b082f58/README.md",
+    "alignment/special_tokens_map.json": "Dataset/checkpoints/alignment/wav2vec2-large-robust-ft-libri-960h/5d28473cc25ef7b338c9f731fe55626c4b082f58/special_tokens_map.json",
+    "alignment/tokenizer_config.json": "Dataset/checkpoints/alignment/wav2vec2-large-robust-ft-libri-960h/5d28473cc25ef7b338c9f731fe55626c4b082f58/tokenizer_config.json",
+    "alignment/vocab.json": "Dataset/checkpoints/alignment/wav2vec2-large-robust-ft-libri-960h/5d28473cc25ef7b338c9f731fe55626c4b082f58/vocab.json",
+    "NOTICE.md": "SystemCode/models/inference/NOTICE.md",
+    "LICENSE-APACHE-2.0": "SystemCode/models/inference/LICENSE-APACHE-2.0"
+  },
+  "training_run": {
+    "path": "Dataset/runs/whisper-finetune/first-v2/run.json",
+    "sha256": "659c449c8a5a62a2664d877c03ab76fbaaa10b25ea4c49c6a412836458fa7927"
+  },
+  "checkpoint_manifest": {
+    "path": "Dataset/runs/whisper-finetune/first-v2/checkpoints/step-000066-6c0b0be4668148cfa72364b880ec18e6/manifest.json",
+    "sha256": "35d98d8e5b66097c696259ef2e7489068f048db667294ee9741c6e59d8317cab"
+  },
+  "robust_revision": "5d28473cc25ef7b338c9f731fe55626c4b082f58"
+}
