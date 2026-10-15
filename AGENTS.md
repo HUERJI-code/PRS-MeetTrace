@@ -27,7 +27,7 @@
 - Speaker 标签只在当前录音内有效。归属不清时保留未知值和回听提示，不自动识别真实姓名。
 - 转写有版本和稳定片段 ID；摘要引用当前版本中的片段。负责人或期限未知时为空；回听时间从转写查询。
 - 摘要失败仍保留转写，单独重试摘要。模拟结果明确标为模拟，不静默替代真实结果。
-- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；独立Whisper small预训练ASR及dev基线已实现，但未接HTTP生命周期；其它真实模型/LLM及HTTP retry/export仍未实现，health.processing_ready=false。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；ASR复现/基线见SystemCode/models/asr/README.md，未微调或实现完整真实pipeline。
+- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；独立Whisper small预训练ASR及dev基线已实现，但未接HTTP生命周期；其它真实模型/LLM及HTTP retry/export仍未实现，health.processing_ready=false。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；ASR复现/基线见SystemCode/models/asr/README.md，独立微调已完成并记录dev结果，完整真实pipeline尚未实现。
 
 ## 环境与验证
 
@@ -69,4 +69,4 @@
 
 ## 首轮Whisper微调试验
 
-独立实现位于SystemCode/experiments/meettrace_whisper_finetune及run_whisper_finetune.py，见[运行与边界](SystemCode/experiments/whisper-finetune-v1.md)。仅现有8场train准备监督样本，固定native协议全4dev选checkpoint，test不碰；正式GPU运行先等主审clean exact-head freeze复核，checkpoint0新wrapper parity与前三update smoke后停待主审核验，再显式resume。已完成3epoch/198updates，4dev最优epoch1 WER30.0305%，epoch2/3为32.3490%/31.7145%；test未使用，替换/插入上升与no-timestamp训练/native时间戳推理错配见报告；原ASR/alignment执行源码、公共19schema/配置和普通HTTP queued/vad、processing_ready=false保持。
+独立实现位于SystemCode/experiments/meettrace_whisper_finetune及run_whisper_finetune.py，见[运行与边界](SystemCode/experiments/whisper-finetune-v1.md)。仅现有8场train准备监督样本，固定native协议全4dev选checkpoint，test不碰；本次已通过主审clean exact-head freeze、checkpoint0新wrapper parity与前三update独立核验，再同run显式resume完成。已完成3epoch/198updates，4dev最优epoch1 WER30.0305%，epoch2/3为32.3490%/31.7145%；test未使用，替换/插入上升与no-timestamp训练/native时间戳推理错配见报告；原ASR/alignment执行源码、公共19schema/配置和普通HTTP queued/vad、processing_ready=false保持。

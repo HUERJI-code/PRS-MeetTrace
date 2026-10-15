@@ -86,6 +86,6 @@ Use [the report outline](ProjectReport/REPORT_OUTLINE.md). The [proposal](Projec
 Routine development follows feature branch → English PR → CI → automatic squash merge → main CI. Drafts, stale branches, failed checks and changes to `.github/` are excluded from automatic merging. Automation changes are checked and merged by the agent after successful CI under the project owner's standing authorization.
 
 
-A第8步已实现独立预训练Whisper small离线推理和完整四场dev基线：corpus WER45.6376%，详见SystemCode/models/asr/README.md及SystemCode/experiments/whisper-small-dev-baseline.md。未微调或完整HTTP模型生命周期集成，processing_ready=false和普通HTTP queued/vad保持不变。
+独立预训练Whisper small的完整四场dev保留legacy基线WER45.6376%和native基线38.0598%；现首轮独立微调已测最优30.0305%，详见ASR模块及首轮试验说明。HTTP模型生命周期尚未集成，processing_ready=false和普通HTTP queued/vad保持不变。
 
 首轮独立Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用）；受控运行、train/dev/test隔离与安全resume见[试验说明](SystemCode/experiments/whisper-finetune-v1.md)。HTTP模型生命周期未接入。

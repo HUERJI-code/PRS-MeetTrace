@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，第7步内部编排/版本及显式模拟对接、独立Whisper/native基线和CTC对齐已实现；首轮Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用），HTTP模型生命周期仍未接入。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 15 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，第7步内部编排/版本及显式模拟对接、独立Whisper/native基线和CTC对齐已实现；首轮Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用），HTTP模型生命周期仍未接入。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
