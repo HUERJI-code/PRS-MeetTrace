@@ -4,7 +4,7 @@
 
 ## 项目基线与任务范围
 
-- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第8步独立预训练ASR与开发集基线：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部服务契约、编排、版本/checkpoint与显式模拟CLI已实现，第8步独立Whisper small获取/校验、离线audio-only推理、完整dev WER与无词时间Recognition适配器已实现；微调、对齐、其它真实模型及HTTP模型生命周期仍待明确任务。
+- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第9步独立词级对齐：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部契约/编排/checkpoint与模拟CLI、第8步Whisper small离线推理/dev基线及无词时间Recognition、第9步固定预训练CTC对齐服务/独立CLI/dev候选时间已实现。微调、其它真实模型及HTTP模型生命周期仍未实现。
 - 每次开始先读取本文、[项目范围](Miscellaneous/PROJECT_SCOPE.md)、[分工表](Miscellaneous/TEAM_WORK_ALLOCATION.md)和本次模块 README；查看分支及已有修改，保留其他人的工作。
 - 只实现当前授权任务。仓库初始化不包含启动训练、下载完整数据集、调用收费摘要服务或部署系统。
 - 角色能从任务确定时直接采用。已有授权内的实现、必要验证和修复持续完成，不重复要求确认。

@@ -1,0 +1,667 @@
+{
+  "experiment": "step9-native-asr-to-ctc-word-candidate-alignment-v1",
+  "full_dev_evidence_directory": "Dataset/runs/alignment/native-full-dev-v1",
+  "full_dev_summary_file_sha256": "cf63aad0481688423ef1938a2f7ec1365c865d3fa0529629581edfba56b53928",
+  "full_dev": {
+    "experiment": "wav2vec2-ctc-candidate-v1-dev",
+    "created_utc": "2026-10-15T04:22:32.646345+00:00",
+    "code_sha": "a9132a5712fe23b8c58d7ccaa17e85adb3a7989d",
+    "working_tree_dirty": false,
+    "command": [
+      "SystemCode/models/alignment/run.py",
+      "dev",
+      "--output",
+      "Dataset/runs/alignment/native-full-dev-v1"
+    ],
+    "source_sha256": {
+      "dev.binding.json": "d00ec36fef7628263fcc2de650bf24fe64ac1501544b4798386a26126ce05223",
+      "meettrace_alignment/__init__.py": "c223987727eac474b0679b4f4c8c3b219d8271815b44b5cf4a0a87fc11dc4353",
+      "meettrace_alignment/artifacts.py": "81836c344328a03d536f545dd4186a3b8872d24a3b888f85ae82aedbd58b732a",
+      "meettrace_alignment/cli.py": "acf6492c216d4e6079671ce27ef1c9e60dc2b1d71af4a5446602aacfd26140e9",
+      "meettrace_alignment/config.py": "c1ec618b08f794032b9ff3038e3b6734207eb9c6543829c62ab619920ac30829",
+      "meettrace_alignment/ctc.py": "5103b7d54a41c31edc853fc27842a4d6864767512949fad7249184e52f345a10",
+      "meettrace_alignment/dev.py": "06a84ac0b59bccdf6cd12520a015fb516582bdeb0d9a982a2def74c8cf99d498",
+      "meettrace_alignment/runtime.py": "5c1f6ff7473c9a5a2c4d1151af1e84315759ab78ee2c07d31077b0c8b3a5e787",
+      "model.lock.json": "c8d526139e4e2daa85aa6fb9c52a65733a0ff530c19950b4998b5e035a62d56f",
+      "run.py": "320dd585142c26c44b4ddb204f1b9ebd579c3f60e4ca690787e19e1396bef0ea"
+    },
+    "alignment_version": "wav2vec2-ctc-80383f59b19d5f72880cb87d5f84c998",
+    "alignment_identity_sha256": "80383f59b19d5f72880cb87d5f84c998b0586e28282106468ee17085e61d69cc",
+    "model_lock_sha256": "13c53afd99f2f88961c5e63f5c705a12a7af08cf300fcb0a6f3c327edc26fba2",
+    "policy": {
+      "name": "wav2vec2-ctc-candidate-v1",
+      "device": "cuda:0",
+      "dtype": "float32",
+      "attention": "eager",
+      "core_samples": 416000,
+      "context_samples": 32000,
+      "inference_config_overrides": {
+        "mask_time_prob": 0.0,
+        "mask_feature_prob": 0.0,
+        "apply_spec_augment": false
+      },
+      "frame_stride": 320,
+      "receptive_field": 400,
+      "sample_rate": 16000,
+      "time_mapping": "crop_offset + (RF-1)/2 + frame*stride; cell = center +/- stride/2; clip original duration",
+      "normalization": "ASCII letters uppercase; curly apostrophes to ASCII; strip boundary ASCII punctuation except apostrophe; internal A-Z/apostrophe only; unsupported whole word fails",
+      "algorithm": "global standard CTC Viterbi; blank=0; float64 scores; checkpoint/recompute; ties stay then step1 then step2; terminal blank before label",
+      "checkpoint_frames": 512,
+      "max_states": 100000,
+      "max_cells": 8000000000,
+      "max_dp_bytes": 268435456,
+      "check_every_frames": 16,
+      "min_character_geometric_posterior": 0.5,
+      "min_character_peak_posterior": 0.2,
+      "max_character_seconds": 0.5,
+      "max_word_seconds": 2.0,
+      "max_internal_blank_seconds": 0.3,
+      "meaning": "aligned is an acoustic candidate passing heuristics, not proof of spoken word or accurate boundary"
+    },
+    "baseline_binding": {
+      "native_config_sha256": "e2e0677b26d243e0f8d30b5ec271b2e735a7e8cd65b9581b92a7a0a803d63332",
+      "asr_model_revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "native_corpus_wer_unchanged": {
+        "substitutions": 2062,
+        "deletions": 3608,
+        "insertions": 568,
+        "reference_words": 16390,
+        "hypothesis_words": 13350,
+        "errors": 6238,
+        "wer": 0.3805979255643685
+      },
+      "manifest_sha256": "b5688862f5bf137bab48f3d6c6ed5d64310276b335062fd31df92e795de11f36",
+      "reference_body_accessed": false,
+      "meetings": [
+        {
+          "meeting_id": "ES2011a",
+          "prediction_sha256": "9d33501a7680126292f9b7268d85a46726aea1c11551e21a991936bb0d4ea99b",
+          "audio_sha256": "eef59d96abe292a2b421b39d8ea8fea250210a9028bfe92758d58e51d18f9f7a",
+          "reference_canonical_sha256_expected_metadata_only": "be1c527b7293bac727fcb1717b26a202698e53f35935f49d36dc6aa8edae5e66",
+          "reference_file_sha256_expected_metadata_only": "8f4c3a6614bb35d231c17c8568c54c6b0b23cf1972c7105acafc5930ea46ea9b",
+          "recognition_sha256": "d68f7743b47dca879b4a6c81c9669b376f0546a4860a6ce43d52f14d3af71887",
+          "recognition_words": 2167
+        },
+        {
+          "meeting_id": "ES2011b",
+          "prediction_sha256": "a0113a32ed6c33907950aecadd25d31cab8a00a38eb4389a1c64877288ede58d",
+          "audio_sha256": "9b194efd606e44b14f74845a90d9aa9f592d084d30f9ae312faf857866040ec6",
+          "reference_canonical_sha256_expected_metadata_only": "e2ee45bc1b8c5f4bd04d8d0d0b2861fbd94557c402b93de744a90cbf93c717df",
+          "reference_file_sha256_expected_metadata_only": "0e57373cf0ce02dd549377f9299a4b8007467eff0110ae5cd5f3e6a8cedc7e35",
+          "recognition_sha256": "ff835b36061132b5344460db204126d13a5a5a33d4fe97cde5ee245eda6ec3da",
+          "recognition_words": 3671
+        },
+        {
+          "meeting_id": "ES2011c",
+          "prediction_sha256": "be6c96b5a5015c9a00aff12f89c064c5ca8455a352948fa8172aa3a93c1ebb2a",
+          "audio_sha256": "6bc15f79d36d630c681c640c6dedf51a19fd18ffda894f89804a380222f86e4c",
+          "reference_canonical_sha256_expected_metadata_only": "be0d2d3a76c49e4e73e5cef8c4444794e509257836ca868b003fc8ef5950d4dd",
+          "reference_file_sha256_expected_metadata_only": "54b660cf3ad0240a4f402f8aa29147f3c3236bddaffc8b63028b8a168e936648",
+          "recognition_sha256": "bf8ce947b95cd6bfbe8b37e9e80513fbb701059a0fde83c2ec2114300175723c",
+          "recognition_words": 3687
+        },
+        {
+          "meeting_id": "ES2011d",
+          "prediction_sha256": "b8f12658f76a6dcb00f3d1470af2c58d943f6d7ea6619666be9dc8c7cf0bad21",
+          "audio_sha256": "5162f6d349a575c2461218b1be8c8aea436410da2c7bb58c654197136d213e4f",
+          "reference_canonical_sha256_expected_metadata_only": "4a70f60ed2f7000b1d36dd0c703538171aa7e5b494a76dd2b297e99712ab1d36",
+          "reference_file_sha256_expected_metadata_only": "8efe5b81c4c7b30c4228c6e5916ffa632a55237fe707df063972d97049d88eee",
+          "recognition_sha256": "df241d1c735cdf9019b8b869227a4b16f7afbc552998bc29124521da3e3ecab2",
+          "recognition_words": 3782
+        }
+      ],
+      "binding_file_sha256": "d00ec36fef7628263fcc2de650bf24fe64ac1501544b4798386a26126ce05223"
+    },
+    "meetings": [
+      {
+        "meeting_id": "ES2011a",
+        "duration_sec": 1113.845375,
+        "recognition_words": 2167,
+        "aligned_candidate_words": 646,
+        "failed_words": 1521,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 62,
+          "long_word_span": 14,
+          "low_character_peak": 1318,
+          "low_character_posterior": 1508,
+          "unsupported_word": 13
+        },
+        "word_identity_sha256": "5bba149e665e5a7ebe33ecc6bb23143f12c50a36d1d390b98d590064083e38c8",
+        "timeline_sha256": "a9d07ac1a5efa92c1e7a5da18e32fa3542f2508d40ea9db053fd7ac2e8190b0b",
+        "diagnostics_sha256": "3b7c01248479df9457525d08aa77638e988b521c13c452e9ad72e9e933d34ee4",
+        "ctc": {
+          "best_path_log_score": -26350.308502020554,
+          "frame_state_cells": 1199995524,
+          "estimated_dp_bytes": 31717184,
+          "states": 21547,
+          "frames": 55692
+        },
+        "acoustic_windows": 43,
+        "alignment_seconds": 10.38851620000787,
+        "native_source_window_review": {
+          "policy": "diagnostic only; does not gate or relocate candidates",
+          "aligned_candidates_disjoint_from_native_source_window": 3,
+          "maximum_disjoint_distance_seconds": 0.2375312499999609
+        }
+      },
+      {
+        "meeting_id": "ES2011b",
+        "duration_sec": 1581.269375,
+        "recognition_words": 3671,
+        "aligned_candidate_words": 1744,
+        "failed_words": 1927,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 62,
+          "long_word_span": 10,
+          "low_character_peak": 1540,
+          "low_character_posterior": 1891,
+          "unsupported_word": 24
+        },
+        "word_identity_sha256": "90add181ac9d8571cb9197398513dd95f1ed22e7f572eedd3045b56f4e23b7ae",
+        "timeline_sha256": "afe6325c5da8b5580e2a7352fe4e48373bee65303484ae871fd1a31c32401c7a",
+        "diagnostics_sha256": "393b90abc58752909eb053c89424f13a5f169f407b85cbc37f1bdc0f67572cdf",
+        "ctc": {
+          "best_path_log_score": -32090.348981205036,
+          "frame_state_cells": 2870065963,
+          "estimated_dp_bytes": 66793840,
+          "states": 36301,
+          "frames": 79063
+        },
+        "acoustic_windows": 61,
+        "alignment_seconds": 23.98814589995891,
+        "native_source_window_review": {
+          "policy": "diagnostic only; does not gate or relocate candidates",
+          "aligned_candidates_disjoint_from_native_source_window": 0,
+          "maximum_disjoint_distance_seconds": 0.0
+        }
+      },
+      {
+        "meeting_id": "ES2011c",
+        "duration_sec": 1616.064,
+        "recognition_words": 3687,
+        "aligned_candidate_words": 1752,
+        "failed_words": 1935,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 78,
+          "long_word_span": 12,
+          "low_character_peak": 1570,
+          "low_character_posterior": 1923,
+          "unsupported_word": 8
+        },
+        "word_identity_sha256": "6e628006965eead72b1c57678e74180752e94803c8584a80990bc0f20dced58c",
+        "timeline_sha256": "9e064ede342bfdb653be42894e0177c57a1af983e063b577bb5977ae454225e7",
+        "diagnostics_sha256": "edf7b56b8868f639cad1938586c60ae762966af058bdc1968985428693868ee2",
+        "ctc": {
+          "best_path_log_score": -35026.765690095366,
+          "frame_state_cells": 3000743874,
+          "estimated_dp_bytes": 69223368,
+          "states": 37137,
+          "frames": 80802
+        },
+        "acoustic_windows": 63,
+        "alignment_seconds": 25.26215109997429,
+        "native_source_window_review": {
+          "policy": "diagnostic only; does not gate or relocate candidates",
+          "aligned_candidates_disjoint_from_native_source_window": 8,
+          "maximum_disjoint_distance_seconds": 12.142468750000035
+        }
+      },
+      {
+        "meeting_id": "ES2011d",
+        "duration_sec": 1982.325375,
+        "recognition_words": 3782,
+        "aligned_candidate_words": 1388,
+        "failed_words": 2394,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 115,
+          "long_word_span": 23,
+          "low_character_peak": 1756,
+          "low_character_posterior": 2107,
+          "unsupported_word": 282
+        },
+        "word_identity_sha256": "3573385f8cca767244a09452c04af5a4d9c662c4c2f827b13a7338dea628538b",
+        "timeline_sha256": "769d408a58bb2638246b870822c64759bfbd21bfa1759af7c10df263ac45e43e",
+        "diagnostics_sha256": "817d546b45060c1b15517238d0a4dc27fa8cca1e00f51983d2e975d83d456441",
+        "ctc": {
+          "best_path_log_score": -35797.823526819615,
+          "frame_state_cells": 3498100988,
+          "estimated_dp_bytes": 75950536,
+          "states": 35293,
+          "frames": 99116
+        },
+        "acoustic_windows": 77,
+        "alignment_seconds": 28.818700100062415,
+        "native_source_window_review": {
+          "policy": "diagnostic only; does not gate or relocate candidates",
+          "aligned_candidates_disjoint_from_native_source_window": 2,
+          "maximum_disjoint_distance_seconds": 0.802468749999889
+        }
+      }
+    ],
+    "versions": {
+      "torch": "2.10.0+cu128",
+      "transformers": "4.57.6",
+      "safetensors": "0.7.0",
+      "numpy": "2.3.4"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "device": "NVIDIA GeForce RTX 5090",
+    "cuda_runtime": "12.8",
+    "loading_info": {
+      "missing_keys": [],
+      "unexpected_keys": [],
+      "mismatched_keys": [],
+      "error_msgs": []
+    },
+    "load_seconds": 3.650266900192946,
+    "wall_seconds": 93.26157550001517,
+    "effective_inference_config": {
+      "mask_time_prob": 0.0,
+      "mask_feature_prob": 0.0,
+      "apply_spec_augment": false
+    },
+    "limitations": "CTC forces supplied ASR text; candidates passing posterior/duration heuristics may still be wrong. No manual boundary ground truth or subjective listening. Omitted ASR words cannot be recovered. WER unchanged. No reference body accessed."
+  },
+  "full_dev_totals": {
+    "recognition_words": 13307,
+    "aligned_candidate_words": 5530,
+    "failed_words": 7777,
+    "duration_sec": 6293.504125,
+    "acoustic_windows": 244,
+    "failure_reasons_nonexclusive": {
+      "long_internal_blank": 317,
+      "long_word_span": 59,
+      "low_character_peak": 6184,
+      "low_character_posterior": 7429,
+      "unsupported_word": 327
+    },
+    "aligned_candidate_fraction": 0.4155707522356654,
+    "native_source_window_disjoint_candidates": 13
+  },
+  "smoke": {
+    "evidence_directory": "Dataset/runs/alignment/native-dev-smoke-v3",
+    "summary_file_sha256": "3af1cc063a4dd3559daa534ba37d1dc4fa4b9a769d97cfcb66718f1477b38f32",
+    "code_sha": "97c1630f0860153448aeab0e03ba2443243737c7",
+    "working_tree_dirty": true,
+    "source_sha256": {
+      "dev.binding.json": "781a7f557e65d9a06aeb3b693a6948b94f332565b43fc85b9c4442e0728a0843",
+      "meettrace_alignment/__init__.py": "c223987727eac474b0679b4f4c8c3b219d8271815b44b5cf4a0a87fc11dc4353",
+      "meettrace_alignment/artifacts.py": "81836c344328a03d536f545dd4186a3b8872d24a3b888f85ae82aedbd58b732a",
+      "meettrace_alignment/cli.py": "acf6492c216d4e6079671ce27ef1c9e60dc2b1d71af4a5446602aacfd26140e9",
+      "meettrace_alignment/config.py": "c1ec618b08f794032b9ff3038e3b6734207eb9c6543829c62ab619920ac30829",
+      "meettrace_alignment/ctc.py": "5103b7d54a41c31edc853fc27842a4d6864767512949fad7249184e52f345a10",
+      "meettrace_alignment/dev.py": "06a84ac0b59bccdf6cd12520a015fb516582bdeb0d9a982a2def74c8cf99d498",
+      "meettrace_alignment/runtime.py": "5c1f6ff7473c9a5a2c4d1151af1e84315759ab78ee2c07d31077b0c8b3a5e787",
+      "model.lock.json": "c8d526139e4e2daa85aa6fb9c52a65733a0ff530c19950b4998b5e035a62d56f",
+      "run.py": "320dd585142c26c44b4ddb204f1b9ebd579c3f60e4ca690787e19e1396bef0ea"
+    },
+    "recognition_words": 740,
+    "aligned_candidate_words": 346,
+    "failed_words": 394,
+    "wall_seconds": 16.295716400025412,
+    "load_seconds": 3.5521148000843823,
+    "meetings": [
+      {
+        "meeting_id": "ES2011a",
+        "duration_sec": 1113.845375,
+        "recognition_words": 87,
+        "aligned_candidate_words": 23,
+        "failed_words": 64,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 2,
+          "low_character_peak": 58,
+          "low_character_posterior": 63,
+          "unsupported_word": 1
+        },
+        "word_identity_sha256": "054329a0e6255ce3156e7e6ae0b02ecf594bbc815df5bafae4130a4ff1126d88",
+        "timeline_sha256": "f67804ed8b6c0b7e2afe80f05f1df1e6caf3fc1d6dda62ac03932c11113baec8",
+        "diagnostics_sha256": "227a3c1e5eb463daeb08921985d884ae6353128dfffc2872c0573008af07a1b6",
+        "ctc": {
+          "best_path_log_score": -1208.3790481148599,
+          "frame_state_cells": 1224683,
+          "estimated_dp_bytes": 509808,
+          "states": 817,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 11.514425700064749,
+        "case_id": "ES2011a-c027",
+        "start_sample": 12960000,
+        "end_sample": 13440000,
+        "selection": [
+          "max_deletions"
+        ],
+        "clip_sha256": "83a9f78307cc10d7e69dbf143955225c397225d6643535aae7446ce401619fb5"
+      },
+      {
+        "meeting_id": "ES2011a",
+        "duration_sec": 1113.845375,
+        "recognition_words": 52,
+        "aligned_candidate_words": 13,
+        "failed_words": 39,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 1,
+          "low_character_peak": 35,
+          "low_character_posterior": 38,
+          "unsupported_word": 1
+        },
+        "word_identity_sha256": "5cee6ea296083380050d745287b76858c1660e6f797d82694c1bf90a6d17a815",
+        "timeline_sha256": "76c31cd18c84f6b7b84a21f1e320b27664b0b92d04bf978e59f0f6aeb62dce3c",
+        "diagnostics_sha256": "a6cb1fd062a3056e89d7390e9ebf445d627f3ad14b31cd537c873829480ca47e",
+        "ctc": {
+          "best_path_log_score": -712.4761567874032,
+          "frame_state_cells": 774983,
+          "estimated_dp_bytes": 322608,
+          "states": 517,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.0674091000109911,
+        "case_id": "ES2011a-c036",
+        "start_sample": 17280000,
+        "end_sample": 17760000,
+        "selection": [
+          "longest_run"
+        ],
+        "clip_sha256": "f1402399ef1c262ad609831b3d721c7234dec6ee76701dc6ab6dfb083f4374e6"
+      },
+      {
+        "meeting_id": "ES2011a",
+        "duration_sec": 1113.845375,
+        "recognition_words": 38,
+        "aligned_candidate_words": 4,
+        "failed_words": 34,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 4,
+          "long_word_span": 4,
+          "low_character_peak": 30,
+          "low_character_posterior": 34
+        },
+        "word_identity_sha256": "fccc9e7a44ebfba80552f76dd933125d719960838cddf75722f60f1b7c684190",
+        "timeline_sha256": "68fc349122e1d116bc7037af57db05e448a3e64260c3b900d3c00ebc6c284543",
+        "diagnostics_sha256": "431b3890a2cbebe70a2f597f35744a2794ed272609562fcfb43e21b5a640175e",
+        "ctc": {
+          "best_path_log_score": -611.7807370697035,
+          "frame_state_cells": 595103,
+          "estimated_dp_bytes": 247728,
+          "states": 397,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.0608107999432832,
+        "case_id": "ES2011a-c001",
+        "start_sample": 480000,
+        "end_sample": 960000,
+        "selection": [
+          "low_deletion_control"
+        ],
+        "clip_sha256": "32076ef567a5fcddae31053b4fdb5162c8e4248696ebe2c2c6b117aa0993849b"
+      },
+      {
+        "meeting_id": "ES2011b",
+        "duration_sec": 1581.269375,
+        "recognition_words": 83,
+        "aligned_candidate_words": 63,
+        "failed_words": 20,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 2,
+          "low_character_peak": 10,
+          "low_character_posterior": 18
+        },
+        "word_identity_sha256": "c9091894591e3b3d5f180c74f17d1a95d4d950799c4735f7fa0b5ebe6a03ce2e",
+        "timeline_sha256": "22ea370af0d353bcf8cd8a81a0106a4fac340a42f372ec9ef6613ce3ab3978be",
+        "diagnostics_sha256": "576fcfdb887df7625d820b28b6b6b6c3dbec238d4ab6c20a445f8b7fb39bcf6c",
+        "ctc": {
+          "best_path_log_score": -619.989488142357,
+          "frame_state_cells": 1167721,
+          "estimated_dp_bytes": 486096,
+          "states": 779,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.06292519997805357,
+        "case_id": "ES2011b-c043",
+        "start_sample": 20640000,
+        "end_sample": 21120000,
+        "selection": [
+          "max_deletions"
+        ],
+        "clip_sha256": "7814690a4cd021025857f375dfbd7a425d3a7e2adcfbfec44c193f302553c7c9"
+      },
+      {
+        "meeting_id": "ES2011b",
+        "duration_sec": 1581.269375,
+        "recognition_words": 69,
+        "aligned_candidate_words": 22,
+        "failed_words": 47,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 1,
+          "low_character_peak": 40,
+          "low_character_posterior": 47
+        },
+        "word_identity_sha256": "500dc25f850d8d2fd0515a35234ca09bbc0185d927198703b65024d7775abd86",
+        "timeline_sha256": "fccedd06861a88408017877c6481c826cf613744475c771743b431042e6d4154",
+        "diagnostics_sha256": "971511adca525ba591df6e3e1a3d0c80c37dc99a5725b12baab2d410785fc59b",
+        "ctc": {
+          "best_path_log_score": -661.5175219982319,
+          "frame_state_cells": 969853,
+          "estimated_dp_bytes": 403728,
+          "states": 647,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.06349739991128445,
+        "case_id": "ES2011b-c035",
+        "start_sample": 16800000,
+        "end_sample": 17280000,
+        "selection": [
+          "longest_run"
+        ],
+        "clip_sha256": "b3b995c816708f7755f4a45c40eabbad556771180bbd52bd83a479bef8f15da9"
+      },
+      {
+        "meeting_id": "ES2011b",
+        "duration_sec": 1581.269375,
+        "recognition_words": 87,
+        "aligned_candidate_words": 48,
+        "failed_words": 39,
+        "failure_reasons_nonexclusive": {
+          "low_character_peak": 30,
+          "low_character_posterior": 39
+        },
+        "word_identity_sha256": "35181995033273b8330b534d2e99af8c9333fea03515d624821fe0024f200c72",
+        "timeline_sha256": "66692a780e0ba747065de124ad2753d10bc75e04dff7aaf036454111d0177844",
+        "diagnostics_sha256": "4a4ce3dcd14f5819ca4016a834d4cc6bff5674280d3b15a9ae81ec7a8f3cd263",
+        "ctc": {
+          "best_path_log_score": -599.1814127148524,
+          "frame_state_cells": 1362591,
+          "estimated_dp_bytes": 567216,
+          "states": 909,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.06692350003868341,
+        "case_id": "ES2011b-c022",
+        "start_sample": 10560000,
+        "end_sample": 11040000,
+        "selection": [
+          "low_deletion_control"
+        ],
+        "clip_sha256": "2a718107cc71c1988deb30bf7530482633542e346143663b98d5ad450d301058"
+      },
+      {
+        "meeting_id": "ES2011c",
+        "duration_sec": 1616.064,
+        "recognition_words": 114,
+        "aligned_candidate_words": 70,
+        "failed_words": 44,
+        "failure_reasons_nonexclusive": {
+          "low_character_peak": 36,
+          "low_character_posterior": 44
+        },
+        "word_identity_sha256": "90b8199a85b4ee156bdc6660466ffa80cc5d6e463008af40160e30c0b9d20b79",
+        "timeline_sha256": "3fb88d312c6245e5dbf780e7c5978e8a911137a89b321838c20859bc4288e05a",
+        "diagnostics_sha256": "c4e42909ca3d9584571455c6464802505928f844e3e27b9461572806785a751b",
+        "ctc": {
+          "best_path_log_score": -910.8743178649343,
+          "frame_state_cells": 1698367,
+          "estimated_dp_bytes": 706992,
+          "states": 1133,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.07772459997795522,
+        "case_id": "ES2011c-c024",
+        "start_sample": 11520000,
+        "end_sample": 12000000,
+        "selection": [
+          "max_deletions",
+          "longest_run"
+        ],
+        "clip_sha256": "ce9245326ff592f5be6b8c1149235ff1f9116c0f5b07e9a3397c11bc62417c48"
+      },
+      {
+        "meeting_id": "ES2011c",
+        "duration_sec": 1616.064,
+        "recognition_words": 92,
+        "aligned_candidate_words": 58,
+        "failed_words": 34,
+        "failure_reasons_nonexclusive": {
+          "low_character_peak": 20,
+          "low_character_posterior": 34
+        },
+        "word_identity_sha256": "fe655f933c6f9f31c03b2a77328dc1d09749b09cd3a6d0c2b81febc80e7f59e2",
+        "timeline_sha256": "353183893c25c4042612e20af5c7e5af06b1d819a289407607541f8f171df037",
+        "diagnostics_sha256": "620e25b1ff53fcf3e9b30d47da906e4057e5a469023120b31ef5ad7d74fa2996",
+        "ctc": {
+          "best_path_log_score": -522.0623753731159,
+          "frame_state_cells": 1443537,
+          "estimated_dp_bytes": 600912,
+          "states": 963,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.061585200019180775,
+        "case_id": "ES2011c-c006",
+        "start_sample": 2880000,
+        "end_sample": 3360000,
+        "selection": [
+          "low_deletion_control"
+        ],
+        "clip_sha256": "19315b3602a5956a0182e8a4ff8f6cb2ac675c1e22ebcb98896ccf8ad42300ba"
+      },
+      {
+        "meeting_id": "ES2011d",
+        "duration_sec": 1982.325375,
+        "recognition_words": 75,
+        "aligned_candidate_words": 35,
+        "failed_words": 40,
+        "failure_reasons_nonexclusive": {
+          "long_internal_blank": 4,
+          "low_character_peak": 33,
+          "low_character_posterior": 40
+        },
+        "word_identity_sha256": "53132e072944bcf5e8d368c25f74bd6c1251097ba1f4c4c7e1485f9fec5b6b5f",
+        "timeline_sha256": "d5f44cd1f6056ab082de12805a912a080f9e5dc7050701737b81b0157f0e4a82",
+        "diagnostics_sha256": "600087a1e25316c8c7b38edd81547afb37d4b5ec02fb636aaa3d51198240633b",
+        "ctc": {
+          "best_path_log_score": -773.9315428022144,
+          "frame_state_cells": 1020819,
+          "estimated_dp_bytes": 424944,
+          "states": 681,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.06502750003710389,
+        "case_id": "ES2011d-c029",
+        "start_sample": 13920000,
+        "end_sample": 14400000,
+        "selection": [
+          "max_deletions",
+          "longest_run"
+        ],
+        "clip_sha256": "a90b279c69a71993aea52aa917aee529d5285f424fd0eba851a769a3b2e452f6"
+      },
+      {
+        "meeting_id": "ES2011d",
+        "duration_sec": 1982.325375,
+        "recognition_words": 43,
+        "aligned_candidate_words": 10,
+        "failed_words": 33,
+        "failure_reasons_nonexclusive": {
+          "low_character_peak": 29,
+          "low_character_posterior": 33
+        },
+        "word_identity_sha256": "10823ccdc531185f003baeda3e4b2e4970bb0696c9f8a577b5ad8454b5995df6",
+        "timeline_sha256": "68a58b8733ef66dbf017ad2dc0154aa75babba50d31666a688c5ec541b92bbf9",
+        "diagnostics_sha256": "7b294fe0bffcadb2418bb6390cb4b79d78b6d32c777232671835da411aad811b",
+        "ctc": {
+          "best_path_log_score": -592.3069819580803,
+          "frame_state_cells": 703031,
+          "estimated_dp_bytes": 292656,
+          "states": 469,
+          "frames": 1499
+        },
+        "acoustic_windows": 2,
+        "alignment_seconds": 0.05847370019182563,
+        "case_id": "ES2011d-c002",
+        "start_sample": 960000,
+        "end_sample": 1440000,
+        "selection": [
+          "low_deletion_control"
+        ],
+        "clip_sha256": "b85f29883d16a3d3b30c78d0a7702a2ed9ae4181db150ad5f034a89fe12a98d8"
+      }
+    ]
+  },
+  "specaugment_eval_equivalence": {
+    "evidence_file": "Dataset/runs/alignment/specaugment-eval-equivalence-v1.json",
+    "file_sha256": "b2028461ba7498d365c8c71d75abcb85b2467512aa7c40cbf1426fba098987b9",
+    "probe": "same eval model; no explicit mask indices; original train masking flags vs disabled flags",
+    "equal": true,
+    "max_abs_difference": 0.0,
+    "frames": 49,
+    "clip_sha256": "83a9f78307cc10d7e69dbf143955225c397225d6643535aae7446ce401619fb5",
+    "loading_info": {
+      "missing_keys": [],
+      "unexpected_keys": [],
+      "mismatched_keys": [],
+      "error_msgs": []
+    }
+  },
+  "failures_and_cancellation": [
+    {
+      "directory": "Dataset/runs/alignment/native-dev-smoke-v1",
+      "outcome": "failed strict loading: missing training-only masked_spec_embed; pre-freeze compatibility correction",
+      "no_summary": true,
+      "failure_json_published": false,
+      "note": "sandbox also prevented best-effort hard-link failure record"
+    },
+    {
+      "directory": "Dataset/runs/alignment/native-dev-smoke-v2",
+      "outcome": "failed Windows sandbox hard-link publication after first clip; no WordTimeline",
+      "no_summary": true,
+      "failure_json_published": false
+    },
+    {
+      "directory": "Dataset/runs/alignment/native-dev-real-cancel-v1",
+      "outcome": "injected cooperative stop after a real CUDA acoustic window via external wrapper",
+      "failure": {
+        "status": "cancelled",
+        "category": "Cancelled",
+        "no_summary_published": true
+      },
+      "no_summary": true
+    }
+  ],
+  "validation": {
+    "python_tests_passed": 526,
+    "windows_link_skips": 2,
+    "infrastructure_tests_passed": 47,
+    "repository_checker": "passed",
+    "pip_check": "passed",
+    "new_alignment_tests_passed": 85
+  },
+  "scope": "Only fixed pretrained acoustic alignment service/CLI/dev evidence. No real VAD, speaker, merge, LLM, training, test split scoring, or HTTP model lifecycle. No reference body read by alignment. AMI word timing is upstream forced alignment, not human boundary truth."
+}

@@ -43,3 +43,5 @@ smoke 的10个固定窗 ID 来自旧 audit-v8 的困难/低D控制诊断 metadat
 dev 在发布所有 WordTimeline后才可另做 reference 诊断；参考词时间来自上游自动 forced alignment，并非人工 ground truth。本 runner 不读取正文。另统计全局候选是否完全偏离其 native 输入来源窗及偏移量，仅用于观察，不移动候选或调门槛。真实产物、失败/取消部分证据保留 Dataset；成功最后发布脱敏数字/hash summary，源码在运行中改变则失败，不发布成功标记。Windows sandbox 若不允许硬链接发布，需以本机授权权限执行；best-effort failure记录也可能因同一权限失败，不能把无summary目录当成功。
 
 `test_ctc_alignment.py` 用原创 PCM/logits/stub、独立枚举路径 oracle 验证最优分数与 collapse、重复字、checkpoint/tie、全局网格、失败门槛、OOV/空/极短、身份/hash/取消/坏输出、输入预检、reference正文隔离与部分失败无summary。普通 CI 不下载权重、运行GPU或读取AMI。
+
+正式四场dev结果与局限见[实验报告](../../experiments/ctc-word-alignment-dev.md)及[脱敏汇总](../../experiments/ctc-word-alignment-dev.summary.json)：13307原词、5530候选/7777failed，13个候选完全偏离其native来源窗（最大12.14246875秒）。这不是词时间准确率；ASR WER保持38.0598%。
