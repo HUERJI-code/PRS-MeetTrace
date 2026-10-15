@@ -31,3 +31,9 @@
 non-equal自动词错配、未配对、重复token、scope配对不一致、参考重叠/零时长、>1秒和source-disjoint都是风险代理；给各层计数、union、all-intersection及pairwise intersection，不能相加当独立病例。unknown不等于错词，自动参考不是gold，没有人工真误放率或准确率结论，不声称已主观听音。
 
 病例规则在code commit冻结：强制working与两原source异常；五层（lexical-equal且raw midpoint≤.2秒的score-only拒词、non-equal词、重复参考token、raw midpoint>1秒、baseline passed）各最多3例，按SHA256(seed|meeting|wordID)最小排序，跨层去重并保留标签。seed为`meettrace-threshold-cases-v1`，全部选择在blind屏障后执行，不参与放行。私有HTML/JSON含完整source raw失败链、source与landing精确PCM、参考与同模型greedy上下文；所有新增起/终/中任一>1/>2秒和新source异常另存完整清单。分层过采样病例不能外推全体。真实文字、参考、音频与逐字符路径只在ignored Dataset；Git报告仅数字、IDs与hash。
+
+## 已完成测量
+
+clean freeze `f203f113c04b8cb25e9e1d9d1c2c95a9e6ef843d`完成blind与diagnose，主审独立重放原4场路径、全9×4 masks及全部诊断/52份PCM。最宽臂候选8195→9955，但新增global配对中点>1/>2秒14/5、终点43/11，unknown351；working仅.1/.1通过，原passed自身时间不变。报告与脱敏数字见[对照报告](../threshold-ablation-v1.md)及[summary](../threshold-ablation-v1.summary.json)。792本地测试通过/2skip，41新增原创测试；默认和生产bundle不变。
+
+上述实验loader要求同一clean执行freeze；后来文档提交与main不会伪装原HEAD。历史blind/diagnose重新载入需clean `f203f11`及原Dataset，重新复现必须获审后用全新输出目录。生产bundle按其source/政策兼容，与本实验HEAD guard无关。
