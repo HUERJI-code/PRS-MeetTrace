@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，第7步内部编排/版本及显式模拟对接已实现，真实模型仍未实现。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 14 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，第7步内部编排/版本及显式模拟对接、独立Whisper/native基线和CTC对齐已实现；首轮Whisper微调代码已提供但尚未实际训练，HTTP模型生命周期仍未接入。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
@@ -223,3 +223,5 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 第6步共享数据现已冻结Scenario-only开发子集（train ES2002/ES2005、dev ES2011、test ES2004，各a/b/c/d）和Array1-01单远场输入；本地真实prepare/validate通过，B/C通过[数据reader](../SystemCode/data/README.md)读取reference和原时间轴并继承meeting split。VAD参考是含lexical的transcriber segment并集，speaker参考保留重叠；真实源13个坏nonlexical事件和1个坏nonlexical-only segment明确审计/排除。模型专用裁片仍由各模型负责人后续实现，端到端输入只有音频。
 
 第8步新增独立Whisper small预训练基线与Recognition适配，见ASR模块README；服务未注册进HTTP生命周期，真实全流程仍待后续任务。19个公共schema/config形状保持不变。
+
+首轮Whisper微调由A在独立experiments包实现，见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)；仅优化架构原本可训练参数，保留固定位置编码，现阶段不改变B/C服务或公共HTTP模型状态。

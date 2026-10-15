@@ -21,7 +21,7 @@
 
 ## 当前阶段
 
-2026-10-14 已建立项目目录与 CI；A 第1步已冻结公共配置、DTO/schema、HTTP设计和模拟样例，提供离线验证。第2步已建立单一FastAPI基础服务，实际支持health、文档和OpenAPI；第3步已实现SQLite/文件存储及内部结果版本保存，health真实核验数据库；会议处理能力仍未实现。第4步已提供HTTP上传/常用查询与有条件原录音读取；第5步已实现真实解码/标准化及专用runner，成功保持queued/vad，失败记录audio阶段错误；第6步已真实准备16场AMI房间录音及共享标注/index，第7步已增加内部服务契约、显式编排/版本和模拟CLI，真实模型仍未实现。应用、数据准备、三个模型训练和模型效果评估按[实施计划](IMPLEMENTATION_PLAN.md)推进。
+2026-10-14 已建立项目目录与 CI；A 第1步已冻结公共配置、DTO/schema、HTTP设计和模拟样例，提供离线验证。第2步已建立单一FastAPI基础服务，实际支持health、文档和OpenAPI；第3步已实现SQLite/文件存储及内部结果版本保存，health真实核验数据库；会议处理能力仍未实现。第4步已提供HTTP上传/常用查询与有条件原录音读取；第5步已实现真实解码/标准化及专用runner，成功保持queued/vad，失败记录audio阶段错误；第6步已真实准备16场AMI房间录音及共享标注/index，第7步已增加内部服务契约、显式编排/版本和模拟CLI，第8步独立Whisper/native开发基线、第9步独立CTC词对齐已实现；首轮独立Whisper微调代码已落库，实际训练和效果尚待受控运行记录，完整HTTP模型生命周期仍未实现。应用、数据准备、三个模型训练和模型效果评估按[实施计划](IMPLEMENTATION_PLAN.md)推进。
 
 ## 待确定技术选项
 
@@ -34,3 +34,7 @@ SystemCode/models/asr提供固定Whisper small的显式下载/完整性校验、
 ## A 第9步：独立词级时间对齐
 
 SystemCode/models/alignment提供固定英语预训练Wav2Vec2 CTC依赖的获取/校验、原音频+Recognition对齐服务与独立CLI。全局强制路径经冻结posterior/时长门槛产生候选词时间，失败双null；保持ID/文字/顺序/ASR版本，不恢复遗漏词。复用38.0598% WER native协议的冻结dev预测；对齐不会改善WER。模型许可、精确样本偏移、资源边界和开发验证见模块README。未接真实VAD/speaker/merge/LLM或HTTP模型生命周期，公共schema/config形状保持。
+
+## 首轮Whisper微调实现范围
+
+独立监督训练/安全checkpoint与resume、native同协议dev评估和显式模型身份实现见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)。固定train ES2002/ES2005、dev ES2011，test ES2004不触碰；保留checkpoint0，不预设效果提升。当前没有已完成微调或新的WER结论。

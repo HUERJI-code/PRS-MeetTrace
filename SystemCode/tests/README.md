@@ -21,3 +21,5 @@
 第9步test_ctc_alignment.py用原创PCM/CTC logits/stub验证标准CTC与独立路径枚举oracle、重复字/稳定tie/float64累计、checkpoint重算、分窗RF网格、OOV/失败门槛、资源预检、版本/音频hash/取消/坏输出、跨cwd CLI预检、native metadata绑定且不读reference正文、部分失败无summary、immutable模型cache及真实内部pipeline发布failed词语义。CI不下载模型/AMI、不导入torch或用GPU。
 
 test_window_alignment_comparison.py另有32项原创测试覆盖显式来源窗A/B实验：完整RF子集/跨界丢帧oracle、精确PCM/word offset与原轴、short/empty/OOV/repeat、global exact control、部分臂发布后取消无成功标记、预测/绑定/emissions完整性、参考发布前隔离、common/new/lost/真实pool/tail系统选择、HTML escape及跨cwd入口；保持v1默认代码和测试不变。
+
+首轮微调test_whisper_finetune.py使用原创事件/scalar backend/NumPy与真实safetensors IO验证safe分窗、EOS/pad、token-weighted累积、取消/step失败、严格checkpoint/resume、新wrapper parity屏障、全部dev预测先于reference和smoke3同run续训/资源门槛；CI不导入真实torch或forward/GPU，新增轻量safetensors0.7.0。

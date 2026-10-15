@@ -4,7 +4,7 @@
 
 ## 项目基线与任务范围
 
-- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 第9步独立词级对齐：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部契约/编排/checkpoint与模拟CLI、第8步Whisper small离线推理/dev基线及无词时间Recognition、第9步固定预训练CTC对齐服务/独立CLI/dev候选时间已实现。微调、其它真实模型及HTTP模型生命周期仍未实现。
+- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 首轮独立Whisper微调试验实现与受控运行准备：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部契约/编排/checkpoint与模拟CLI、第8步Whisper small离线推理/dev基线及无词时间Recognition、第9步固定预训练CTC对齐服务/独立CLI/dev候选时间已实现。首轮独立Whisper微调代码已提供，尚未实际训练；其它真实模型及HTTP模型生命周期仍未实现。
 - 每次开始先读取本文、[项目范围](Miscellaneous/PROJECT_SCOPE.md)、[分工表](Miscellaneous/TEAM_WORK_ALLOCATION.md)和本次模块 README；查看分支及已有修改，保留其他人的工作。
 - 只实现当前授权任务。仓库初始化不包含启动训练、下载完整数据集、调用收费摘要服务或部署系统。
 - 角色能从任务确定时直接采用。已有授权内的实现、必要验证和修复持续完成，不重复要求确认。
@@ -66,3 +66,7 @@
 ## Postman CLI
 
 本机已安装 Postman CLI，可用于 API 工程。实际 API 建立后可按授权任务增加 collection 和环境模板；只提交脱敏值，不将实际凭据放入 collection。当前 CI 测试真实health及基础HTTP行为，不假设会议业务接口已经存在。
+
+## 首轮Whisper微调试验
+
+独立实现位于SystemCode/experiments/meettrace_whisper_finetune及run_whisper_finetune.py，见[运行与边界](SystemCode/experiments/whisper-finetune-v1.md)。仅现有8场train准备监督样本，固定native协议全4dev选checkpoint，test不碰；正式GPU运行先等主审clean exact-head freeze复核，checkpoint0新wrapper parity与前三update smoke后停待主审核验，再显式resume。当前只完成实现/离线测试，未测得微调效果；原ASR/alignment执行源码、公共19schema/配置和普通HTTP queued/vad、processing_ready=false保持。

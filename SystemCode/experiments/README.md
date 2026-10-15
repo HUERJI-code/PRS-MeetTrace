@@ -9,3 +9,5 @@ A 负责 WER、对齐和系统耗时；B 负责 DER、人数及词级归属；C 
 A第9步固定CTC对齐服务与完整native-ASR开发集词时间候选记录见[实验报告](ctc-word-alignment-dev.md)及[脱敏数字/hash](ctc-word-alignment-dev.summary.json)。原字词保持，failed双null；候选覆盖率不是边界准确率，WER不变。
 
 固定ASR原30秒来源窗的A/B对照见[对照报告](ctc-source-window-comparison.md)及[脱敏汇总](ctc-source-window-comparison.summary.json)。未支持提高候选覆盖率的假设，默认v1保持；匹配参考长尾与共同/新增/丢失分组需同时解读。
+
+首轮独立Whisper微调代码已提供，尚未实际训练或报告提升；受控运行、train/dev/test隔离与安全resume见[试验说明](whisper-finetune-v1.md)。HTTP模型生命周期未接入。
