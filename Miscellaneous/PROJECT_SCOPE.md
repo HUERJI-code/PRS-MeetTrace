@@ -25,8 +25,12 @@
 
 ## 待确定技术选项
 
-上传WAV/FLAC/MP3/M4A、1–2通道、8–96kHz、3600秒/200MiB，内部16kHz mono及原录音秒时间轴已作为工程默认冻结；实际解码支持按音频步骤实现。API与结果schema版本为1.0.0，详见[公共契约](API_CONTRACT.md)。AMI子集及房间麦克风已冻结；对齐工具、VAD网络/特征、聚类阈值和摘要API型号仍待后续任务确定；配置中的 null 保留待定含义。
+上传WAV/FLAC/MP3/M4A、1–2通道、8–96kHz、3600秒/200MiB，内部16kHz mono及原录音秒时间轴已作为工程默认冻结；实际解码支持按音频步骤实现。API与结果schema版本为1.0.0，详见[公共契约](API_CONTRACT.md)。AMI子集及房间麦克风已冻结；第9步独立对齐固定预训练Wav2Vec2/CTC，公共配置形状保持；VAD网络/特征、聚类阈值和摘要API型号仍待后续任务确定，配置中的 null 保留待定含义。
 
 ## A 第8步：独立预训练ASR基线
 
 SystemCode/models/asr提供固定Whisper small的显式下载/完整性校验、离线整段推理和完整四场dev WER入口，以及第7步Recognition适配器（无词时间）。真实测量与范围见该模块README和SystemCode/experiments/whisper-small-dev-baseline.md。尚未微调或完整HTTP模型生命周期集成；health.processing_ready=false、模型状态和普通HTTP queued/vad不变。
+
+## A 第9步：独立词级时间对齐
+
+SystemCode/models/alignment提供固定英语预训练Wav2Vec2 CTC依赖的获取/校验、原音频+Recognition对齐服务与独立CLI。全局强制路径经冻结posterior/时长门槛产生候选词时间，失败双null；保持ID/文字/顺序/ASR版本，不恢复遗漏词。复用38.0598% WER native协议的冻结dev预测；对齐不会改善WER。模型许可、精确样本偏移、资源边界和开发验证见模块README。未接真实VAD/speaker/merge/LLM或HTTP模型生命周期，公共schema/config形状保持。

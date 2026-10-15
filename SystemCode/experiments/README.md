@@ -5,3 +5,5 @@ A 负责 WER、对齐和系统耗时；B 负责 DER、人数及词级归属；C 
 每次实验记录会议清单、音频通道、数据与模型版本、参数、评分规则、设备、代码提交和原始结果。实际运行产物放在本地 `Dataset/runs/`，报告用的小型汇总表与图按需提交。
 
 模型选择在验证集完成。普通 PR CI 不运行全量训练、下载 AMI 或调用付费摘要服务。
+
+A第9步固定CTC对齐服务与完整native-ASR开发集词时间候选记录见[实验报告](ctc-word-alignment-dev.md)及[脱敏数字/hash](ctc-word-alignment-dev.summary.json)。原字词保持，failed双null；候选覆盖率不是边界准确率，WER不变。

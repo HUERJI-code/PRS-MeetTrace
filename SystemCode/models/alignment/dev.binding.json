@@ -1,0 +1,82 @@
+{
+  "native_report_file_sha256": "ac4d282c78f083c2c9428e03b6451c94fe02fb0551037b667c78061ec08ead68",
+  "native_run_summary_file_sha256": "4dc3f12453fe2156b5129933cb16cc6e0fa8e6a42d5b3c866ea528d4d5a93194",
+  "audio_index_file_sha256": "aab5fbd495734ae758bf78d78c4df20eb878758941e23dd2ffbbc8854d4c8052",
+  "reference_index_file_sha256": "6a807d76f0e4ac04848b5284c0d120ab71836ac8cd7fa7f3c0a64bb8bddd749d",
+  "diagnostic_selection_source_sha256": "8dced0e5b25dea1a4daecd7e2941f3c15f23cc3c95f8e0396859a3a3c3d43435",
+  "smoke_cases": [
+    {
+      "case_id": "ES2011a-c027",
+      "chunk": 27,
+      "reasons": [
+        "max_deletions"
+      ]
+    },
+    {
+      "case_id": "ES2011a-c036",
+      "chunk": 36,
+      "reasons": [
+        "longest_run"
+      ]
+    },
+    {
+      "case_id": "ES2011a-c001",
+      "chunk": 1,
+      "reasons": [
+        "low_deletion_control"
+      ]
+    },
+    {
+      "case_id": "ES2011b-c043",
+      "chunk": 43,
+      "reasons": [
+        "max_deletions"
+      ]
+    },
+    {
+      "case_id": "ES2011b-c035",
+      "chunk": 35,
+      "reasons": [
+        "longest_run"
+      ]
+    },
+    {
+      "case_id": "ES2011b-c022",
+      "chunk": 22,
+      "reasons": [
+        "low_deletion_control"
+      ]
+    },
+    {
+      "case_id": "ES2011c-c024",
+      "chunk": 24,
+      "reasons": [
+        "max_deletions",
+        "longest_run"
+      ]
+    },
+    {
+      "case_id": "ES2011c-c006",
+      "chunk": 6,
+      "reasons": [
+        "low_deletion_control"
+      ]
+    },
+    {
+      "case_id": "ES2011d-c029",
+      "chunk": 29,
+      "reasons": [
+        "max_deletions",
+        "longest_run"
+      ]
+    },
+    {
+      "case_id": "ES2011d-c002",
+      "chunk": 2,
+      "reasons": [
+        "low_deletion_control"
+      ]
+    }
+  ],
+  "diagnostic_selection_provenance": "Window IDs/reasons transcribed from the previously committed audit metadata; source SHA is attribution only, not reopened or verified by the alignment runner. No audit reference body is read."
+}

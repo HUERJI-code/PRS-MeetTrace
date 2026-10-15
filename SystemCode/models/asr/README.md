@@ -61,3 +61,5 @@ Runtime设置进程级torch随机种子、deterministic algorithms、TF32与CUBL
 漏词排查未发现PCM覆盖/评分算术错误；legacy无时间戳独立窗可正常EOS却只输出短文本。为此新增独立`NativeRuntime`/`NativeWhisperAsrService`及`run_native_baseline.py --output Dataset/runs/asr/<new-name>`，只固定一套原生timestamp-enabled/窗内seek策略，默认`run.py`和`Config.identity()`不变。外层PCM窗、模型与其余生成参数沿用legacy；原生粗segment时间仅诊断，越界原值保留，不转成词时间。新prediction包含独立protocol/config identity与legacy_config_sha256；native adapter使用不同model_version，调用者必须将它填入`Services.versions.asr`，旧checkpoint不能沿用。未接HTTP生命周期。
 
 唯一完整四场dev对照为**38.0598% WER**，历史为45.6376%；D下降但S/I上升，存在单窗退化、1个可能token-cap窗与58个粗segment越界。结果、原始证据目录、复现命令、限制与脱敏hash见[漏词诊断报告](../../experiments/whisper-small-dev-omission-audit.md)。这是不同的显式opt-in协议，不替换历史基线，不声称单一根因、test泛化或完整修复。测试覆盖raw EOS与aggregate输出区别、共享generation去重、时间越界、输入<=30秒、停止检查、独立Recognition/cache版本、完整预测先于参考读取、中途失败/取消及输出目录不可覆盖。
+
+第9步[独立CTC对齐](../alignment/README.md)仅消费上述固定native预测与原音频，保留13307个text.split() Recognition词对象；5530候选时间/7777failed，WER保持38.0598%。原ASR两套Config/Runtime/CLI/scorer和历史证据不变；native粗segment仍不用作词时间。详见[对齐实验](../../experiments/ctc-word-alignment-dev.md)。
