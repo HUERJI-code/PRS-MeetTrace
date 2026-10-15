@@ -29,7 +29,7 @@
 
 ## A 第8步：独立预训练ASR基线
 
-SystemCode/models/asr提供固定Whisper small的显式下载/完整性校验、离线整段推理和完整四场dev WER入口，以及第7步Recognition适配器（无词时间）。真实测量与范围见该模块README和SystemCode/experiments/whisper-small-dev-baseline.md。尚未微调或完整HTTP模型生命周期集成；health.processing_ready=false、模型状态和普通HTTP queued/vad不变。
+SystemCode/models/asr提供固定Whisper small的显式下载/完整性校验、离线整段推理和完整四场dev WER入口，以及第7步Recognition适配器（无词时间）。真实测量与范围见该模块README和SystemCode/experiments/whisper-small-dev-baseline.md。当前预训练基线保留；独立微调实测见首轮试验说明，尚未完整HTTP模型生命周期集成；health.processing_ready=false、模型状态和普通HTTP queued/vad不变。
 
 ## A 第9步：独立词级时间对齐
 
@@ -37,4 +37,4 @@ SystemCode/models/alignment提供固定英语预训练Wav2Vec2 CTC依赖的获�
 
 ## 首轮Whisper微调实现范围
 
-独立监督训练/安全checkpoint与resume、native同协议dev评估和显式模型身份实现见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)。固定train ES2002/ES2005、dev ES2011，test ES2004不触碰；保留checkpoint0，不预设效果提升。当前没有已完成微调或新的WER结论。
+独立监督训练/安全checkpoint与resume、native同协议dev评估和显式模型身份实现见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)。固定train ES2002/ES2005、dev ES2011，test ES2004不触碰；保留checkpoint0，不预设效果提升。已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（基线38.0598%）；后两轮未改善，test未使用，HTTP仍未集成。

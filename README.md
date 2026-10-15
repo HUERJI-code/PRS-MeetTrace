@@ -88,4 +88,4 @@ Routine development follows feature branch → English PR → CI → automatic s
 
 A第8步已实现独立预训练Whisper small离线推理和完整四场dev基线：corpus WER45.6376%，详见SystemCode/models/asr/README.md及SystemCode/experiments/whisper-small-dev-baseline.md。未微调或完整HTTP模型生命周期集成，processing_ready=false和普通HTTP queued/vad保持不变。
 
-首轮独立Whisper微调代码已提供，尚未实际训练或报告提升；受控运行、train/dev/test隔离与安全resume见[试验说明](SystemCode/experiments/whisper-finetune-v1.md)。HTTP模型生命周期未接入。
+首轮独立Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用）；受控运行、train/dev/test隔离与安全resume见[试验说明](SystemCode/experiments/whisper-finetune-v1.md)。HTTP模型生命周期未接入。

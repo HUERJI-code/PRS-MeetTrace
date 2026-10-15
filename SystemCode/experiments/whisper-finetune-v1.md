@@ -52,3 +52,25 @@ Fine-tuned身份显式包含新weights SHA、训练binding、旧base revision和
 test_whisper_finetune.py只用原创事件、scalar gradient backend、NumPy tensor与真实safetensors文件IO；无真实torch/model forward/GPU/AMI训练cache。覆盖所有group token权重、EOS/pad、word-safe分窗、partial/between-step取消及step失败、不串run/乱shape/篡改manifest/partial、同shuffle resume、新wrapper checkpoint0 gate、dev发布屏障、smoke3→同run续训/不误报3epoch及memory gate。按项目pytest配置执行，39项原创合成用例不接触真实训练数据。
 
 首次预检失败保留：`Dataset/runs/whisper-finetune/first-v1` 在零次训练更新、零次forward时被严格generation配置校验拒绝。4.57.6保存会将旧model.config的suppress_tokens覆盖generation_config；现仅在临时配置副本中消除旧迁移字段，保存后恢复原对象。独立核验同时发现fast tokenizer属性虽有English/transcribe，实际backend编码缺两项，旧524个targets最长164；现显式set_prefix_tokens并硬校验实际空串五ID及每个target完整前缀，正确预期最长166。旧失败证据与独立proof保留，不resume或覆盖；新代码冻结后使用first-v2。
+
+
+## 已测首轮结果（2026-10-15）
+
+实际执行代码冻结为 `3bc8870621cb629d1fc62ca7642c2d79b1d7f99f`。first-v2完成3epoch/198updates；[精确summary与哈希](whisper-finetune-v1.summary.json)保留原summary全部字段、每轮每会议S/D/I、模型/配置/数据/source身份及7份主审独立proof原SHA。原始预测、标签、cache和模型仅存ignored Dataset，test未使用。报告提交只补文档与compact evidence，不改变测量执行代码。
+
+| checkpoint | S | D | I | errors / ref | corpus WER | train token mean loss |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| pretrained native | 2062 | 3608 | 568 | 6238 / 16390 | 38.0598% | — |
+| epoch1 / update66（选中） | 2373 | 1345 | 1204 | 4922 / 16390 | 30.0305% | 1.222105 |
+| epoch2 / update132 | 2306 | 1731 | 1265 | 5302 / 16390 | 32.3490% | 0.759880 |
+| epoch3 / update198 | 2408 | 1821 | 969 | 5198 / 16390 | 31.7145% | 0.590557 |
+
+以完整dev总编辑数选epoch1，相对基线下降8.0293个百分点，约21.10%相对WER。删除下降2263，但替换增加311、插入增加636；ES2011a仍51.2126% WER，possible token-cap仍1个，粗片段越界48个保留并标记。该结果不表示所有会议/幻觉/时间质量改善，不是官方AMI基准，也不是held-out test成绩。训练loss持续下降而dev后两轮回升，不能称越训越好；no-timestamp监督/native timestamp推理存在已披露错配，未对回升作单因归因，未追加搜索或改变解码。
+
+选中模型文件SHA256为 `4d2079013bf3f41bea2bb296b73552fd2c093bc5f3e71a8a8c5be23037939bc0`，版本 `whisper-small-ft-native-e7c728a8c927b99fae919b488c4bd926`；checkpoint `Dataset/runs/whisper-finetune/first-v2/checkpoints/step-000066-6c0b0be4668148cfa72364b880ec18e6`。base身份保留原revision，旧模型/结果不覆盖，默认ASR及HTTP不切换，health.processing_ready=false。
+
+RTX5090，torch2.10.0+cu128/transformers4.57.6/CUDA12.8；BF16 autocast、FP32参数/loss/Adam、GC启用、训练cache关闭、deterministic启用、TF32关闭。smoke峰allocated5050391552 bytes（4.70GiB）、reserved5450498048（5.08GiB），是前三步实测而非全部运行峰值。完成summary计时1118.375s在最终数据复查前采样，active attempt ledger1122.438s含末复查；包含smoke/resume活跃运行，排除主审等待，不能当用户端总耗时或跨任务性能基准。无并行GPU训练或CPU全回归干扰本次测量。
+
+主审独立核验：全部524整数分窗/42517词唯一归属/31空目标/最长166labels，全部特征文件hash及finite/masks；cp0所有tensor精确等于base，cp3共478可训练张量改变且1个架构冻结张量保留，Adamstep3正确；198updates连续、每轮524样本恰一次、48823有效tokens，末group4样本仍token加权；15个immutable checkpoints全部文件hash及最终1434Adam tensors/step198和冻结权重；三轮全212窗audio-only预测后评分、最终输入/source未变。首group同原BF16 CE sum与native mean×tokens逐micro精确复现，总1367.203369140625；额外FP32输入CE与FP64诊断互相接近，但与BF16路径存在最多约1.22e-4相对差，不能称FP32检查精确等于BF16训练loss。
+
+验证：673 passed、2 Windows link-permission skips；39项新增原创离线用例、47infra、checker201文件、pipcheck/diffcheck通过。真实CPU-only保存proof确认actual tokenizer五ID、四loading列表空及generation语义保存一致；机器路径从提交摘要移除并明确记录原proof SHA。first-v1失败原件与独立双预检拒绝proof完整保留，未覆盖或续训。

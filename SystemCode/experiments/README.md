@@ -10,4 +10,4 @@ A第9步固定CTC对齐服务与完整native-ASR开发集词时间候选记录�
 
 固定ASR原30秒来源窗的A/B对照见[对照报告](ctc-source-window-comparison.md)及[脱敏汇总](ctc-source-window-comparison.summary.json)。未支持提高候选覆盖率的假设，默认v1保持；匹配参考长尾与共同/新增/丢失分组需同时解读。
 
-首轮独立Whisper微调代码已提供，尚未实际训练或报告提升；受控运行、train/dev/test隔离与安全resume见[试验说明](whisper-finetune-v1.md)。HTTP模型生命周期未接入。
+首轮独立Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用）；受控运行、train/dev/test隔离与安全resume见[试验说明](whisper-finetune-v1.md)。HTTP模型生命周期未接入。
