@@ -20,3 +20,5 @@ diagnose是独立后发布命令：先验证全部四场A/B预测、源绑定、
 参考词时间来自上游自动forced alignment，非manual gold。编辑路径重复词/重叠语音匹配可能平移，甚至产生几十秒差；这些是词面匹配子集的参考时间一致性诊断，不能称实际时间误差、总体准确率或WER提升。来源窗外数为0由搜索域约束产生，不能当准确率证据。
 
 本地HTML提供原音频、原ASR、v1/A/B候选与匹配自动reference区间，额外提供远处匹配参考的原音频上下文。固定覆盖旧13个source-disjoint词所在窗与旧10个smoke窗，再系统加入所有新/变差>1秒参考中点差所在窗、所有A/B及v1>2秒尾部；不挑选只改善样本。全部>1秒token-pair尾部写私有tail-cases.json。未进行主观听音，需人实际回听判断重复词配对/参考/预测何者有误。真实文字/音频/权重仅留ignored Dataset，提交报告只含数字、ID、策略与hash。
+
+正式结果见[对照报告](../../experiments/ctc-source-window-comparison.md)及[脱敏汇总](../../experiments/ctc-source-window-comparison.summary.json)：v1/A/B候选5530/5500/5479，不支持提高覆盖率假设；匹配参考长尾下降伴随好候选损失，默认v1不替换。
