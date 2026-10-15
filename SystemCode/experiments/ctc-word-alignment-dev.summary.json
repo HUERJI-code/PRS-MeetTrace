@@ -661,7 +661,17 @@
     "infrastructure_tests_passed": 47,
     "repository_checker": "passed",
     "pip_check": "passed",
-    "new_alignment_tests_passed": 85
+    "new_alignment_tests_passed": 85,
+    "independent_main_agent": {
+      "python_tests_passed": 526,
+      "windows_link_skips": 2,
+      "existing_warnings": 2,
+      "pytest_seconds": 85.88,
+      "infrastructure_tests_passed": 47,
+      "repository_checker_files": 138,
+      "pip_check": "passed",
+      "diff_check": "passed"
+    }
   },
   "scope": "Only fixed pretrained acoustic alignment service/CLI/dev evidence. No real VAD, speaker, merge, LLM, training, test split scoring, or HTTP model lifecycle. No reference body read by alignment. AMI word timing is upstream forced alignment, not human boundary truth.",
   "independent_post_publication_review": {

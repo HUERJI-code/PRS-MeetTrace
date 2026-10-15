@@ -64,6 +64,8 @@ smoke-v2遇Windows sandbox拒绝hard-link结果发布，仅留首clip。v1/v2同
 
 主Agent另亲自GPU重跑ES2011c-c024、ES2011d-c002，分别114/43原词、70/10候选；全部候选/failed/public时间及完整字符诊断精确复现。它还独立确认eval训练flags切换logits逐值相等、maxdiff=0、strict loading_info四项为空。证据 `cuda_spotchecks.json` SHA `65e3eb0e9bb215ae49cbe6ba7bf28c5a4acecd44faebdd3328c93c5acd3f8408` 绑定于机器报告。
 
+主Agent独立完整回归526passed/2既有Windows权限skip、2既有warnings，85.88秒；47infra、checker138files、pip check及diff --check通过。执行源码保持正式冻结a9132a5版本，后续提交仅文档/脱敏数字汇总。
+
 ## 对接边界
 
 `aligned`是通过声学heuristic的候选，不是准确边界承诺；下游B的归属/合并必须保留失败与复核语义。本步未实现真实VAD、speaker、merge、LLM、训练、测试集评分或HTTP完整模型生命周期，19公共schema/config形状保持。参考词时间本身来自上游自动forced alignment，不是人工ground truth；任何后续参考时间比较都仅为诊断，不能用于推理或反向调这次冻结策略。
