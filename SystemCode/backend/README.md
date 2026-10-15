@@ -1,8 +1,8 @@
-# 共用后端：音频准备（第5步）
+# 共用后端：内部编排与显式模拟（第7步）
 
 第5步在下述基础服务之上增加真实音频准备；第3/4步段落描述存储与HTTP边界，不代表模型推理已实现。
 
-一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；真实音频解码/标准化及专用runner已实现；模型/完整pipeline、摘要retry/export仍未实现；规划接口不会返回模拟成功结果。
+一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；真实音频解码/标准化及专用runner已实现；第7步已实现显式内部pipeline、服务契约与独立摘要retry及模拟CLI；真实模型、HTTP摘要retry/export仍未实现。正常上传不会返回模拟成功结果。
 
 ## 安装与启动
 
@@ -99,7 +99,7 @@ raw会议记录含ID/title/原filename/时区ISO8601 created_at/ProcessingStatus
 
 原始文件每会议一个且不可覆盖；processed/exports可保存多个UUID产物。所有临时/最终真实文件名由服务器生成，original_filename仅元数据。save_file按最多64KiB读取，默认/最大200MiB，空文件和超限拒绝；允许调用方选择更小max_bytes。先独占创建临时文件、flush/fsync，再同文件系统硬链接发布（需支持hard link，不支持则明确失败），之后DB登记；不使用replace覆盖。读取核验路径归属、文件大小/哈希，拒绝跨会议读取或损坏metadata。
 
-SQLite schema version=2（新增audio_jobs与normalized_audio，有序保留v1数据），用PRAGMA user_version标记，逐条execute迁移及版本更新在同一事务，不使用隐式提交的executescript。外键/唯一约束、BEGIN IMMEDIATE写事务与10秒busy timeout保证初始化/写版本互斥；读事务保持一致快照。实现选择依据：[Python sqlite3事务文档](https://docs.python.org/3.11/library/sqlite3.html)、[SQLite事务说明](https://www.sqlite.org/lang_transaction.html)。写入可能因锁超时失败，不静默覆盖或无限等待。
+SQLite当前schema version=3（第5步v2新增audio_jobs/normalized_audio，第7步v3新增pipeline/demo/checkpoint，有序保留v1/v2数据），用PRAGMA user_version标记，逐条execute迁移及版本更新在同一事务，不使用隐式提交的executescript。外键/唯一约束、BEGIN IMMEDIATE写事务与10秒busy timeout保证初始化/写版本互斥；读事务保持一致快照。实现选择依据：[Python sqlite3事务文档](https://docs.python.org/3.11/library/sqlite3.html)、[SQLite事务说明](https://www.sqlite.org/lang_transaction.html)。写入可能因锁超时失败，不静默覆盖或无限等待。
 
 result种类为transcript/summary/vad/words/speaker，payload为经公共Pydantic验证的JSON TEXT。save/read核验会议ID和原录音duration；AudioRecord还核验title、original_filename、原文件字节数及服务器推导audio_url。转写revision严格递增且不可覆盖，新转写与current pointer/status同事务保存；旧摘要保留历史但current清空、summary_status=stale。摘要revision按历史单调递增，必须绑定当前转写并验证来源；get_result指定revision可读历史，当前查询拒绝旧摘要。save_status也要求当前版本CAS；摘要失败状态保留转写。Repository不含自动模型处理、重试或模型任务编排；音频准备由第5步runner承担。
 
@@ -148,3 +148,7 @@ SQLite schema v2有序迁移新增audio_jobs/normalized_audio，保留v1会议�
 子进程限时120秒、内存512MiB，输出上限115200044字节（最大PCM16数据+44字节WAV头）；Linux另限CPU125秒并设置父进程死亡终止，WindowsJob覆盖venv启动器与真实Python两进程并随owner关闭终止。输入仍限200MiB；限制实际解码/输出，原文件、工作副本和最终输出需要足够本地磁盘。工作目录`.audio_work/{attempt_token}/normalized.wav`属于本次attempt，失败仅清本次产物。停止取消子进程并等待关闭句柄，尚未完成attempt回queued/audio；重启恢复旧queued，已有prepared不重复发布。启动恢复在SQLite写锁下保留活owner工作目录，仅清已确认无owner的标准临时内容，未知内容保留人工核查。文件发布/SQLite不宣称跨系统全原子，仍遵循第3步恢复边界。
 
 测试现场生成小型WAV/FLAC/MP3/M4A，不下载媒体。真实4格式mono/stereo/前导静音、脉冲位置、AAC padding、采样率与平均降混、截断/流限制、子进程失败、独立DB连接领取、迁移rollback及默认run.py跨cwd上传/重启复用normalized均离线验证；Linux CI不能因缺codec跳过这些测试。19个公共schema/config/样例保持原样。
+
+## 第7步：内部编排与显式模拟
+
+[完整对接与运行说明](meettrace_backend/pipeline/README.md)提供六阶段严格服务契约、原秒时间轴、内部全套版本/checkpoint、短事务owner/CAS fencing、完整转写bundle发布与摘要单独重试。明确模拟CLI默认使用独立Dataset/demo DB/storage和新建合成音频，先登记demo provenance再真实解码；is_demo=true且mock-*版本/文本。正常HTTP上传保持is_demo=false、queued/vad；无模型lifespan runner，health.processing_ready=false。19公共schema/config/样例不变；HTTP summary/retry/export未增加。上文第3–6步段落为历史实现边界，当前内部pipeline能力以第7步说明为准。

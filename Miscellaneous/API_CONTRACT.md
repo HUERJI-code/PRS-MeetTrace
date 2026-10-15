@@ -1,6 +1,6 @@
 # MeetTrace 公共接口契约：既有结果v1.0.0 + 新增health v1.1.0
 
-2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；第5步真实音频解码/标准化runner已实现；模型pipeline/摘要retry/export仍未实现。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
+2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；第5步真实音频解码/标准化runner已实现；第7步内部编排和显式模拟CLI/摘要单独retry已实现，真实模型及HTTP摘要retry/export仍未实现。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
 ## 公共配置
 
@@ -117,3 +117,7 @@ POST/GET meetings与GET detail/status/transcript/summary/audio复用既有1.0.0 
 列表offset额外受SQLite64位范围限制；所有query必须唯一且已声明，不支持的历史revision返回422。不存在会议为404 meeting_not_found。未有转写且任务failed为422 processing_failed；summary失败502、stale409。损坏数据/文件500且脱敏。
 
 GET audio提供original，MIME由validated AudioRecord决定，单Range closed/open/suffix为206；超末尾end截断，无法满足或多区间416 JSON并附bytes */size。Content-Length是本次响应字节数（416则JSON字节数），Accept-Ranges: bytes用于200/206，Content-Range用于206/416。HEAD未实现返回405。原metadata headers不可污染JSON错误，只有416合法unsatisfied Content-Range可条件保留。OpenAPI仅展示实际路由/Range元数据。
+
+## 第7步内部处理边界
+
+19公共schema/config/样例保持不变。内部六服务契约与显式模拟CLI见[编排说明](../SystemCode/backend/meettrace_backend/pipeline/README.md)。全套服务版本记录在私有job，WordTimeline/TranscriptResult在同一事务发布到同目标revision，阶段预测先保存在已验证checkpoint。摘要失败保留转写，内部/CLI retry只运行summary并CAS当前转写及历史下一summary版本；新转写使旧摘要失效且历史仍可查。正常HTTP上传只做真实音频准备，health模型状态未改变；仅显式新建demo会议可产生清晰mock内容。没有新增HTTP retry/export路由。

@@ -5,7 +5,7 @@ import sqlite3
 import re
 import threading
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 class PersistenceError(RuntimeError):
     pass
@@ -41,6 +41,11 @@ MIGRATIONS = {1:(
 ),2:(
     "CREATE TABLE audio_jobs (meeting_id TEXT PRIMARY KEY REFERENCES meetings(meeting_id), token TEXT, owner_pid INTEGER, owner_stamp TEXT, lease_until REAL, state TEXT NOT NULL CHECK(state IN ('queued','processing','prepared','failed')))",
     "CREATE TABLE normalized_audio (meeting_id TEXT PRIMARY KEY REFERENCES meetings(meeting_id), file_id TEXT NOT NULL UNIQUE REFERENCES files(file_id), metadata_json TEXT NOT NULL)",
+),3:(
+    "CREATE TABLE demo_provenance (meeting_id TEXT PRIMARY KEY REFERENCES meetings(meeting_id), generator TEXT NOT NULL)",
+    "CREATE TABLE pipeline_jobs (job_id TEXT PRIMARY KEY, meeting_id TEXT NOT NULL REFERENCES meetings(meeting_id), request_key TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('full','summary')), state TEXT NOT NULL CHECK(state IN ('processing','paused','failed','completed')), token TEXT, owner_pid INTEGER, owner_stamp TEXT, input_hash TEXT NOT NULL, versions_json TEXT NOT NULL, expected_transcript INTEGER, expected_summary INTEGER, target_revision INTEGER NOT NULL, stage TEXT NOT NULL, UNIQUE(meeting_id,request_key,mode))",
+    "CREATE UNIQUE INDEX one_pipeline_owner ON pipeline_jobs(meeting_id) WHERE state='processing'",
+    "CREATE TABLE pipeline_checkpoints (job_id TEXT NOT NULL REFERENCES pipeline_jobs(job_id), stage TEXT NOT NULL, payload_json TEXT NOT NULL, PRIMARY KEY(job_id,stage))",
 )}
 
 class Database:

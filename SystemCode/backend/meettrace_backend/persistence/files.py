@@ -167,13 +167,17 @@ class FileStore:
         with self.db.transaction() as c:
             return self._reconcile(c)
 
-    def create_uploaded(self,title,original_filename,source,*,max_bytes=209715200):
+    def create_uploaded(self,title,original_filename,source,*,max_bytes=209715200,_demo_generator=None):
         """One SQL transaction creates meeting + original file registration."""
         meeting_id='mt_'+uuid4().hex
         record=None;owned_directory=False
         try:
             with self.db.transaction() as c:
                 status=self.repository._insert_meeting(c,title,original_filename,meeting_id)
+                if _demo_generator is not None:
+                    if _demo_generator != 'synthetic-pcm-demo-v1':
+                        raise ValueError('Unknown explicit demo generator.')
+                    c.execute('INSERT INTO demo_provenance VALUES(?,?)',(meeting_id,_demo_generator))
                 owned_directory=not self._path(meeting_id).exists()
                 record=self.save_file(meeting_id,'original',source,max_bytes=max_bytes,_connection=c)
             return meeting_id,status
