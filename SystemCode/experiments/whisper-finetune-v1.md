@@ -2,7 +2,7 @@
 
 首轮独立微调已完成3epoch/198updates，完整四场dev选中epoch1：corpus WER30.0305%，原native预训练基线38.0598%；test未使用。clean freeze、checkpoint0真实解码parity、smoke三update独立审核及同run resume均已完成，完整曲线与局限见下文；没有secondary legacy实验。
 
-依赖沿用既有本地ASR环境；普通CI仅增加safetensors0.7.0与experiments import path，不安装torch/GPU库或联网。普通backend HTTP不导入本试验运行逻辑，旧ASR/alignment执行源码及19公共schema/config不变。
+依赖沿用既有本地ASR环境；普通CI仅增加safetensors0.7.0与experiments import path；不下载真实模型/数据或运行GPU训练，CI仍正常安装声明依赖。普通backend HTTP不导入本试验运行逻辑，旧ASR/alignment执行源码及19公共schema/config不变。
 
 ## 固定数据与目标
 
