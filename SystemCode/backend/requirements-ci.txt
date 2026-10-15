@@ -10,3 +10,4 @@ Pygments==2.21.0
 pytest==8.4.2
 rapidfuzz==3.14.3
 safetensors==0.7.0
+-r ../models/inference/requirements-metadata.txt

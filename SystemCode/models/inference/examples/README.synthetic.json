@@ -1,0 +1,11 @@
+{
+  "is_synthetic": true,
+  "not_model_output": true,
+  "description": "Original manually constructed interface examples; no real audio or reference content. The alignment version is deliberately illustrative.",
+  "candidate_meaning": "Passing heuristics is not a calibrated accuracy probability.",
+  "failed_word_examples": {
+    "asr-000001": "unsupported digits",
+    "asr-000002": "illustrative low posterior; time remains unknown"
+  },
+  "consumer_requirement": "Preserve IDs/text/order; retain unknown time and speaker/review uncertainty; never replace null with zero."
+}
