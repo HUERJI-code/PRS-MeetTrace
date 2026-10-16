@@ -1,6 +1,6 @@
 # MeetTrace 系统代码
 
-本目录为 A/B/C 共同开发入口。当前只有目录、配置和模块约定；首次实现同时提供可运行命令、依赖和测试。
+本目录为 A/B/C 共同开发入口。已实现的服务与模型入口分别提供运行命令、依赖和回归测试；完整 HTTP 模型流程仍待 integration。
 
 | 目录 | 用途 | 负责人 |
 | --- | --- | --- |
@@ -12,10 +12,8 @@
 | [models/alignment](models/alignment/README.md) | 固定预训练CTC词级对齐依赖 | A |
 | [models/speaker](models/speaker/README.md) | ECAPA-TDNN | B |
 | [models/vad](models/vad/README.md) | VAD | C |
-| [experiments](experiments/README.md) | 固定划分上的评估 | 各自负责 |
+| [models/inference](models/inference/README.md) | 独立模型包、ASR/对齐服务与 CLI | A |
 | [tests](tests/README.md) | Python 业务测试 | 各自负责 |
 
 
-独立预训练Whisper small的完整四场dev保留legacy基线WER45.6376%和native基线38.0598%；现首轮独立微调已测最优30.0305%，详见ASR模块及首轮试验说明。HTTP模型生命周期尚未集成，processing_ready=false和普通HTTP queued/vad保持不变。
-
-首轮独立Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用）；受控运行、train/dev/test隔离与安全resume见[试验说明](experiments/whisper-finetune-v1.md)。HTTP模型生命周期未接入。
+准确度研究代码与逐轮记录只保留本地，不提交 GitHub。仓库保留项目运行/集成代码、回归测试和必要说明；integration 后再整理最终报告。

@@ -57,3 +57,9 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Model-improvement research is local; project runtime and regression tests stay tracked
+/SystemCode/experiments/
+/ProjectReport/A_PREINTEGRATION.md
+/ProjectReport/A_PREINTEGRATION.summary.json
+/SystemCode/models/alignment/WINDOW_COMPARISON.md

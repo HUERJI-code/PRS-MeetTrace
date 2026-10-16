@@ -29,32 +29,12 @@
 ```powershell
 .venv/Scripts/python.exe SystemCode/models/alignment/run.py download
 .venv/Scripts/python.exe SystemCode/models/alignment/run.py validate
-.venv/Scripts/python.exe SystemCode/models/alignment/run.py smoke --output Dataset/runs/alignment/new-smoke
-.venv/Scripts/python.exe SystemCode/models/alignment/run.py dev --output Dataset/runs/alignment/new-full-dev
 .venv/Scripts/python.exe SystemCode/models/alignment/run.py align --recording Dataset/input.recording.json --recognition Dataset/input.recognition.json --asr-version whisper-small-native-e2e0677b26d243e0f8d30b5e --revision 1 --output Dataset/runs/alignment/new-single
 ```
 
 `align` 的 recording/recognition JSON 遵循内部严格契约，normalized_path 相对仓库根或绝对 Dataset 路径；预检身份/版本/revision/PCM后才载入 GPU。调用服务时将 `SystemCode/models/alignment`、`SystemCode/models/asr`、`SystemCode/backend`、`SystemCode/data` 加入 import path，构造 `Runtime(context)`，再 `CtcAlignmentService(runtime, expected_asr_version)`，将 `.version` 填 `Services.versions.alignment`。它不管理模型队列/HTTP ready 状态，不自动注册其余真实服务。
 
-dev 使用 `dev.binding.json` 严绑定已提交 native_full_dev 报告、其 ignored 原 summary、manifest、ASR config/model、audio/reference index metadata、各预测 canonical SHA、完整 PCM/212个无重叠原窗。metadata阶段可读取参考索引和预期 SHA，绝不读取 reference/scoring/XML 正文；交给执行层的 BoundInput 只含 Recording、Recognition、原 ASR chunk text/sample bounds。不重跑 ASR；固定 native-timestamp-seek-v1 的38.0598% WER保持原计分token口径，与 Recognition text.split() 对象数不同。对齐不改善 WER。
-
-smoke 的10个固定窗 ID 来自旧 audit-v8 的困难/低D控制诊断 metadata，选择具有参考辅助性质；SHA仅记选择来源，runner不重新打开含参考内容的 audit。执行仅原 ASR 30秒 PCM 与该窗 native 文本，原 word_id 保留，裁片候选显式加精确 start_sample/16000 还原原轴。它与全录音全局路径不同，不作为corpus benchmark。HTML有 escaped 原 ASR 文本与音频控件，未声称已主观听音。
-
-dev 在发布所有 WordTimeline后才可另做 reference 诊断；参考词时间来自上游自动 forced alignment，并非人工 ground truth。本 runner 不读取正文。另统计全局候选是否完全偏离其 native 输入来源窗及偏移量，仅用于观察，不移动候选或调门槛。真实产物、失败/取消部分证据保留 Dataset；成功最后发布脱敏数字/hash summary，源码在运行中改变则失败，不发布成功标记。Windows sandbox 若不允许硬链接发布，需以本机授权权限执行；best-effort failure记录也可能因同一权限失败，不能把无summary目录当成功。
-
 `test_ctc_alignment.py` 用原创 PCM/logits/stub、独立枚举路径 oracle 验证最优分数与 collapse、重复字、checkpoint/tie、全局网格、失败门槛、OOV/空/极短、身份/hash/取消/坏输出、输入预检、reference正文隔离与部分失败无summary。普通 CI 不下载权重、运行GPU或读取AMI。
 
-正式四场dev结果与局限见[实验报告](../../experiments/ctc-word-alignment-dev.md)及[脱敏汇总](../../experiments/ctc-word-alignment-dev.summary.json)：13307原词、5530候选/7777failed，13个候选完全偏离其native来源窗（最大12.14246875秒）。这不是词时间准确率；ASR WER保持38.0598%。
 
-另有显式[来源窗A/B对照实验](WINDOW_COMPARISON.md)：同模型/门槛，以完整RF支持的来源窗限制DP，以及真实原窗PCM裁片两臂分离比较；不自动替换本v1服务。使用独立run_window_comparison.py infer/diagnose，预测全部发布后才能另读reference作诊断。
-# 失败词诊断入口
-
-固定 dev 缓存的分层失败词证据、诊断门槛消融与 reference-text 组件 oracle 位于 [experiments/meettrace_alignment_audit](../../experiments/meettrace_alignment_audit/README.md)。它不改变本模块 v1 服务、公开词表或来源窗实验 identity。
-
-## 当前模型与Robust-Libri对照
-
-显式固定模型对照位于[独立实验入口](../../experiments/meettrace_robust_alignment/README.md)，正式结果见[对照报告](../../experiments/ctc-robust-libri-comparison.md)。使用同ASR文字/CTC/质量门槛，先107固定词的81来源窗、再四场全局dev；coverage上升同时保留新增偏离与候选损失，不自动替换本v1默认服务或改变历史identity。
-
-## Robust原来源窗与19例偏移审计
-
-后续唯一[原native来源窗实验](../../experiments/meettrace_source_alignment/README.md)重建全部19例全局越源证据，再固定125词/86窗、完整212窗/13307词；使用原Robust Runtime/CTC/门槛，独立版本，不替换本v1默认。完整收益/参考近候选损失、重复实例歧义及后续转向Whisper微调的理由见[审计与对照报告](../../experiments/ctc-native-source-robust.md)和[安全汇总](../../experiments/ctc-native-source-robust.summary.json)。来源containment为构造性质，不是准确率；真实文本/PCM仅在ignored Dataset，未人工回听。
+选定 Whisper 与 Robust-Libri 的装配、模型包和服务交接见[独立推理说明](../inference/README.md)。旧开发校验辅助模块随兼容运行代码保留；准确度对照实现、逐轮结果和报告只保留本地，integration 后汇总最终报告。

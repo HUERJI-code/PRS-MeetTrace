@@ -22,4 +22,5 @@
 
 test_window_alignment_comparison.py另有32项原创测试覆盖显式来源窗A/B实验：完整RF子集/跨界丢帧oracle、精确PCM/word offset与原轴、short/empty/OOV/repeat、global exact control、部分臂发布后取消无成功标记、预测/绑定/emissions完整性、参考发布前隔离、common/new/lost/真实pool/tail系统选择、HTML escape及跨cwd入口；保持v1默认代码和测试不变。
 
-首轮微调test_whisper_finetune.py使用原创事件/scalar backend/NumPy与真实safetensors IO验证safe分窗、EOS/pad、token-weighted累积、取消/step失败、严格checkpoint/resume、新wrapper parity屏障、全部dev预测先于reference和smoke3同run续训/资源门槛；CI不导入真实torch或forward/GPU，新增轻量safetensors0.7.0。
+
+独立准确度实验的专属测试随本地研究归档，不在项目 CI 收集。项目推理、模型包/版本、资源/取消与接口行为的 `test_inference_candidate.py` 等回归测试继续提交并执行。

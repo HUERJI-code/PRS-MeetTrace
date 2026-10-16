@@ -65,6 +65,7 @@ AMI Scenario-only开发子集及Array1-01单远场通道已冻结：train ES2002
 
 独立预训练Whisper small获取/校验、audio-only长录音推理、四场完整dev corpus WER及Recognition adapter。配置/模型revision/hash冻结、原始预测和reference仅存ignored Dataset；test留最终比较。未微调、forced alignment、真实VAD/speaker/合并/LLM/前端/导出或HTTP模型生命周期集成。复现和测量见SystemCode/models/asr/README.md及实验记录。
 
-## 首轮独立Whisper微调：实现与运行前冻结
 
-新增train-only整数safe分区、token-weighted累积、全可训练参数BF16监督训练、安全safetensors checkpoint/同run resume与单一native dev评估；详见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)。已通过clean freeze、checkpoint0 parity和三update独立核验，再同run resume完成3epoch/198updates；完整4dev最优epoch1 WER30.0305%（基线38.0598%），后两轮未改善。最多3epoch/198updates、累计2小时安全边界，test不碰，不更改旧baseline或HTTP readiness。
+## 本地研究与项目集成
+
+准确度改进的调参、模型/对齐对照、专属测试和记录保留本地，不逐轮提交 GitHub。选定方案实际需要的推理/集成代码及回归测试按正常 PR/CI 流程交付；独立模型包与接口见[推理说明](../SystemCode/models/inference/README.md)。当前不写最终报告，integration 后再汇总整个模型调整过程。
