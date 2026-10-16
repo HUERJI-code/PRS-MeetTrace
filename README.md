@@ -42,10 +42,10 @@ MeetTrace/
     data/                  Dataset preparation code and manifests
     backend/               One FastAPI service, owned and integrated by A
     frontend/              React interface, owned by C
+    models/inference/      Portable selected-model bundle, ASR/alignment services and CLI
     models/asr/            Whisper, owned by A
     models/speaker/        ECAPA-TDNN, owned by B
     models/vad/            VAD, owned by C
-    experiments/           Reproducible evaluation entries
     tests/                 Application tests, added with implementation
   ProjectReport/           Report outline, proposal, first presentation and figures
   Video/                   Final presentation instructions
@@ -86,6 +86,4 @@ Use [the report outline](ProjectReport/REPORT_OUTLINE.md). The [proposal](Projec
 Routine development follows feature branch → English PR → CI → automatic squash merge → main CI. Drafts, stale branches, failed checks and changes to `.github/` are excluded from automatic merging. Automation changes are checked and merged by the agent after successful CI under the project owner's standing authorization.
 
 
-独立预训练Whisper small的完整四场dev保留legacy基线WER45.6376%和native基线38.0598%；现首轮独立微调已测最优30.0305%，详见ASR模块及首轮试验说明。HTTP模型生命周期尚未集成，processing_ready=false和普通HTTP queued/vad保持不变。
-
-首轮独立Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用）；受控运行、train/dev/test隔离与安全resume见[试验说明](SystemCode/experiments/whisper-finetune-v1.md)。HTTP模型生命周期未接入。
+Model-improvement experiments, their dedicated tests and per-run reports stay local and are excluded from GitHub. The repository retains application/inference code, regression tests and operating instructions. See the [inference guide](SystemCode/models/inference/README.md) for the selected model bundle and service interfaces. The final report will be written after integration using the retained local research records.

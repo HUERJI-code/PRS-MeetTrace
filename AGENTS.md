@@ -1,10 +1,10 @@
 # MeetTrace 项目与 Agent 协作规范
 
-更新日期：2026-10-15。适用范围：本仓库及三名成员使用的 coding agent。
+更新日期：2026-10-16。适用范围：本仓库及三名成员使用的 coding agent。
 
 ## 项目基线与任务范围
 
-- 项目为 MeetTrace，处理上传的英文会议录音；当前阶段为 A 首轮独立Whisper微调试验完成与dev选模：单一FastAPI、SQLite/文件/版本存储、HTTP上传查询及专用音频runner已实现，既有DTO保持v1.0.0，health为v1.1.0；第7步内部契约/编排/checkpoint与模拟CLI、第8步Whisper small离线推理/dev基线及无词时间Recognition、第9步固定预训练CTC对齐服务/独立CLI/dev候选时间已实现。首轮独立Whisper微调已完成3epoch/198updates，完整4dev最优epoch1 WER30.0305%（原native基线38.0598%），test未使用；其它真实模型及HTTP模型生命周期仍未实现。
+- 项目为 MeetTrace，处理上传的英文会议录音。公共契约、FastAPI、SQLite/文件/版本存储、上传查询、音频准备及内部编排已实现；Whisper ASR/CTC 对齐和独立模型包推理可用。B/C 真实服务与 HTTP 模型生命周期仍待 integration，health.processing_ready=false。
 - 每次开始先读取本文、[项目范围](Miscellaneous/PROJECT_SCOPE.md)、[分工表](Miscellaneous/TEAM_WORK_ALLOCATION.md)和本次模块 README；查看分支及已有修改，保留其他人的工作。
 - 只实现当前授权任务。仓库初始化不包含启动训练、下载完整数据集、调用收费摘要服务或部署系统。
 - 角色能从任务确定时直接采用。已有授权内的实现、必要验证和修复持续完成，不重复要求确认。
@@ -18,7 +18,7 @@
 | B | `SystemCode/models/speaker/`，ECAPA-TDNN 微调 | 说话人嵌入、聚类、人数估计、最终转写合并 |
 | C | `SystemCode/models/vad/`，轻量 VAD 训练 | VAD 后端服务、前端、摘要、来源检查和导出 |
 
-每人负责自己模型的样本准备、训练/微调、验证、推理、基线对比、测试、实验记录和报告章节。共享划分由 A 维护，B/C 的片段继承会议划分。公共接口变更同时更新契约、样例和调用方说明；公共入口由 A 统筹。
+每人负责自己模型的样本准备、训练/微调、验证、推理、基线对比、测试和本地实验记录；integration 后汇总最终报告章节。共享划分由 A 维护，B/C 的片段继承会议划分。公共接口变更同时更新契约、样例和调用方说明；公共入口由 A 统筹。
 
 ## 架构与数据约定
 
@@ -44,7 +44,9 @@
 - 不提交真实 `.env`、密钥、数据库、上传音频、虚拟环境、node_modules 或大型权重。提供脱敏示例与模型获取、版本和校验说明。
 - 训练、验证、测试按会议系列划分并检查参与者重合；测试集不用于选模型、阈值或聚类参数。
 - 最终端到端测试不提供真实说话人数或人工语音区间作为推理提示。组件参考输入实验单独标明。
-- 记录原始实验、配置、设备、代码版本和失败案例，不编造模型提升或完成状态。
+- 为提高模型准确度而写的独立实验代码、实验专属测试、逐轮报告、结果摘要和原始证据仅保留本地，不提交或推送到 GitHub。`SystemCode/experiments/` 与 `Dataset/local-research/` 为本地研究位置。
+- GitHub 保留项目运行/集成代码、必要回归测试、配置、CI、安装和接口交接说明。项目代码的实际修改仍按 PR/CI 流程提交；本地研究不单独创建实验 PR。
+- 当前不写最终报告。integration 后再依据完整本地记录汇总模型调整全过程、结果和局限，不编造提升或完成状态。
 
 ## GitHub 协作与 CI
 
@@ -67,18 +69,7 @@
 
 本机已安装 Postman CLI，可用于 API 工程。实际 API 建立后可按授权任务增加 collection 和环境模板；只提交脱敏值，不将实际凭据放入 collection。当前 CI 测试真实health及基础HTTP行为，不假设会议业务接口已经存在。
 
-## 首轮Whisper微调试验
 
-独立实现位于SystemCode/experiments/meettrace_whisper_finetune及run_whisper_finetune.py，见[运行与边界](SystemCode/experiments/whisper-finetune-v1.md)。仅现有8场train准备监督样本，固定native协议全4dev选checkpoint，test不碰；本次已通过主审clean exact-head freeze、checkpoint0新wrapper parity与前三update独立核验，再同run显式resume完成。已完成3epoch/198updates，4dev最优epoch1 WER30.0305%，epoch2/3为32.3490%/31.7145%；test未使用，替换/插入上升与no-timestamp训练/native时间戳推理错配见报告；原ASR/alignment执行源码、公共19schema/配置和普通HTTP queued/vad、processing_ready=false保持。
+## 独立推理交接
 
-## 最佳FT文字与Robust全局对齐
-
-独立`meettrace_ft_alignment`已在clean freeze `1da86ae`完成4dev/212窗ASR真实重跑、fresh Robust全场概率控制与双臂global CTC；全部原native公开词/字符/CTC精确复现，参考仅在完整预测后诊断。WER38.0598%→30.0305%，候选7658/13307（57.5487%）→8195/16135（50.7902%），来源窗异常19→2/max54.8975→10.1025秒；候选比例下降且自动参考仍有长尾，不替换默认模型/门槛/HTTP。见[报告](SystemCode/experiments/ft-native-robust-global-v1.md)。17项新增原创离线测试、690通过/2Windows skip及6份主审独立proof已完成；历史run loader只接受原clean执行HEAD，后续报告HEAD不伪装原freeze。
-
-## A integration前独立推理交接
-
-显式候选v1已完成独立bundle导出、CPU完整tensor预检、通用CLI与AsrService/AlignmentService装配、资源/取消和B/C接口说明。clean freeze3e3bbce完成整场generic输入及无Git/无experiments/旧Dataset隔离便携真实验收，模型与固定CTC结果精确复现，仍保留低候选比例与2来源异常。751本地测试通过/2skip，16份主审验收与失败证据已归档。生产只需相容执行代码+完整包，不依赖旧训练run、dev索引或Git HEAD。见[A交接报告](ProjectReport/A_PREINTEGRATION.md)。B/C真实模型、HTTP生命周期/任务队列、前端/LLM/retry/export及端到端联调仍待integration，普通HTTP/default/公共19资产不改。
-
-## A 固定路径门槛对照
-
-独立CPU门槛实验已在clean freeze f203f11完成9预注册臂/4dev盲mask与后置诊断，文本、CTC路径/raw时间及非score门槛固定。最宽候选8195/16135→9955/16135（61.6982%），新增global配对中点>1/>2秒14/5、终点43/11，unknown351；候选率不是准确率，working单例不构成改默认依据。原passed时间和2来源异常不变，未GPU/训练/碰test；184旧资产不变。792测试通过/2skip与主审路径/mask/全诊断及52PCM独立复验完成，见[报告](SystemCode/experiments/threshold-ablation-v1.md)。下一步人工校准或ASR协议/更强模型/新训练数据对照须另行授权，本轮不切默认或实现HTTP集成。
+已选 Whisper 与 Robust-Libri 的模型包、CLI、ASR/AlignmentService、资源限制及 B/C 接口见[推理说明](SystemCode/models/inference/README.md)。模型权重与运行产物留在本地 Dataset；普通 HTTP 仍保持 queued/vad 与 processing_ready=false。

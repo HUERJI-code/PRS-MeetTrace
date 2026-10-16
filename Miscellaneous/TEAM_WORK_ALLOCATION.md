@@ -1,6 +1,6 @@
 # MeetTrace 三人分工与接口对接表
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 15 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，第7步内部编排/版本及显式模拟对接、独立Whisper/native基线和CTC对齐已实现；首轮Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用），HTTP模型生命周期仍未接入。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 16 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，第7步内部编排/版本及显式模拟对接、独立Whisper/native基线和CTC对齐已实现；首轮Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用），HTTP模型生命周期仍未接入。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper small、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
@@ -14,7 +14,7 @@
 | **B：待填** | **ECAPA-TDNN：说话人编码器微调** | 声纹嵌入、层次聚类、说话人数估计、词级说话人归属；接收 C 的语音区间和 A 的词时间 | 说话人模型与推理、带说话人的转写、DER 与人数实验、算法章节 |
 | **C：待填** | **轻量 VAD：语音活动检测模型训练** | 语音/静音标签、能量阈值基线；React 网页、摘要、回听、来源跳转、导出与用户指南 | VAD 模型与推理、Precision/Recall/F1 对比、完整网页、摘要接口、人工评估与演示素材 |
 
-每个人都要完成自己模型的数据与标签准备、训练或微调、验证集调参、推理接入和最终评估，并提交配置、日志、模型权重或获取说明、基线对比及报告章节。共享数据划分由 A 维护，各模型负责人按该划分生成自己的训练样本。
+每个人都要完成自己模型的数据与标签准备、训练或微调、验证集调参、推理接入和最终评估，并保留配置、日志、模型权重、基线对比及实验记录；项目交接提供运行配置与模型获取说明，integration 后再汇总报告章节。共享数据划分由 A 维护，各模型负责人按该划分生成自己的训练样本。
 
 A 负责集成和汇总；各模块的问题由对应负责人修复。B、C 不需要另搭一套后端，也不需要等待模型训练完成才开始开发。
 
@@ -86,7 +86,7 @@ A 第9步独立对齐实现位于 `SystemCode/models/alignment/`：固定预训�
 | `SystemCode/backend/meettrace_backend/diarization/`、`transcript/` | B | 负责说话人区间与最终转写合并 |
 | `SystemCode/backend/meettrace_backend/summary/`、`exports/` | C | 从公共服务读取当前转写，不复制一套会议数据库 |
 | `SystemCode/frontend/` | C | 展示 API 结果，所有时间以原录音为准 |
-| `SystemCode/experiments/` 与模块测试 | 各自负责 | A：WER/对齐/耗时；B：DER/人数；C：VAD/摘要/界面 |
+| 本地 `SystemCode/experiments/`、`Dataset/local-research/` | 各自负责，不提交 GitHub | A：WER/对齐/耗时；B：DER/人数；C：VAD/摘要/界面；项目回归测试仍提交 |
 | `ProjectReport/`、`Video/` 与最终包 | A 汇总，三人提供 | 每人写自己的方法、实验、局限并讲解自己的部分 |
 
 ## 6 统一数据接口首版摘要
@@ -224,16 +224,7 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 
 第8步新增独立Whisper small预训练基线与Recognition适配，见ASR模块README；服务未注册进HTTP生命周期，真实全流程仍待后续任务。19个公共schema/config形状保持不变。
 
-首轮Whisper微调由A在独立experiments包实现，见[试验说明](../SystemCode/experiments/whisper-finetune-v1.md)；仅优化架构原本可训练参数，保留固定位置编码，现阶段不改变B/C服务或公共HTTP模型状态。
 
-## A 最佳FT权重的独立下游验证
+## 当前交接与提交规则
 
-首轮最优epoch1权重已在独立experiment重跑全部4dev native ASR，并以固定Robust全场概率/全局CTC和原质量门槛对照原native文字。WER改善但候选比例57.5487%→50.7902%，来源窗异常19→2，仍有自动参考长尾；不切换B/C输入契约或默认HTTP模型。协议、分母变化、所有坏case和独立proof见[报告](../SystemCode/experiments/ft-native-robust-global-v1.md)。test未访问，未追加训练/调门槛。
-
-## A integration前独立推理交接
-
-显式候选v1已完成独立bundle导出、CPU完整tensor预检、通用CLI与AsrService/AlignmentService装配、资源/取消和B/C接口说明。clean freeze3e3bbce完成整场generic输入及无Git/无experiments/旧Dataset隔离便携真实验收，模型与固定CTC结果精确复现，仍保留低候选比例与2来源异常。751本地测试通过/2skip，16份主审验收与失败证据已归档。生产只需相容执行代码+完整包，不依赖旧训练run、dev索引或Git HEAD。见[A交接报告](../ProjectReport/A_PREINTEGRATION.md)。B/C真实模型、HTTP生命周期/任务队列、前端/LLM/retry/export及端到端联调仍待integration，普通HTTP/default/公共19资产不改。
-
-## A 固定路径门槛对照
-
-独立CPU门槛实验已在clean freeze f203f11完成9预注册臂/4dev盲mask与后置诊断，文本、CTC路径/raw时间及非score门槛固定。最宽候选8195/16135→9955/16135（61.6982%），新增global配对中点>1/>2秒14/5、终点43/11，unknown351；候选率不是准确率，working单例不构成改默认依据。原passed时间和2来源异常不变，未GPU/训练/碰test；184旧资产不变。792测试通过/2skip与主审路径/mask/全诊断及52PCM独立复验完成，见[报告](../SystemCode/experiments/threshold-ablation-v1.md)。下一步人工校准或ASR协议/更强模型/新训练数据对照须另行授权，本轮不切默认或实现HTTP集成。
+A 的独立模型包、ASR/AlignmentService 与 CLI 使用见[推理说明](../SystemCode/models/inference/README.md)。B/C 继续按公共契约实现真实模型与合并服务，HTTP 生命周期及端到端 integration 尚未完成。准确度实验代码、专属测试、逐轮报告和结果保留本地；当前不写最终报告，integration 后统一汇总模型调整全过程。
