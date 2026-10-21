@@ -64,3 +64,9 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 - 内容：Key points、Decisions、Action items 三节，空节不显示。Action item 的 `owner`、`due_date` 只在有值时显示，不补默认值。`model_version` 以 `mock-` 开头时显示 "Mock summary"（转写同理显示 "Mock transcript"）。
 - 来源：每条的 `source_segment_ids` 显示为带说话人颜色和时间的按钮。摘要本身没有时间，时间从当前转写查询；点击后播放该片段、滚动到它并标记。被筛选隐藏的片段会先清除筛选；无时间片段只滚动标记，不播放。
 - 失败与过期：`failed` 显示 "Retry summary"，`stale` 或摘要绑定的 `transcript_revision` 与当前转写不同时显示 "Regenerate summary"，不再显示旧引用。重试按契约 `POST /summary/retry` 并带当前 `transcript_revision`，202 后恢复状态轮询。后端已注册该路由；未接摘要服务时返回 409 `result_not_ready`，界面显示 "Summary generation is not connected on this server yet."。连接到尚未注册该路由的旧后端时返回基础 404 `invalid_request`，界面显示 "Summary retry is not available on this server yet."，转写不受影响。
+
+## 导出
+
+有转写后侧栏显示导出卡片：选择 Text（带时间、说话人和摘要来源的可读文本）或 JSON（完整 `ExportDocument`），再点 Download。请求总是显式带当前状态中的 `transcript_revision`；只有摘要是当前已完成版本时才能勾选 "Include summary" 并带上 `summary_revision`，摘要失败、过期或未完成时选项禁用并说明原因，导出只含转写，不附旧摘要。
+
+`GET /export` 返回的 `download_url` 由浏览器以同源链接下载，文件名来自后端的 `Content-Disposition`。版本冲突（下载前转写或摘要已更新）提示重新加载页面；连到没有导出路由的旧后端（基础 404 `invalid_request`）时提示 "Export is not available on this server yet."。

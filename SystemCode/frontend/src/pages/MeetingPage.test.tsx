@@ -141,6 +141,22 @@ describe('MeetingPage', () => {
     expect(await screen.findByText('Cut the remote control cost.')).toBeInTheDocument();
   });
 
+  it('offers export of the revisions on screen', async () => {
+    server([status('m1', { stage: 'summary', status: 'partial_success', summary_status: 'failed', transcript_revision: 3 })]);
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Export' })).toBeInTheDocument();
+    expect(screen.getByText('Transcript revision 3')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Include summary/ })).toBeDisabled();
+    expect(screen.getByText(/could not be generated/, { selector: '.check .subtle' })).toBeInTheDocument();
+  });
+
+  it('has no export before a transcript exists', async () => {
+    server([status('m1', { stage: 'asr', status: 'processing' })]);
+    renderPage();
+    await screen.findByRole('heading', { name: 'Weekly sync' });
+    expect(screen.queryByRole('heading', { name: 'Export' })).toBeNull();
+  });
+
   it('retries a transcript request that failed', async () => {
     let k = 0;
     route({
