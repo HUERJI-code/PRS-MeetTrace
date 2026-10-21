@@ -4,6 +4,7 @@
 | --- | --- |
 | [PROJECT_SCOPE.md](PROJECT_SCOPE.md) | 项目范围、模型分工和待定技术选项 |
 | [TEAM_WORK_ALLOCATION.md](TEAM_WORK_ALLOCATION.md) | 三人任务、接口、验收和报告责任 |
+| [B_WORK_SUMMARY.md](B_WORK_SUMMARY.md) | B 已完成工作、对接事项与后续模型优化 |
 | [GITHUB_WORKFLOW.md](GITHUB_WORKFLOW.md) | 分支、英文 PR、自动检查与自动合并 |
 | [REPOSITORY_SETTINGS.md](REPOSITORY_SETTINGS.md) | 实测远程设置、Actions 白名单和分支保护限制 |
 | [CI_VERIFICATION.md](CI_VERIFICATION.md) | 本地、首次 main CI 与 PR 流程验证 |

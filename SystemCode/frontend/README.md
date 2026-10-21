@@ -1,6 +1,6 @@
 # React 前端
 
-C 负责上传、会议列表、进度、Speaker 筛选、转写、播放器、摘要来源跳转和导出。可以先使用明确标为模拟的响应开发，再接入真实接口。
+负责人：B（2026-10-21 由 C 转来，见[分工表](../../Miscellaneous/TEAM_WORK_ALLOCATION.md)）。包含上传、会议列表、进度、Speaker 筛选、转写、播放器、摘要来源跳转、摘要重试和导出；模拟结果明确标为模拟。
 
 采用 Node 22、npm。首次实现提交匹配的 `package.json`、`package-lock.json`、测试与以下脚本：
 
