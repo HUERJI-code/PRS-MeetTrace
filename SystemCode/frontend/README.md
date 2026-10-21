@@ -47,3 +47,12 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 全站只用一套设计 token（`src/styles.css` 的 `:root`，含深色模式）：中性色、单一靛蓝强调色、柔和的状态色（success/warning/danger/info）、统一圆角/阴影/间距和本地打包的 Inter 字体。页面只用 `src/ui` 的共享组件（Button、Card、Badge、Banner、EmptyState、PageHeader、FadeIn）并只写布局，不自定颜色。图标统一用 lucide-react；动效只用 `FadeIn` 的短淡入，系统开启"减少动态效果"时自动关闭。新页面沿用这些组件，保持风格一致。
 
 上传进度来自浏览器实测的已发送字节；处理阶段不显示百分比（后端未测量），只显示阶段列表与状态。
+
+## 转写与回听
+
+有转写版本后，会议页主栏显示播放器和转写，处理阶段移到侧栏；每个 `transcript_revision` 只请求一次转写，失败可重试，新版本会重置筛选与播放状态。
+
+- 说话人颜色：8 个柔和色槽（`--spk-0`…`--spk-7`，含深色模式）按 `speakers` 顺序分配，超过 8 人循环；`speaker_id` 为空的片段归入灰色 "Unknown speaker"，不猜测身份。标签只在当前录音内有效。
+- 播放器：`<audio>` 读取 `AudioRecord.audio_url`（原录音，浏览器用 Range 请求），时长取 `AudioRecord.duration_sec`。时间轴同时是按说话人着色的片段条和拖动/键盘（←/→ 5 秒、PageUp/PageDown 30 秒、Home/End）可用的进度条。
+- 转写：点片段或其时间跳到原录音秒数并播放；播放中覆盖当前时间的片段高亮（区间 `[start_sec, end_sec)`，重叠时可多条同时高亮），"Follow playback" 开启时自动滚动。同一说话人的连续片段合并显示。
+- 标记：`needs_review` 显示 "Check speaker"，仅 `uncertain` 显示 "Uncertain"，`overlap` 显示 "Overlap"，对齐失败（无时间）显示 "No timing" 且不可点击回听。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加。
