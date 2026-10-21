@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type AudioHTMLAttributes, type RefObject } from 'react';
 import { ApiError, api, describeError } from './api/client';
-import type { HealthResponse, TranscriptResult } from './api/contracts';
+import type { HealthResponse, SummaryResult, TranscriptResult } from './api/contracts';
 
 export type Load<T> = { state: 'loading' } | { state: 'ready'; value: T } | { state: 'error'; error: ApiError };
 
@@ -22,27 +22,36 @@ export function useHealth(): Load<HealthResponse> {
   return health;
 }
 
+export type Revisioned<T> = { load: Load<T> | null; reload: () => void };
+
 /**
- * The current transcript, fetched once per revision; null while the meeting has none.
+ * A versioned result, fetched once per revision; null while there is none.
  * `reload` repeats a failed request.
  */
-export function useTranscript(meetingId: string, revision: number | null):
-  { load: Load<TranscriptResult> | null; reload: () => void } {
-  const [load, setLoad] = useState<Load<TranscriptResult> | null>(null);
+function useRevisioned<T>(fetcher: (meetingId: string) => Promise<T>, meetingId: string,
+                          revision: number | null): Revisioned<T> {
+  const [load, setLoad] = useState<Load<T> | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (revision === null) { setLoad(null); return; }
     let active = true;
     setLoad({ state: 'loading' });
-    api.transcript(meetingId).then(
+    fetcher(meetingId).then(
       (value) => active && setLoad({ state: 'ready', value }),
       (error: unknown) => active && setLoad({ state: 'error', error: asApiError(error) }),
     );
     return () => { active = false; };
-  }, [meetingId, revision, attempt]);
+  }, [fetcher, meetingId, revision, attempt]);
   const reload = useCallback(() => setAttempt((k) => k + 1), []);
   return { load, reload };
 }
+
+export const useTranscript = (meetingId: string, revision: number | null): Revisioned<TranscriptResult> =>
+  useRevisioned(api.transcript, meetingId, revision);
+
+/** Pass the summary revision only while summary_status is completed; other states have nothing to fetch. */
+export const useSummary = (meetingId: string, revision: number | null): Revisioned<SummaryResult> =>
+  useRevisioned(api.summary, meetingId, revision);
 
 export type Player = {
   ref: RefObject<HTMLAudioElement>;

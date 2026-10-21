@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, FileQuestion } from 'lucide-react';
 import { ApiError, api, describeError } from '../api/client';
@@ -7,20 +7,28 @@ import StageList from '../components/StageList';
 import StatusBadge from '../components/StatusBadge';
 import TranscriptPanel from '../components/TranscriptPanel';
 import { formatBytes, formatTime } from '../format';
-import { asApiError, useHealth, useTranscript } from '../hooks';
+import { asApiError, useHealth, useSummary, useTranscript } from '../hooks';
 import { POLL_DELAYS_MS, isActive } from '../status';
+import { summaryState } from '../summary';
 import { Badge, Banner, Card, EmptyState, FadeIn, PageHeader, Spinner } from '../ui';
 
 type Poll = { status: ProcessingStatus | null; error: ApiError | null };
 
-function useStatusPolling(meetingId: string): Poll {
+/**
+ * Polls with backoff until the status is terminal. `restart` resumes polling after an action that
+ * reopens a finished meeting (a summary retry), optionally showing the status that action returned.
+ */
+function useStatusPolling(meetingId: string): Poll & { restart: (next?: ProcessingStatus) => void } {
   const [poll, setPoll] = useState<Poll>({ status: null, error: null });
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => {
+    setPoll({ status: null, error: null });
+  }, [meetingId]);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let attempt = 0;
     let lastKey = '';
-    setPoll({ status: null, error: null });
     const schedule = () => {
       const delay = POLL_DELAYS_MS[Math.min(attempt, POLL_DELAYS_MS.length - 1)]!;
       attempt += 1;
@@ -44,8 +52,12 @@ function useStatusPolling(meetingId: string): Poll {
     }
     tick();
     return () => { active = false; clearTimeout(timer); };
-  }, [meetingId]);
-  return poll;
+  }, [meetingId, generation]);
+  const restart = useCallback((next?: ProcessingStatus) => {
+    if (next) setPoll({ status: next, error: null });
+    setGeneration((k) => k + 1);
+  }, []);
+  return { ...poll, restart };
 }
 
 function useAudioRecord(meetingId: string, status: ProcessingStatus | null): AudioRecord | null {
@@ -86,9 +98,16 @@ function RecordingCard({ record }: { record: AudioRecord | null }) {
 
 export default function MeetingPage() {
   const { meetingId = '' } = useParams();
-  const { status, error } = useStatusPolling(meetingId);
+  const { status, error, restart } = useStatusPolling(meetingId);
   const record = useAudioRecord(meetingId, status);
   const transcript = useTranscript(meetingId, status?.transcript_revision ?? null);
+  const summary = useSummary(meetingId, status?.summary_status === 'completed' ? status.summary_revision : null);
+  const transcriptRevision = status?.transcript_revision ?? null;
+  const retrySummary = useCallback(async () => {
+    if (transcriptRevision === null) return;
+    const accepted = await api.retrySummary(meetingId, transcriptRevision);
+    restart(accepted.status);
+  }, [meetingId, transcriptRevision, restart]);
   const health = useHealth();
 
   if (error?.code === 'meeting_not_found') {
@@ -127,9 +146,6 @@ export default function MeetingPage() {
       {status.status === 'failed' && status.error && (
         <Banner tone="danger">{describeError(status.error.code)}</Banner>
       )}
-      {status.status === 'partial_success' && (
-        <Banner tone="warning">The summary could not be generated. The transcript is still available.</Banner>
-      )}
       {waitingForModels && (
         <Banner tone="info">
           The recording is prepared and waiting for speech detection. Processing models are not connected on this server yet.
@@ -137,7 +153,11 @@ export default function MeetingPage() {
       )}
       <div className="layout-2">
         <div className="stack">
-          {transcript.load ? <TranscriptPanel load={transcript.load} record={record} onRetry={transcript.reload} /> : processing}
+          {transcript.load ? (
+            <TranscriptPanel load={transcript.load} record={record} onRetry={transcript.reload}
+                             summary={{ state: summaryState(status), load: summary.load, onReload: summary.reload,
+                                        onRetry: retrySummary }} />
+          ) : processing}
         </div>
         <div className="stack">
           {transcript.load && processing}

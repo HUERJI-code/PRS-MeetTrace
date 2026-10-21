@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProcessingStatus } from '../api/contracts';
-import { V, audio, health, json, route, status, transcript } from '../test/fixtures';
+import { V, audio, health, json, route, status, summary, transcript } from '../test/fixtures';
 import { POLL_DELAYS_MS } from '../status';
 import MeetingPage from './MeetingPage';
 
@@ -21,6 +21,7 @@ function server(statuses: ProcessingStatus[], { ready = true, detail = true } = 
     '/health': () => json(health(ready)),
     '/status': () => json(statuses[Math.min(k++, statuses.length - 1)]),
     '/transcript': () => json(transcript('m1')),
+    '/summary': () => json(summary('m1')),
     '/meetings/m1': () => (detail
       ? json({ ...V, audio: audio('m1'), processing: statuses[0], transcript: null, summary: null })
       : json({ code: 'result_not_ready', message: 'not ready' }, { status: 409 })),
@@ -93,6 +94,51 @@ describe('MeetingPage', () => {
     expect(document.querySelector('audio')).toHaveAttribute('src', '/api/v1/meetings/m1/audio');
     expect(screen.getByRole('heading', { name: 'Processing' })).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/transcript'))).toHaveLength(1);
+  });
+
+  it('shows the completed summary with source links', async () => {
+    const fetchMock = server([status('m1', { stage: 'done', status: 'completed', summary_status: 'completed',
+                                             transcript_revision: 1, summary_revision: 1 })]);
+    renderPage();
+    expect(await screen.findByText('Cut the remote control cost.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /source at 0:09/ })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/summary'))).toHaveLength(1);
+  });
+
+  it('does not request a summary that is not completed', async () => {
+    const fetchMock = server([status('m1', { stage: 'summary', status: 'partial_success', summary_status: 'failed',
+                                             transcript_revision: 1 })]);
+    renderPage();
+    expect(await screen.findByRole('button', { name: 'Retry summary' })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/summary'))).toBe(false);
+  });
+
+  it('retries a failed summary for the current revision and resumes polling', async () => {
+    let polls = 0;
+    let retried = false;
+    const failed = status('m1', { stage: 'summary', status: 'partial_success', summary_status: 'failed', transcript_revision: 1 });
+    const queued = status('m1', { stage: 'summary', status: 'queued', summary_status: 'queued', transcript_revision: 1 });
+    const done = status('m1', { stage: 'done', status: 'completed', summary_status: 'completed',
+                                transcript_revision: 1, summary_revision: 1 });
+    const fetchMock = route({
+      '/health': () => json(health(true)),
+      // After the retry the server reports queued once, then completed.
+      '/status': () => json(!retried ? failed : polls++ === 0 ? queued : done),
+      '/transcript': () => json(transcript('m1')),
+      '/summary': () => json(summary('m1')),
+      '/summary/retry': () => {
+        retried = true;
+        return json({ ...V, meeting_id: 'm1', status: queued, status_url: '/api/v1/meetings/m1/status' }, { status: 202 });
+      },
+      '/meetings/m1': () => json({ ...V, audio: audio('m1'), processing: failed, transcript: null, summary: null }),
+    });
+    renderPage();
+    (await screen.findByRole('button', { name: 'Retry summary' })).click();
+    expect(await screen.findByText('Summary not ready yet')).toBeInTheDocument();
+    const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/summary/retry'))!;
+    expect(init).toMatchObject({ method: 'POST', body: JSON.stringify({ transcript_revision: 1 }) });
+    await act(() => vi.advanceTimersByTimeAsync(POLL_DELAYS_MS[0]!));
+    expect(await screen.findByText('Cut the remote control cost.')).toBeInTheDocument();
   });
 
   it('retries a transcript request that failed', async () => {

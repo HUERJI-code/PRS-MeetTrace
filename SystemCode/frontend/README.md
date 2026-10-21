@@ -56,3 +56,11 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 - 播放器：`<audio>` 读取 `AudioRecord.audio_url`（原录音，浏览器用 Range 请求），时长取 `AudioRecord.duration_sec`。时间轴同时是按说话人着色的片段条和拖动/键盘（←/→ 5 秒、PageUp/PageDown 30 秒、Home/End）可用的进度条。
 - 转写：点片段或其时间跳到原录音秒数并播放；播放中覆盖当前时间的片段高亮（区间 `[start_sec, end_sec)`，重叠时可多条同时高亮），"Follow playback" 开启时自动滚动。同一说话人的连续片段合并显示。
 - 标记：`needs_review` 显示 "Check speaker"，仅 `uncertain` 显示 "Uncertain"，`overlap` 显示 "Overlap"，对齐失败（无时间）显示 "No timing" 且不可点击回听。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加。
+
+## 摘要与来源
+
+摘要卡片位于播放器上方，只在有转写后出现；`summary_status=completed` 时按 `summary_revision` 请求一次摘要，其它状态不请求。
+
+- 内容：Key points、Decisions、Action items 三节，空节不显示。Action item 的 `owner`、`due_date` 只在有值时显示，不补默认值。`model_version` 以 `mock-` 开头时显示 "Mock summary"（转写同理显示 "Mock transcript"）。
+- 来源：每条的 `source_segment_ids` 显示为带说话人颜色和时间的按钮。摘要本身没有时间，时间从当前转写查询；点击后播放该片段、滚动到它并标记。被筛选隐藏的片段会先清除筛选；无时间片段只滚动标记，不播放。
+- 失败与过期：`failed` 显示 "Retry summary"，`stale` 或摘要绑定的 `transcript_revision` 与当前转写不同时显示 "Regenerate summary"，不再显示旧引用。重试按契约 `POST /summary/retry` 并带当前 `transcript_revision`，202 后恢复状态轮询。后端尚未实现该路由时返回基础 404 `invalid_request`，界面显示 "Summary retry is not available on this server yet."，转写不受影响。

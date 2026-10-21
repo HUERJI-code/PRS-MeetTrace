@@ -6,6 +6,7 @@ import type {
   MeetingListResponse,
   ProcessingStatus,
   SummaryResult,
+  SummaryRetryRequest,
   TranscriptResult,
 } from './contracts';
 
@@ -127,5 +128,12 @@ export const api = {
   status: (meetingId: string) => request<ProcessingStatus>(`/meetings/${id(meetingId)}/status`),
   transcript: (meetingId: string) => request<TranscriptResult>(`/meetings/${id(meetingId)}/transcript`),
   summary: (meetingId: string) => request<SummaryResult>(`/meetings/${id(meetingId)}/summary`),
+  /** Regenerates only the summary; the revision guards against a transcript replaced in the meantime. */
+  retrySummary: (meetingId: string, transcriptRevision: number) =>
+    request<AcceptedResponse>(`/meetings/${id(meetingId)}/summary/retry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript_revision: transcriptRevision } satisfies SummaryRetryRequest),
+    }),
   upload,
 };
