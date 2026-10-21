@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "contracts": "node scripts/contracts.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",

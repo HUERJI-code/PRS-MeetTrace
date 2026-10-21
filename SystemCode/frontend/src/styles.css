@@ -39,3 +39,22 @@ a { color: var(--accent); }
 
 .app-main { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
 .muted { color: var(--muted); }
+
+.banner { padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border); margin: 12px 0; }
+.banner-warning { background: color-mix(in srgb, #d9a400 14%, var(--surface)); }
+.banner-error { background: color-mix(in srgb, #d0342f 14%, var(--surface)); }
+
+.meeting-list { list-style: none; padding: 0; margin: 16px 0; }
+.meeting-list li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.meeting-list a { font-weight: 600; }
+
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+.badge-completed { background: color-mix(in srgb, #2e9d57 18%, var(--surface)); }
+.badge-partial_success { background: color-mix(in srgb, #d9a400 18%, var(--surface)); }
+.badge-failed { background: color-mix(in srgb, #d0342f 18%, var(--surface)); }
+.badge-processing, .badge-queued { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+
+.pager { display: flex; align-items: center; gap: 12px; }
