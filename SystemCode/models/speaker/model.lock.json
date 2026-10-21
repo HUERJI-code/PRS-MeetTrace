@@ -9,5 +9,22 @@
     "mean_var_norm_emb.ckpt": "cd70225b05b37be64fc5a95e24395d804231d43f74b2e1e5a513db7b69b34c33",
     "classifier.ckpt": "fd9e3634fe68bd0a427c95e354c0c677374f62b3f434e45b78599950d860d535",
     "label_encoder.txt": "e13c3a167bb4112685670ee896d20e2b565af16b3a4ceeaa8689fa4d22adb8b9"
-  }
+  },
+  "fine_tuned": {
+    "local_path": "Dataset/checkpoints/speaker/ecapa-ft-v6/epoch-16.safetensors",
+    "sha256": "b620444ce30a319a13bd9ed452eb7151289ca7f278d3b39f4932dc7c7612bb10",
+    "format": "embedding_model state_dict, safetensors"
+  },
+  "diarization": {
+    "threshold": 0.8,
+    "window_sec": 1.5,
+    "hop_sec": 0.75,
+    "min_window_sec": 0.5,
+    "min_speaker_sec": 150.0,
+    "min_speaker_fraction": 0.1,
+    "review_margin": 0.05,
+    "attach_gap_sec": 1.0
+  },
+  "version": "ecapa-ft-v6e16-ahc0.80-ms150-f0.10",
+  "selection": "dev only (ES2011a-d); component experiment with reference VAD; test unused"
 }

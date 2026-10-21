@@ -127,6 +127,15 @@ def test_tiny_cluster_merges_into_nearest_speaker(tmp_path):
     assert len(loose.speakers) == 3 and len(strict.speakers) == 2
 
 
+def test_short_recording_keeps_speakers_below_absolute_floor(tmp_path):
+    tones = [(0, 15, 300), (15, 30, 900), (30, 45, 1800), (45, 60, 3500)]
+    rec = recording(tmp_path, 60.0, tones)
+    relative = service(DiarizationConfig(threshold=0.5))(rec, speech(rec, [(0, 60)]), context())
+    absolute = service(DiarizationConfig(threshold=0.5, min_speaker_fraction=1.0))(rec, speech(rec, [(0, 60)]), context())
+    assert len(relative.speakers) == 4
+    assert len(absolute.speakers) == 1
+
+
 def test_cancellation_and_deadline_are_cooperative(tmp_path):
     rec = recording(tmp_path, 10.0, [(0, 6, 300)])
     with pytest.raises(Cancelled):
@@ -142,6 +151,8 @@ def test_rejects_bad_versions_config_embedder_and_foreign_speech(tmp_path):
         DiarizationConfig(threshold=float('nan'))
     with pytest.raises(ValueError):
         DiarizationConfig(threshold=0.5, hop_sec=2.0)
+    with pytest.raises(ValueError):
+        DiarizationConfig(threshold=0.5, min_speaker_fraction=1.5)
     rec = recording(tmp_path, 10.0, [(0, 6, 300)])
     with pytest.raises(ValueError, match='shape'):
         service(embedder=lambda w: np.ones((1, 4)))(rec, speech(rec, [(0, 6)]), context())
@@ -155,3 +166,13 @@ def test_truncated_or_mismatched_audio_fails(tmp_path):
     longer = rec.model_copy(update={'normalized_samples': rec.normalized_samples + 1})
     with pytest.raises(ValueError, match='length'):
         service()(longer, speech(rec, [(0, 6)]), context())
+
+
+def test_speaker_lock_freezes_valid_selection_without_torch():
+    from meettrace_speaker.embedder import load_lock, selected_config
+    config, version = selected_config()
+    lock = load_lock()
+    assert config == DiarizationConfig(**lock['diarization'])
+    assert len(lock['fine_tuned']['sha256']) == 64 and not lock['fine_tuned']['local_path'].startswith('/')
+    assert lock['local_dir'].startswith('Dataset/') and lock['fine_tuned']['local_path'].startswith('Dataset/')
+    SpeakerDiarizationService(spectral, config, version)
