@@ -5,11 +5,13 @@ import { describeError } from '../api/client';
 import type { AudioRecord, Segment, TranscriptResult } from '../api/contracts';
 import { formatTime } from '../format';
 import { usePlayer, type Load } from '../hooks';
+import { isMockVersion } from '../summary';
 import {
   activeIds, isTimed, needsAttention, segmentFlags, speakerInfo, speakerKey, visibleSegments, type SpeakerInfo,
 } from '../transcript';
 import { Badge, Banner, Button, Card, EmptyState, Spinner } from '../ui';
 import AudioPlayer, { type Span } from './AudioPlayer';
+import SummaryCard, { type SummaryProps } from './SummaryCard';
 
 function Filters({ speakers, selected, onToggle, onClear, reviewCount, reviewOnly, onReviewOnly, follow, onFollow }: {
   speakers: SpeakerInfo[]; selected: ReadonlySet<string>; onToggle: (key: string) => void; onClear: () => void;
@@ -40,8 +42,9 @@ function Filters({ speakers, selected, onToggle, onClear, reviewCount, reviewOnl
   );
 }
 
-function SegmentRow({ segment, speaker, continued, active, onPlay }: {
-  segment: Segment; speaker: SpeakerInfo; continued: boolean; active: boolean; onPlay: (segment: Segment) => void;
+function SegmentRow({ segment, speaker, continued, active, focused, onPlay }: {
+  segment: Segment; speaker: SpeakerInfo; continued: boolean; active: boolean; focused: boolean;
+  onPlay: (segment: Segment) => void;
 }) {
   const timed = isTimed(segment);
   const flags = segmentFlags(segment);
@@ -51,9 +54,9 @@ function SegmentRow({ segment, speaker, continued, active, onPlay }: {
     if (timed) onPlay(segment);
   };
   return (
-    <li className={['segment', speaker.colorClass, continued && 'continued', active && 'active', !timed && 'untimed']
-          .filter(Boolean).join(' ')}
-        aria-current={active || undefined} onClick={onClick}>
+    <li className={['segment', speaker.colorClass, continued && 'continued', active && 'active',
+                    focused && 'focused', !timed && 'untimed'].filter(Boolean).join(' ')}
+        data-segment-id={segment.segment_id} aria-current={active || undefined} onClick={onClick}>
       {/* The time button is the keyboard entry point; its click bubbles to the row handler. */}
       <button type="button" className="segment-time mono" disabled={!timed}
               aria-label={timed ? `Play from ${formatTime(segment.start_sec!)}` : 'No timing available'}>
@@ -73,16 +76,21 @@ function SegmentRow({ segment, speaker, continued, active, onPlay }: {
   );
 }
 
-function TranscriptBody({ transcript, record }: { transcript: TranscriptResult; record: AudioRecord | null }) {
+function TranscriptBody({ transcript, record, summary }:
+  { transcript: TranscriptResult; record: AudioRecord | null; summary: SummaryProps | null }) {
   const player = usePlayer();
   const reduceMotion = useReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const [reviewOnly, setReviewOnly] = useState(false);
   const [follow, setFollow] = useState(true);
+  // The segment a summary source pointed at; `n` makes a repeated click scroll again.
+  const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
 
   const speakers = useMemo(() => speakerInfo(transcript), [transcript]);
   const byKey = useMemo(() => new Map(speakers.map((speaker) => [speaker.key, speaker])), [speakers]);
+  const byId = useMemo(() => new Map(transcript.segments.map((segment) => [segment.segment_id, segment])),
+    [transcript.segments]);
   const visible = useMemo(() => visibleSegments(transcript.segments, { speakers: selected, reviewOnly }),
     [transcript.segments, selected, reviewOnly]);
   const reviewCount = useMemo(() => transcript.segments.filter(needsAttention).length, [transcript.segments]);
@@ -103,6 +111,22 @@ function TranscriptBody({ transcript, record }: { transcript: TranscriptResult; 
       ?.scrollIntoView?.({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [follow, player.playing, firstActive, reduceMotion]);
 
+  useEffect(() => {
+    if (!focus) return;
+    const rows = listRef.current?.querySelectorAll<HTMLElement>('[data-segment-id]') ?? [];
+    [...rows].find((row) => row.dataset.segmentId === focus.id)
+      ?.scrollIntoView?.({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [focus, reduceMotion]);
+
+  /** Summary source: show the cited segment (clearing filters that hide it) and play it when timed. */
+  const showSource = (segmentId: string) => {
+    const segment = byId.get(segmentId);
+    if (!segment) return;
+    if (!visible.includes(segment)) { setSelected(new Set()); setReviewOnly(false); }
+    setFocus((current) => ({ id: segmentId, n: (current?.n ?? 0) + 1 }));
+    if (isTimed(segment)) player.seek(segment.start_sec, true);
+  };
+
   const toggleSpeaker = (key: string) => setSelected((current) => {
     const next = new Set(current);
     if (!next.delete(key)) next.add(key);
@@ -114,9 +138,18 @@ function TranscriptBody({ transcript, record }: { transcript: TranscriptResult; 
 
   return (
     <div className="stack">
+      {summary && summary.state !== 'none' && (
+        <SummaryCard summary={summary} transcriptRevision={transcript.transcript_revision} segments={byId}
+                     speakers={byKey} onSource={showSource} />
+      )}
       <AudioPlayer player={player} src={record?.audio_url ?? null} duration={duration} spans={spans} />
       <Card flush title="Transcript"
-            actions={<span className="subtle">Revision {transcript.transcript_revision} · {transcript.model_version}</span>}>
+            actions={
+              <span className="card-actions">
+                {isMockVersion(transcript.model_version) && <Badge tone="warning">Mock transcript</Badge>}
+                <span className="subtle">Revision {transcript.transcript_revision} · {transcript.model_version}</span>
+              </span>
+            }>
         {transcript.segments.length === 0 ? (
           <EmptyState icon={MessageSquareText} title="No speech detected">This recording has no transcribed speech.</EmptyState>
         ) : (
@@ -133,7 +166,8 @@ function TranscriptBody({ transcript, record }: { transcript: TranscriptResult; 
                               speaker={byKey.get(speakerKey(segment)) ?? fallback}
                               continued={k > 0 && speakerKey(visible[k - 1]!) === speakerKey(segment)}
                               active={active.has(segment.segment_id)}
-                              onPlay={(target) => player.seek(target.start_sec!, true)} />
+                              focused={focus?.id === segment.segment_id}
+                              onPlay={(target) => { setFocus(null); player.seek(target.start_sec!, true); }} />
                 ))}
               </ol>
             )}
@@ -144,9 +178,10 @@ function TranscriptBody({ transcript, record }: { transcript: TranscriptResult; 
   );
 }
 
-/** Player and transcript for the current revision; loading and errors stay inside the card. */
-export default function TranscriptPanel({ load, record, onRetry }:
-  { load: Load<TranscriptResult>; record: AudioRecord | null; onRetry: () => void }) {
+/** Summary, player and transcript for the current revision; loading and errors stay inside the cards. */
+export default function TranscriptPanel({ load, record, onRetry, summary = null }: {
+  load: Load<TranscriptResult>; record: AudioRecord | null; onRetry: () => void; summary?: SummaryProps | null;
+}) {
   if (load.state === 'loading') {
     return <Card title="Transcript"><EmptyState icon={MessageSquareText} title="Loading transcript"><Spinner /></EmptyState></Card>;
   }
@@ -158,5 +193,5 @@ export default function TranscriptPanel({ load, record, onRetry }:
     );
   }
   // A new revision gets fresh filters and playback state.
-  return <TranscriptBody key={load.value.transcript_revision} transcript={load.value} record={record} />;
+  return <TranscriptBody key={load.value.transcript_revision} transcript={load.value} record={record} summary={summary} />;
 }

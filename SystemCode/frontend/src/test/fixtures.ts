@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import type {
-  AudioRecord, HealthResponse, MeetingListItem, ProcessingStatus, Segment, TranscriptResult,
+  AudioRecord, HealthResponse, MeetingListItem, ProcessingStatus, Segment, SummaryResult, TranscriptResult,
 } from '../api/contracts';
 
 export const V = { contract_version: '1.0.0', result_schema_version: '1.0.0' } as const;
@@ -48,6 +48,20 @@ export function transcript(meetingId: string, patch: Partial<TranscriptResult> =
       segment('seg-r1-00003', 14, 18, 'Agreed.', { speaker_id: null, uncertain: true, needs_review: true }),
       segment('seg-r1-00004', null, null, 'um so'),
     ],
+    ...patch,
+  };
+}
+
+/** Cites the fixture transcript: one timed source per item, plus the unaligned segment. */
+export function summary(meetingId: string, patch: Partial<SummaryResult> = {}): SummaryResult {
+  return {
+    ...V, meeting_id: meetingId, transcript_revision: 1, summary_revision: 1, model_version: 'summary-v1',
+    status: 'completed',
+    key_points: [{ item_id: 'kp-1', text: 'Budget review opened the meeting.', source_segment_ids: ['seg-r1-00001'] }],
+    decisions: [{ item_id: 'd-1', text: 'Cut the remote control cost.',
+                  source_segment_ids: ['seg-r1-00002', 'seg-r1-00004'] }],
+    action_items: [{ item_id: 'a-1', text: 'Send revised cost estimate.', source_segment_ids: ['seg-r1-00003'],
+                     owner: 'Speaker 2', due_date: null }],
     ...patch,
   };
 }
