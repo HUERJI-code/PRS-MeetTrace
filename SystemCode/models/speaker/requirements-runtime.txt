@@ -1,0 +1,15 @@
+# Optional ECAPA runtime (Python 3.11+). Install the CUDA Torch wheels first:
+#   python -m pip install -r SystemCode/models/inference/requirements-cuda.txt
+#   python -m pip install torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu128
+# then this file. CI never installs it; clustering only needs scipy from backend requirements.
+speechbrain==1.1.2
+HyperPyYAML==1.2.3
+ruamel.yaml==0.18.17
+ruamel.yaml.clib==0.2.15
+PyYAML==6.0.3
+joblib==1.6.0
+sentencepiece==0.2.2
+soundfile==0.14.0
+cffi==2.1.1
+pycparser==3.11
+-r ../inference/requirements-metadata.txt
