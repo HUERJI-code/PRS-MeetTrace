@@ -1,0 +1,122 @@
+import { act, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProcessingStatus } from '../api/contracts';
+import { V, audio, health, json, route, status } from '../test/fixtures';
+import { POLL_DELAYS_MS } from '../status';
+import MeetingPage from './MeetingPage';
+
+function renderPage(id = 'm1') {
+  return render(
+    <MemoryRouter initialEntries={[`/meetings/${id}`]}>
+      <Routes><Route path="/meetings/:meetingId" element={<MeetingPage />} /></Routes>
+    </MemoryRouter>,
+  );
+}
+
+/** Serves the given statuses in order (the last one repeats). */
+function server(statuses: ProcessingStatus[], { ready = true, detail = true } = {}) {
+  let k = 0;
+  return route({
+    '/health': () => json(health(ready)),
+    '/status': () => json(statuses[Math.min(k++, statuses.length - 1)]),
+    '/meetings/m1': () => (detail
+      ? json({ ...V, audio: audio('m1'), processing: statuses[0], transcript: null, summary: null })
+      : json({ code: 'result_not_ready', message: 'not ready' }, { status: 409 })),
+  });
+}
+
+const statusCalls = (mock: ReturnType<typeof route>) =>
+  mock.mock.calls.filter(([url]) => String(url).endsWith('/status')).length;
+
+describe('MeetingPage', () => {
+  beforeEach(() => { vi.useFakeTimers({ shouldAdvanceTime: true }); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('polls while active and stops once completed', async () => {
+    const fetchMock = server([
+      status('m1', { stage: 'audio', status: 'processing' }),
+      status('m1', { stage: 'asr', status: 'processing' }),
+      status('m1', { stage: 'done', status: 'completed', summary_status: 'completed', transcript_revision: 1, summary_revision: 1 }),
+    ]);
+    renderPage();
+    expect(await screen.findByText('Processing', { selector: '.badge' })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(POLL_DELAYS_MS[0]!));
+    await act(() => vi.advanceTimersByTimeAsync(POLL_DELAYS_MS[0]!));
+    expect(await screen.findByText('Completed', { selector: '.badge' })).toBeInTheDocument();
+    expect(screen.getByText('Transcript revision 1 is ready.')).toBeInTheDocument();
+    const calls = statusCalls(fetchMock);
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(statusCalls(fetchMock)).toBe(calls);
+  });
+
+  it('shows the recording details and title once audio is prepared', async () => {
+    server([status('m1', { stage: 'asr', status: 'processing' })]);
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Weekly sync' })).toBeInTheDocument();
+    expect(screen.getByText('12:34')).toBeInTheDocument();
+    expect(screen.getByText('48 kHz · stereo')).toBeInTheDocument();
+  });
+
+  it('labels demo recordings', async () => {
+    route({
+      '/health': () => json(health(true)),
+      '/status': () => json(status('m1', { stage: 'done', status: 'completed', transcript_revision: 1, summary_revision: 1 })),
+      '/meetings/m1': () => json({ ...V, audio: audio('m1', { is_demo: true }), processing: status('m1'), transcript: null, summary: null }),
+    });
+    renderPage();
+    expect(await screen.findByText('Demo data')).toBeInTheDocument();
+  });
+
+  it('marks the failed stage and explains the error', async () => {
+    server([status('m1', { stage: 'audio', status: 'failed', error: { ...V, code: 'audio_decode_failed', message: 'x', details: null, request_id: null } })]);
+    renderPage();
+    expect(await screen.findByRole('alert')).toHaveTextContent('The recording could not be decoded.');
+    expect(screen.getByText('Audio preparation').closest('li')).toHaveClass('failed');
+    expect(screen.getByText('Upload').closest('li')).toHaveClass('done');
+  });
+
+  it('keeps the transcript visible on partial success', async () => {
+    server([status('m1', { stage: 'summary', status: 'partial_success', summary_status: 'failed', transcript_revision: 2 })]);
+    renderPage();
+    expect(await screen.findByText(/summary could not be generated/)).toBeInTheDocument();
+    expect(screen.getByText('Transcript revision 2 is ready.')).toBeInTheDocument();
+  });
+
+  it('explains a queue that waits for unconnected models', async () => {
+    server([status('m1', { stage: 'vad', status: 'queued' })], { ready: false });
+    renderPage();
+    expect(await screen.findByText(/models are not connected/)).toBeInTheDocument();
+    expect(screen.getByText('Speech detection').closest('li')).toHaveClass('current');
+  });
+
+  it('backs off and keeps retrying after a transient error', async () => {
+    let k = 0;
+    const fetchMock = route({
+      '/health': () => json(health(true)),
+      '/status': () => {
+        k += 1;
+        if (k === 2) throw new TypeError('offline');
+        return json(status('m1', { stage: 'audio', status: 'processing' }));
+      },
+    });
+    renderPage();
+    await screen.findByText('Processing', { selector: '.badge' });
+    await act(() => vi.advanceTimersByTimeAsync(POLL_DELAYS_MS[0]!));
+    expect(await screen.findByText(/Retrying automatically/)).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(POLL_DELAYS_MS[1]!));
+    expect(statusCalls(fetchMock)).toBe(3);
+    expect(screen.queryByText(/Retrying automatically/)).toBeNull();
+  });
+
+  it('shows not found and stops polling for unknown meetings', async () => {
+    const fetchMock = route({
+      '/health': () => json(health(true)),
+      '/status': () => json({ code: 'meeting_not_found', message: 'no' }, { status: 404 }),
+    });
+    renderPage();
+    expect(await screen.findByText('Meeting not found')).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    expect(statusCalls(fetchMock)).toBe(1);
+  });
+});

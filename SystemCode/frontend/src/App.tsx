@@ -1,29 +1,24 @@
-import { Link, NavLink, Route, Routes, useParams } from 'react-router-dom';
+import { Link, NavLink, Route, Routes } from 'react-router-dom';
+import { AudioLines, FileQuestion } from 'lucide-react';
+import MeetingPage from './pages/MeetingPage';
 import MeetingsPage from './pages/MeetingsPage';
-
-function MeetingPage() {
-  const { meetingId } = useParams();
-  return (
-    <section>
-      <h1>Meeting {meetingId}</h1>
-    </section>
-  );
-}
+import { Card, EmptyState } from './ui';
 
 function NotFound() {
   return (
-    <section>
-      <h1>Page not found</h1>
-      <Link to="/">Back to meetings</Link>
-    </section>
+    <Card>
+      <EmptyState icon={FileQuestion} title="Page not found">
+        <Link to="/">Back to meetings</Link>
+      </EmptyState>
+    </Card>
   );
 }
 
 export default function App() {
   return (
-    <div className="app">
+    <>
       <header className="app-header">
-        <Link to="/" className="brand">MeetTrace</Link>
+        <Link to="/" className="brand"><AudioLines size={20} aria-hidden />MeetTrace</Link>
         <nav>
           <NavLink to="/" end>Meetings</NavLink>
         </nav>
@@ -35,6 +30,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </div>
+    </>
   );
 }

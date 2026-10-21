@@ -46,16 +46,48 @@ describe('api client', () => {
     await expect(api.health()).rejects.toMatchObject({ code: 'invalid_response', status: 200 });
   });
 
-  it('uploads multipart with a trimmed optional title', async () => {
-    const fetchMock = respond(202, { meeting_id: 'm1' });
-    vi.stubGlobal('fetch', fetchMock);
-    await api.upload(new File(['abc'], 'talk.wav', { type: 'audio/wav' }), '  Weekly sync  ');
-    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
-    expect(init.method).toBe('POST');
-    const form = init.body as FormData;
-    expect((form.get('file') as File).name).toBe('talk.wav');
-    expect(form.get('title')).toBe('Weekly sync');
+  it('uploads multipart via XHR with a trimmed title and measured progress', async () => {
+    const sent: FakeXhr[] = [];
+    class FakeXhr {
+      method = ''; url = ''; status = 0; responseText = ''; body: FormData | null = null;
+      upload: { onprogress: ((e: ProgressEvent) => void) | null } = { onprogress: null };
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      open(method: string, url: string) { this.method = method; this.url = url; }
+      setRequestHeader() {}
+      getResponseHeader() { return 'req_up'; }
+      send(body: FormData) {
+        this.body = body;
+        sent.push(this);
+        this.upload.onprogress?.({ lengthComputable: true, loaded: 50, total: 100 } as ProgressEvent);
+        this.status = 202;
+        this.responseText = JSON.stringify({ meeting_id: 'm1' });
+        this.onload?.();
+      }
+    }
+    vi.stubGlobal('XMLHttpRequest', FakeXhr);
+    const progress: number[] = [];
+    const accepted = await api.upload(new File(['abc'], 'talk.wav'), '  Weekly sync  ', (f) => progress.push(f));
+    expect(accepted.meeting_id).toBe('m1');
+    expect(progress).toEqual([0.5]);
+    expect(sent[0]).toMatchObject({ method: 'POST', url: '/api/v1/meetings' });
+    expect((sent[0]!.body!.get('file') as File).name).toBe('talk.wav');
+    expect(sent[0]!.body!.get('title')).toBe('Weekly sync');
     await api.upload(new File(['abc'], 'talk.wav'), '   ');
-    expect((fetchMock.mock.calls[1]?.[1] as RequestInit & { body: FormData }).body.has('title')).toBe(false);
+    expect(sent[1]!.body!.has('title')).toBe(false);
+  });
+
+  it('maps XHR upload errors like other requests', async () => {
+    class RejectingXhr {
+      status = 413; responseText = JSON.stringify({ code: 'upload_too_large', message: 'Too large.', request_id: 'req_big' });
+      upload = { onprogress: null }; onload: (() => void) | null = null; onerror: (() => void) | null = null;
+      open() {} setRequestHeader() {} getResponseHeader() { return null; }
+      send() { this.onload?.(); }
+    }
+    vi.stubGlobal('XMLHttpRequest', RejectingXhr);
+    await expect(api.upload(new File(['a'], 'a.wav'))).rejects.toMatchObject({ code: 'upload_too_large', requestId: 'req_big' });
+    class OfflineXhr extends RejectingXhr { send() { this.onerror?.(); } }
+    vi.stubGlobal('XMLHttpRequest', OfflineXhr);
+    await expect(api.upload(new File(['a'], 'a.wav'))).rejects.toMatchObject({ code: 'network_error' });
   });
 });
