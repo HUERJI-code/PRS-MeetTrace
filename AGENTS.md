@@ -15,8 +15,8 @@
 | 成员 | 模型 | 配套模块 |
 | --- | --- | --- |
 | A：项目发起人 | `SystemCode/models/asr/`，Whisper small 微调 | 共享数据、音频预处理、对齐、后端公共入口、配置、数据库与流程编排 |
-| B | `SystemCode/models/speaker/`，ECAPA-TDNN 微调 | 说话人嵌入、聚类、人数估计、最终转写合并 |
-| C | `SystemCode/models/vad/`，轻量 VAD 训练 | VAD 后端服务、前端、摘要、来源检查和导出 |
+| B | `SystemCode/models/speaker/`，ECAPA-TDNN 微调 | 说话人嵌入、聚类、人数估计、最终转写合并；前端、导出与摘要重试接口（2026-10-21 起） |
+| C | `SystemCode/models/vad/`，轻量 VAD 训练 | VAD 后端服务、摘要服务、来源检查和用户指南 |
 
 每人负责自己模型的样本准备、训练/微调、验证、推理、基线对比、测试和本地实验记录；integration 后汇总最终报告章节。共享划分由 A 维护，B/C 的片段继承会议划分。公共接口变更同时更新契约、样例和调用方说明；公共入口由 A 统筹。
 

@@ -12,7 +12,7 @@
 | `SystemCode/backend/meettrace_backend/transcript/` | 词级说话人归属与分段的 `TranscriptMergeService`（实现 `TranscriptService`） |
 | `SystemCode/tests/test_diarization.py`、`test_transcript_merge.py` | CI 离线测试：合成音调/频谱假嵌入器与合成词/说话人时间轴，按编排合并规则校验，不需要模型或 AMI |
 
-样本准备、微调训练、DER 评估脚本和逐轮记录按项目规则保留本地（`SystemCode/experiments/`、`Dataset/local-research/speaker/`），最终课程提交包另行收录。
+B 的整体进度、对接事项与后续优化见 [B 工作总结](../../../Miscellaneous/B_WORK_SUMMARY.md)。样本准备、微调训练、DER 评估脚本和逐轮记录按项目规则保留本地（`SystemCode/experiments/`、`Dataset/local-research/speaker/`），最终课程提交包另行收录。
 
 ## 模型与获取
 
