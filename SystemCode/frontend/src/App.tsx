@@ -1,13 +1,5 @@
 import { Link, NavLink, Route, Routes, useParams } from 'react-router-dom';
-
-function MeetingsPage() {
-  return (
-    <section>
-      <h1>Meetings</h1>
-      <p className="muted">Upload a recording or open an existing meeting.</p>
-    </section>
-  );
-}
+import MeetingsPage from './pages/MeetingsPage';
 
 function MeetingPage() {
   const { meetingId } = useParams();

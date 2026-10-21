@@ -26,3 +26,18 @@ npm run dev        # http://localhost:5173，/api 代理到 http://127.0.0.1:800
 先按[后端说明](../backend/README.md)启动唯一的 FastAPI 后端；其它地址用环境变量 `MEETTRACE_BACKEND_URL` 指定。开发服务器代理同源 `/api/v1`，后端不需要 CORS。
 
 `package-lock.json` 只解析到 `https://registry.npmjs.org/`。本机若配置了镜像源，更新依赖时显式加 `--registry=https://registry.npmjs.org/`，不要提交镜像地址。
+
+## 契约类型与 API 客户端
+
+`src/api/contracts.ts` 由 `npm run contracts` 从 `SystemCode/config/contracts.schema.json` 生成，不手改；测试会比对生成结果，后端 schema 变化而未重新生成时 `test:ci` 失败。`src/api/client.ts` 统一请求 `/api/v1`，把 `ErrorResponse` 转为带 `code`、HTTP 状态和 `request_id` 的 `ApiError`；另有前端自身的 `network_error`、`invalid_response`。界面只显示按错误码映射的英文提示，不展示原始异常。
+
+用 A 的显式模拟数据联调（数据只写入 ignored `Dataset/demo/`）：
+
+```powershell
+python SystemCode/backend/run_pipeline_demo.py create --scenario success
+$env:MEETTRACE_DATABASE_PATH='Dataset/demo/meettrace.sqlite3'
+$env:MEETTRACE_STORAGE_PATH='Dataset/demo/meetings'
+python SystemCode/backend/run.py --port 8000
+```
+
+Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览器访问 `http://localhost:5173`。
