@@ -48,7 +48,7 @@ speaker = build_service(REPOSITORY, device='cuda:0')   # SpeakerDiarizationServi
 
 ## 转写合并（TranscriptService）
 
-`SystemCode/backend/meettrace_backend/transcript/` 的 `TranscriptMergeService` 实现编排的 `TranscriptService`，把 A 的 `WordTimeline` 与本模块的 `SpeakerTimeline` 合成 `TranscriptResult`，版本 `merge-overlap-v1`。只依赖公共 DTO，不需要模型：
+`SystemCode/backend/meettrace_backend/transcript/` 的 `TranscriptMergeService` 实现编排的 `TranscriptService`，把 A 的 `WordTimeline` 与本模块的 `SpeakerTimeline` 合成 `TranscriptResult`，版本 `merge-change-v2`。只依赖公共 DTO，不需要模型：
 
 ```python
 from meettrace_backend.transcript import TranscriptMergeService
@@ -58,6 +58,7 @@ transcript = TranscriptMergeService()
 ```
 
 - aligned 词归属到与其时间重叠最多的说话人区间；另一说话人覆盖该词 ≥30% 标 `overlap`；所属区间需复核则词 `uncertain`；不在任何区间内的词在 0.5 s 内继承最近说话人并标 `uncertain`，否则 `speaker_id=null`。
+- 说话人切换点取相邻两个不同说话人区间之间的中点（同一说话人区间的分割、`speaker_id=null` 区间都不算切换）；词距离切换点 ≤0.25 s（`change_review_sec`）即标 `uncertain`。dev 上这类词占 15%，却占归属错误的 47%。
 - failed 词保留文字和顺序、时间双 null；前后 aligned 词说话人一致时继承并标 `uncertain`，否则未知。failed 词单独成段，相邻片段仍保留可回听时间。
 - 说话人变化、复核状态变化、aligned/failed 切换、停顿 >1 s、片段超过 30 s 或 60 词时分段；不拆分单词、不改写文字，aligned 片段首尾时间取自首尾词。
 - `segment_id` 为 `seg-r{revision}-{序号}`，同一转写版本内稳定；`speakers` 原样沿用 `SpeakerTimeline`。未知、不确定、重叠或 failed 片段均 `needs_review=true`。
@@ -78,4 +79,17 @@ transcript = TranscriptMergeService()
 - 训练集只有 8 名说话人，微调主要适应 AMI 远场声学；dev/test 各 4 人，零点几个百分点的差异统计上不稳。
 - 150 s 下限按 18–33 分钟会议调出；发言很少的参与者可能被合并（ES2011a 少估 1 人）。
 - 预测 VAD 的误检/漏检会直接传给本模块；端到端 DER 与人数尚未测得。
-- 词级归属组件检查（dev，AMI 参考词时间 + 参考 VAD）准确率约 83–86%，约 9–14% 的词被标为需复核，只覆盖 1/3–1/2 的归属错误；实际 ASR/CTC 词时间与预测 VAD 下需重测。
+- 词级归属组件检查（dev，AMI 参考词时间 + 参考 VAD）准确率约 83–86%。`merge-change-v2` 标记约 17–23% 的词为需复核，覆盖 53–70% 的归属错误（v1 为 9–14% / 31–49%），其余错误主要是重叠语音中被单标签系统归给主说话人的词；复核状态变化会切分片段，片段数约增加 1/4。实际 ASR/CTC 词时间与预测 VAD 下需重测。
+
+## 复核标记选择（dev，组件实验）
+
+输入同上（AMI 参考词时间 + 参考 VAD 并集 + 选定说话人服务），test 未使用。只考察推理时可从 `SpeakerTimeline` 得到的线索：质心相似度差（`review_margin`）、离说话人切换点的距离、所在话轮长度。选择标准：被标记的词中至少 40% 确实归属错误（否则标记失去提示意义），在此前提下尽量提高错误覆盖率。
+
+| 方案 | 标记比例 | 错误覆盖率 | 标记精确度 |
+| --- | --- | --- | --- |
+| v1：仅 margin 0.05 | 11.5% | 37.1% | 48.1% |
+| **v2：margin 0.05 + 切换点 0.25 s（选定）** | **19.9%** | **58.8%** | **44.1%** |
+| 再加话轮 < 2 s | 23.2% | 64.7% | 41.6% |
+| 仅放宽 margin 到 0.15 | 31.6% | 71.2% | 33.7% |
+
+选定方案在 4 场会议上精确度均 ≥42%，覆盖率 53–70%；加话轮规则的方案有一场低于 40%，且多一个只在 4 场会议上拟合的参数，未采用。`review_margin` 不变，说话人模型配置与版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10` 不变，只有合并版本升为 `merge-change-v2`。归属错误中约 84% 位于参考标注的重叠语音内，需要重叠检测才能进一步降低。
