@@ -108,7 +108,7 @@ ID 使用字符串；所有音频起止时间使用相对原录音开头的秒�
 
 ## 7 服务和 HTTP 接口责任
 
-使用 `/api/v1` 前缀；首版严格字段、时间/版本校验和请求响应以[公共契约](API_CONTRACT.md)与导出schema为准。本表为职责摘要，不重复完整字段字典。当前health/docs/OpenAPI与第4步上传/常用查询实际实现；summary retry HTTP路由已注册（真实摘要服务待C接入），export为后续规划。A 负责公共服务和会议结果存储，B、C 实现自己的处理服务。后端内部优先通过服务函数共享对象，避免为了内部调用重复上传录音。
+使用 `/api/v1` 前缀；首版严格字段、时间/版本校验和请求响应以[公共契约](API_CONTRACT.md)与导出schema为准。本表为职责摘要，不重复完整字段字典。当前health/docs/OpenAPI与第4步上传/常用查询实际实现；summary retry HTTP路由已注册（真实摘要服务待C接入），JSON/TXT export路由与转换器（`meettrace_backend/exports/`）已实现。A 负责公共服务和会议结果存储，B、C 实现自己的处理服务。后端内部优先通过服务函数共享对象，避免为了内部调用重复上传录音。
 
 | 内部服务 | 负责人 | 调用方 | 输入与输出 |
 | --- | --- | --- | --- |
@@ -218,7 +218,7 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 
 第1步字段对接：TranscriptResult 的 Segment 是多词片段，含 segment_id，不强制单一 word_id；词身份仅在 WordTimeline 的 word_id 中。未知/重叠/不确定归属必须 needs_review=true，uncertain/overlap 分别表明原因。AudioRecord.is_demo 明确模拟状态。后续模型输出统一使用契约规定字段。
 
-实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；audio/已实现；alignment/diarization/transcript/summary/exports业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；第5步专用音频runner位于audio/，不执行模型pipeline。
+实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；audio/、diarization/、transcript/、exports/已实现；alignment/summary业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；第5步专用音频runner位于audio/，不执行模型pipeline。
 
 第6步共享数据现已冻结Scenario-only开发子集（train ES2002/ES2005、dev ES2011、test ES2004，各a/b/c/d）和Array1-01单远场输入；本地真实prepare/validate通过，B/C通过[数据reader](../SystemCode/data/README.md)读取reference和原时间轴并继承meeting split。VAD参考是含lexical的transcriber segment并集，speaker参考保留重叠；真实源13个坏nonlexical事件和1个坏nonlexical-only segment明确审计/排除。模型专用裁片仍由各模型负责人后续实现，端到端输入只有音频。
 

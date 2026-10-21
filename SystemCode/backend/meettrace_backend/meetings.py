@@ -1,21 +1,41 @@
-"""Meeting HTTP routes: upload, saved-result queries, audio and summary-only retry."""
+"""Meeting HTTP routes: upload, saved-result queries, audio, summary-only retry and export."""
 from functools import partial
 import re
 from fastapi import APIRouter, Request
 from starlette.concurrency import run_in_threadpool
-from starlette.responses import StreamingResponse
+from starlette.responses import Response, StreamingResponse
 from meettrace_contracts import (AcceptedResponse, MeetingListResponse, MeetingDetail, ProcessingStatus,
                                  TranscriptResult, SummaryResult, ErrorResponse, ListRequest,
-                                 SummaryRetryRequest)
+                                 SummaryRetryRequest, ExportRequest, ExportResult, ExportDocument)
 from .api_errors import ApiError
 from .persistence import Missing, Corrupt
 from .persistence.repository import identifier
 from .uploads import parsed_upload
+from .exports import load_export, select_export
 
 MIME={'wav':'audio/wav','flac':'audio/flac','mp3':'audio/mpeg','m4a':'audio/mp4'}
 AUDIO_HEADERS={'Accept-Ranges':{'schema':{'type':'string','enum':['bytes']}},'Content-Length':{'schema':{'type':'integer','minimum':0},'description':'Returned body byte count.'}}
 ERRORS={status:{'model':ErrorResponse} for status in (404,409,413,415,416,422,500,502)}
 RETRY_BODY_BYTES=1024
+REVISION_TEXT=re.compile(r'[1-9][0-9]{0,17}')  # canonical positive integer within SQLite's 64-bit range
+EXPORT_QUERY={'parameters':[{'name':'format','in':'query','required':True,'schema':{'type':'string','enum':['json','txt']}},
+    {'name':'transcript_revision','in':'query','required':True,'schema':{'type':'integer','minimum':1}},
+    {'name':'summary_revision','in':'query','required':False,'schema':{'type':'integer','minimum':1},'description':'Omit to export the transcript only.'}]}
+EXPORT_DOWNLOAD={200:{'model':ExportDocument,'description':'JSON ExportDocument or readable text with the same revisions, content and segment IDs.',
+    'content':{'text/plain':{'schema':{'type':'string'}}},
+    'headers':{'Content-Disposition':{'schema':{'type':'string'},'description':'attachment; filename="meettrace-<meeting_id>-<export_id>.<format>"'}}}}
+
+def export_request(request):
+    values=query_values(request,('format','transcript_revision','summary_revision'))
+    try:
+        fields={'format':values['format'],'transcript_revision':values['transcript_revision']}
+        if 'summary_revision' in values:fields['summary_revision']=values['summary_revision']
+        for key in ('transcript_revision','summary_revision'):
+            if key in fields:
+                if not REVISION_TEXT.fullmatch(fields[key]):raise ValueError
+                fields[key]=int(fields[key])
+        return ExportRequest(**fields)
+    except (KeyError,ValueError):raise ApiError(422,'invalid_request') from None
 
 def query_values(request,allowed=()):
     result={}
@@ -24,10 +44,13 @@ def query_values(request,allowed=()):
         result[key]=value
     return result
 
-def meeting_key(request,meeting_id):
-    query_values(request)
+def identifier_or_422(meeting_id):
     try:return identifier(meeting_id)
     except (ValueError,TypeError):raise ApiError(422,'invalid_request') from None
+
+def meeting_key(request,meeting_id):
+    query_values(request)
+    return identifier_or_422(meeting_id)
 
 def lookup(operation,*args):
     try:return operation(*args)
@@ -151,6 +174,18 @@ def meetings_router(prefix):
         if retries is None:raise ApiError(409,'result_not_ready')
         status=await run_in_threadpool(lookup,retries.start,meeting_id,retry.transcript_revision)
         return AcceptedResponse(meeting_id=meeting_id,status=status,status_url=f'{prefix}/meetings/{meeting_id}/status')
+
+    @router.get('/{meeting_id}/export',response_model=ExportResult,openapi_extra=EXPORT_QUERY)
+    def export(request:Request,meeting_id:str):
+        identifier_or_422(meeting_id)
+        query=export_request(request)
+        return lookup(select_export,request.app.state.repository,meeting_id,query)
+
+    @router.get('/{meeting_id}/exports/{export_id}',response_class=Response,responses=EXPORT_DOWNLOAD)
+    def download_export(request:Request,meeting_id:str,export_id:str):
+        meeting_key(request,meeting_id)
+        body,media_type,name=lookup(load_export,request.app.state.repository,meeting_id,export_id)
+        return Response(body,media_type=media_type,headers={'Content-Disposition':f'attachment; filename="{name}"'})
 
     @router.get('/{meeting_id}/audio',response_class=StreamingResponse,openapi_extra={'parameters':[{'name':'Range','in':'header','required':False,'description':'Single bytes=start-end, bytes=start- or bytes=-suffix range.','schema':{'type':'string'}}]},responses={200:{'headers':AUDIO_HEADERS,'content':{mime:{'schema':{'type':'string','format':'binary'}} for mime in MIME.values()}},206:{'description':'Single byte range','headers':{**AUDIO_HEADERS,'Content-Range':{'schema':{'type':'string','pattern':r'^bytes [0-9]+-[0-9]+/[0-9]+$'}}},'content':{mime:{'schema':{'type':'string','format':'binary'}} for mime in MIME.values()}},416:{'model':ErrorResponse,'headers':{'Content-Range':{'schema':{'type':'string','pattern':r'^bytes \*/[0-9]+$'},'description':'Unsatisfied range: bytes */original_size.'},'Content-Length':{'schema':{'type':'integer','minimum':0},'description':'JSON error body length, not the original file length.'}}}})
     def audio(request:Request,meeting_id:str):
