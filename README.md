@@ -10,6 +10,7 @@ Private repository: [HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/P
 
 Pattern Recognition Systems Practice Module. Team size: three. Final submission: **31 October 2026**, according to the [course briefing](Miscellaneous/requirements/PRS-Practice-Module-7.0-FT.pdf). Group number and student details remain to be filled from the confirmed roster.
 
+
 ## SECTION 2 EXECUTIVE SUMMARY
 
 The planned workflow is audio upload → VAD → ASR and speaker analysis → word-level alignment and attribution → transcript → source-linked summary → review, playback and export. Shared data preparation now freezes a scenario-only AMI development subset: ES2002/ES2005 for train, ES2011 for development and ES2004 for test, retaining every a/b/c/d meeting and using Array1-01 distant microphone audio. All 16 recordings and shared reference labels were prepared locally; see the [data guide](SystemCode/data/README.md) for source hashes, label semantics, audit and offline CLI. This is not a full benchmark or a model-training result.
