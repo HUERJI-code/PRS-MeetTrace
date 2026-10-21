@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from './api/client';
 import type { ProcessingStatus } from './api/contracts';
-import { isMockVersion, retryErrorMessage, summaryState } from './summary';
+import { isMockVersion, retryErrorMessage, summaryState, summaryUnavailableNote } from './summary';
 import { status } from './test/fixtures';
 
 describe('summaryState', () => {
@@ -33,6 +33,12 @@ describe('retryErrorMessage', () => {
   it('uses the contract message otherwise', () => {
     expect(retryErrorMessage(new ApiError('version_conflict', 'x', 409))).toMatch(/transcript changed/);
   });
+});
+
+it('explains why a summary cannot be exported', () => {
+  expect(summaryUnavailableNote('failed')).toMatch(/could not be generated/);
+  expect(summaryUnavailableNote('stale')).toMatch(/out of date/);
+  expect(summaryUnavailableNote('running')).toMatch(/not ready/);
 });
 
 it('recognizes mock versions', () => {

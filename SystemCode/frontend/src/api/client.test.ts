@@ -22,6 +22,17 @@ describe('api client', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/v1/meetings/a%2Fb/status');
   });
 
+  it('sends export revisions explicitly and omits a missing summary revision', async () => {
+    const fetchMock = respond(200, {});
+    vi.stubGlobal('fetch', fetchMock);
+    await api.exportMeeting('m1', { format: 'txt', transcript_revision: 2, summary_revision: 1 });
+    await api.exportMeeting('m1', { format: 'json', transcript_revision: 2, summary_revision: null });
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      '/api/v1/meetings/m1/export?format=txt&transcript_revision=2&summary_revision=1',
+      '/api/v1/meetings/m1/export?format=json&transcript_revision=2',
+    ]);
+  });
+
   it('maps ErrorResponse bodies to ApiError with code and request id', async () => {
     vi.stubGlobal('fetch', respond(404, {
       code: 'meeting_not_found', message: 'Meeting not found.', details: null, request_id: 'req_1',

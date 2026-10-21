@@ -1,6 +1,8 @@
 import type {
   AcceptedResponse,
   ErrorResponse,
+  ExportRequest,
+  ExportResult,
   HealthResponse,
   MeetingDetail,
   MeetingListResponse,
@@ -135,5 +137,11 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ transcript_revision: transcriptRevision } satisfies SummaryRetryRequest),
     }),
+  /** Names an immutable download for exactly these revisions; omit the summary revision for transcript only. */
+  exportMeeting: (meetingId: string, { format, transcript_revision, summary_revision }: ExportRequest) => {
+    const query = new URLSearchParams({ format, transcript_revision: String(transcript_revision) });
+    if (summary_revision != null) query.set('summary_revision', String(summary_revision));
+    return request<ExportResult>(`/meetings/${id(meetingId)}/export?${query}`);
+  },
   upload,
 };

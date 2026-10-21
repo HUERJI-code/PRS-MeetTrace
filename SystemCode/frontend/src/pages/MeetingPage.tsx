@@ -5,11 +5,12 @@ import { ApiError, api, describeError } from '../api/client';
 import type { AudioRecord, ProcessingStatus } from '../api/contracts';
 import StageList from '../components/StageList';
 import StatusBadge from '../components/StatusBadge';
+import ExportCard from '../components/ExportCard';
 import TranscriptPanel from '../components/TranscriptPanel';
 import { formatBytes, formatTime } from '../format';
 import { asApiError, useHealth, useSummary, useTranscript } from '../hooks';
 import { POLL_DELAYS_MS, isActive } from '../status';
-import { summaryState } from '../summary';
+import { summaryState, summaryUnavailableNote } from '../summary';
 import { Badge, Banner, Card, EmptyState, FadeIn, PageHeader, Spinner } from '../ui';
 
 type Poll = { status: ProcessingStatus | null; error: ApiError | null };
@@ -162,6 +163,11 @@ export default function MeetingPage() {
         <div className="stack">
           {transcript.load && processing}
           <RecordingCard record={record} />
+          {status.transcript_revision !== null && (
+            <ExportCard meetingId={meetingId} transcriptRevision={status.transcript_revision}
+                        summaryRevision={summaryState(status) === 'ready' ? status.summary_revision : null}
+                        summaryNote={summaryUnavailableNote(summaryState(status))} />
+          )}
         </div>
       </div>
     </FadeIn>

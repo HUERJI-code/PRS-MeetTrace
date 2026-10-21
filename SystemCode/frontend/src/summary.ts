@@ -27,3 +27,12 @@ export function retryErrorMessage(error: ApiError): string {
   if (error.status === 404 && error.code === 'invalid_request') return 'Summary retry is not available on this server yet.';
   return describeError(error.code);
 }
+
+/** Why the summary cannot be included in an export right now. */
+export function summaryUnavailableNote(state: SummaryState): string {
+  switch (state) {
+    case 'failed': return 'the summary could not be generated';
+    case 'stale': return 'the summary is out of date';
+    default: return 'the summary is not ready yet';
+  }
+}
