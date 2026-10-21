@@ -1,6 +1,6 @@
 # MeetTrace 公共接口契约：既有结果v1.0.0 + 新增health v1.1.0
 
-2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；第5步真实音频解码/标准化runner已实现；第7步内部编排和显式模拟CLI/摘要单独retry已实现，真实模型及HTTP摘要retry/export仍未实现。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
+2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；第5步真实音频解码/标准化runner已实现；第7步内部编排和显式模拟CLI/摘要单独retry已实现，HTTP摘要retry已注册（见文末），真实模型及HTTP export仍未实现。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
 ## 公共配置
 
@@ -61,7 +61,7 @@ status：queued、processing、completed、partial_success、failed。stage：up
 
 ## HTTP 设计
 
-所有路径以下表 `/api/v1` 为前缀。JSON 响应 Content-Type 为 application/json、UTF-8，二进制下载除外。所有 JSON 错误使用 ErrorResponse；成功响应不包装为任意 `data`。第4步已实现上传、列表、详情、status、audio、transcript、summary路由（audio需已解码元数据）；表中summary/retry和两类export路由仍为规划，访问它们返回基础路由404 invalid_request。
+所有路径以下表 `/api/v1` 为前缀。JSON 响应 Content-Type 为 application/json、UTF-8，二进制下载除外。所有 JSON 错误使用 ErrorResponse；成功响应不包装为任意 `data`。第4步已实现上传、列表、详情、status、audio、transcript、summary路由（audio需已解码元数据）；表中两类export路由仍为规划，访问它们返回基础路由404 invalid_request。
 
 | 方法与路径 | 请求 | 成功响应 | 主要错误 |
 | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ CapabilityStatus允许ready/not_ready/not_implemented，是未来组件就绪检
 
 ## 第4步已实现上传与常用查询
 
-POST/GET meetings与GET detail/status/transcript/summary/audio复用既有1.0.0 DTO，不改19个公共schema、配置或样例。202上传只表示原文件和queued会议同一SQL事务已登记，第5步启动专用音频runner；尚未准备完成的detail/audio409。扩展名仅预筛，MIME不替代第5步验证。summary/retry/export仍未实现。
+POST/GET meetings与GET detail/status/transcript/summary/audio复用既有1.0.0 DTO，不改19个公共schema、配置或样例。202上传只表示原文件和queued会议同一SQL事务已登记，第5步启动专用音频runner；尚未准备完成的detail/audio409。扩展名仅预筛，MIME不替代第5步验证。export仍未实现；summary/retry见文末HTTP摘要重试。
 
 上传字段/接收边界、规范query整数、错误、Range和资源关闭细节见[后端README第4步](../SystemCode/backend/README.md)。file必须唯一且带filename，title/language最多一次且不允许未知字段；title缺省取filename，显式空/纯空白422，无title且filename>200需显式合法title。文件实际字节>200MiB为413；metadata/headers/boundary/overhead错误422，与文件限额分开。断流关闭spool，无Content-Length仍执行实际byte cap。
 
@@ -120,4 +120,12 @@ GET audio提供original，MIME由validated AudioRecord决定，单Range closed/o
 
 ## 第7步内部处理边界
 
-19公共schema/config/样例保持不变。内部六服务契约与显式模拟CLI见[编排说明](../SystemCode/backend/meettrace_backend/pipeline/README.md)。全套服务版本记录在私有job，WordTimeline/TranscriptResult在同一事务发布到同目标revision，阶段预测先保存在已验证checkpoint。摘要失败保留转写，内部/CLI retry只运行summary并CAS当前转写及历史下一summary版本；新转写使旧摘要失效且历史仍可查。正常HTTP上传只做真实音频准备，health模型状态未改变；仅显式新建demo会议可产生清晰mock内容。没有新增HTTP retry/export路由。
+19公共schema/config/样例保持不变。内部六服务契约与显式模拟CLI见[编排说明](../SystemCode/backend/meettrace_backend/pipeline/README.md)。全套服务版本记录在私有job，WordTimeline/TranscriptResult在同一事务发布到同目标revision，阶段预测先保存在已验证checkpoint。摘要失败保留转写，内部/CLI retry只运行summary并CAS当前转写及历史下一summary版本；新转写使旧摘要失效且历史仍可查。正常HTTP上传只做真实音频准备，health模型状态未改变；仅显式新建demo会议可产生清晰mock内容。当时没有新增HTTP retry/export路由；HTTP摘要重试见下节。
+
+## HTTP 摘要重试
+
+`POST /meetings/{meeting_id}/summary/retry` 已注册，复用既有 SummaryRetryRequest/AcceptedResponse，19 个公共 schema/config/样例不变。请求必须是 `application/json`，实际字节不超过 1024，严格校验（`"1"`、`1.0`、`true`、0、未知字段与 query 均 422 invalid_request）。
+
+请求内同步 claim 内部 summary-only 任务，冲突当场返回；成功 202 带已进入 summary/processing 的状态，摘要服务在后台线程运行，不重跑音频模型。错误：会议不存在 404；无转写或服务器未接摘要服务 409 result_not_ready；revision 不是当前转写、任务已在运行或摘要已完成 409 version_conflict。每次 HTTP 请求使用新的内部 request key，失败或关停取消的尝试不阻塞下一次重试。关停时协作取消并等待后台任务，取消后状态可再次重试。
+
+普通 `run.py` 不接任何摘要服务，所有重试为 409 result_not_ready，health 不变（summary 仍 not_implemented，processing_ready=false）。`run.py --demo-services` 仅在 DB/storage 均非默认生产路径时接入 `mock-*` 摘要服务，且只处理带 demo provenance 的会议；真实 LLM 摘要接入后由 C 提供 Services。

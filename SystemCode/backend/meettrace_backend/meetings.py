@@ -1,11 +1,12 @@
-"""Actual step-4 meeting HTTP routes; no decoder or processing worker."""
+"""Meeting HTTP routes: upload, saved-result queries, audio and summary-only retry."""
 from functools import partial
 import re
 from fastapi import APIRouter, Request
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import StreamingResponse
 from meettrace_contracts import (AcceptedResponse, MeetingListResponse, MeetingDetail, ProcessingStatus,
-                                 TranscriptResult, SummaryResult, ErrorResponse, ListRequest)
+                                 TranscriptResult, SummaryResult, ErrorResponse, ListRequest,
+                                 SummaryRetryRequest)
 from .api_errors import ApiError
 from .persistence import Missing, Corrupt
 from .persistence.repository import identifier
@@ -14,6 +15,7 @@ from .uploads import parsed_upload
 MIME={'wav':'audio/wav','flac':'audio/flac','mp3':'audio/mpeg','m4a':'audio/mp4'}
 AUDIO_HEADERS={'Accept-Ranges':{'schema':{'type':'string','enum':['bytes']}},'Content-Length':{'schema':{'type':'integer','minimum':0},'description':'Returned body byte count.'}}
 ERRORS={status:{'model':ErrorResponse} for status in (404,409,413,415,416,422,500,502)}
+RETRY_BODY_BYTES=1024
 
 def query_values(request,allowed=()):
     result={}
@@ -133,6 +135,22 @@ def meetings_router(prefix):
         if status.summary_status=='stale':raise ApiError(409,'version_conflict')
         if result is None:raise ApiError(409,'result_not_ready')
         return result
+
+    @router.post('/{meeting_id}/summary/retry',status_code=202,response_model=AcceptedResponse,openapi_extra={'requestBody':{'required':True,'content':{'application/json':{'schema':SummaryRetryRequest.model_json_schema()}}}})
+    async def retry_summary(request:Request,meeting_id:str):
+        meeting_key(request,meeting_id)
+        if request.headers.get('content-type','').split(';')[0].strip().lower()!='application/json':raise ApiError(422,'invalid_request')
+        body=b''
+        async for chunk in request.stream():  # actual byte cap; Content-Length is not trusted
+            body+=chunk
+            if len(body)>RETRY_BODY_BYTES:raise ApiError(422,'invalid_request')
+        # Strict contract model: "1", 1.0 or true are not revisions, unknown fields are rejected.
+        try:retry=SummaryRetryRequest.model_validate_json(body)
+        except ValueError:raise ApiError(422,'invalid_request') from None
+        retries=request.app.state.summary_retries
+        if retries is None:raise ApiError(409,'result_not_ready')
+        status=await run_in_threadpool(lookup,retries.start,meeting_id,retry.transcript_revision)
+        return AcceptedResponse(meeting_id=meeting_id,status=status,status_url=f'{prefix}/meetings/{meeting_id}/status')
 
     @router.get('/{meeting_id}/audio',response_class=StreamingResponse,openapi_extra={'parameters':[{'name':'Range','in':'header','required':False,'description':'Single bytes=start-end, bytes=start- or bytes=-suffix range.','schema':{'type':'string'}}]},responses={200:{'headers':AUDIO_HEADERS,'content':{mime:{'schema':{'type':'string','format':'binary'}} for mime in MIME.values()}},206:{'description':'Single byte range','headers':{**AUDIO_HEADERS,'Content-Range':{'schema':{'type':'string','pattern':r'^bytes [0-9]+-[0-9]+/[0-9]+$'}}},'content':{mime:{'schema':{'type':'string','format':'binary'}} for mime in MIME.values()}},416:{'model':ErrorResponse,'headers':{'Content-Range':{'schema':{'type':'string','pattern':r'^bytes \*/[0-9]+$'},'description':'Unsatisfied range: bytes */original_size.'},'Content-Length':{'schema':{'type':'integer','minimum':0},'description':'JSON error body length, not the original file length.'}}}})
     def audio(request:Request,meeting_id:str):

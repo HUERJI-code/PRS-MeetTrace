@@ -2,7 +2,7 @@
 
 第5步在下述基础服务之上增加真实音频准备；第3/4步段落描述存储与HTTP边界，不代表模型推理已实现。
 
-一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；真实音频解码/标准化及专用runner已实现；第7步已实现显式内部pipeline、服务契约与独立摘要retry及模拟CLI；真实模型、HTTP摘要retry/export仍未实现。正常上传不会返回模拟成功结果。
+一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；真实音频解码/标准化及专用runner已实现；第7步已实现显式内部pipeline、服务契约与独立摘要retry及模拟CLI；HTTP摘要retry已注册；真实模型、HTTP export仍未实现。正常上传不会返回模拟成功结果。
 
 ## 安装与启动
 
@@ -109,7 +109,7 @@ result种类为transcript/summary/vad/words/speaker，payload为经公共Pydanti
 
 ## 第4步：实际上传与查询HTTP
 
-现在实现POST/GET `/api/v1/meetings`，以及GET `/{meeting_id}`、`/status`、`/transcript`、`/summary`、`/audio`。摘要retry和export生成/下载仍规划，未注册路由；第5步专用音频runner已实现，模型/pipeline/LLM仍未实现。上传202表示原文件+会议记录同一SQL事务登记queued，随后异步准备音频。health.processing_ready=false，模型能力仍not_implemented。
+现在实现POST/GET `/api/v1/meetings`，以及GET `/{meeting_id}`、`/status`、`/transcript`、`/summary`、`/audio`。export生成/下载仍规划，未注册路由；摘要retry见下文HTTP摘要重试；第5步专用音频runner已实现，模型/pipeline/LLM仍未实现。上传202表示原文件+会议记录同一SQL事务登记queued，随后异步准备音频。health.processing_ready=false，模型能力仍not_implemented。
 
 ```bash
 curl -F "file=@small-meeting.wav" -F "language=en" -F "title=Meeting demo" http://127.0.0.1:8000/api/v1/meetings
@@ -151,4 +151,18 @@ SQLite schema v2有序迁移新增audio_jobs/normalized_audio，保留v1会议�
 
 ## 第7步：内部编排与显式模拟
 
-[完整对接与运行说明](meettrace_backend/pipeline/README.md)提供六阶段严格服务契约、原秒时间轴、内部全套版本/checkpoint、短事务owner/CAS fencing、完整转写bundle发布与摘要单独重试。明确模拟CLI默认使用独立Dataset/demo DB/storage和新建合成音频，先登记demo provenance再真实解码；is_demo=true且mock-*版本/文本。正常HTTP上传保持is_demo=false、queued/vad；无模型lifespan runner，health.processing_ready=false。19公共schema/config/样例不变；HTTP summary/retry/export未增加。上文第3–6步段落为历史实现边界，当前内部pipeline能力以第7步说明为准。
+[完整对接与运行说明](meettrace_backend/pipeline/README.md)提供六阶段严格服务契约、原秒时间轴、内部全套版本/checkpoint、短事务owner/CAS fencing、完整转写bundle发布与摘要单独重试。明确模拟CLI默认使用独立Dataset/demo DB/storage和新建合成音频，先登记demo provenance再真实解码；is_demo=true且mock-*版本/文本。正常HTTP上传保持is_demo=false、queued/vad；无模型lifespan runner，health.processing_ready=false。19公共schema/config/样例不变；当时HTTP summary/retry/export未增加，摘要retry见下节。上文第3–6步段落为历史实现边界，当前内部pipeline能力以第7步说明为准。
+
+## HTTP 摘要重试
+
+`POST /api/v1/meetings/{meeting_id}/summary/retry` 由 `summary_retry.SummaryRetries` 处理：请求内通过 `Pipeline.claim_summary` 同步校验并取得任务，`Pipeline.finish_summary` 在非 daemon 后台线程运行；CLI 的 `retry_summary` 仍是两者的同步组合，行为不变。lifespan 关停时先协作取消并等待摘要线程，再关闭音频 runner 和数据库。错误码与请求限制见[接口契约](../../Miscellaneous/API_CONTRACT.md)末节。
+
+普通启动没有摘要服务，重试返回 409 result_not_ready。用模拟摘要在本地联调时显式开启，DB/storage 必须是独立的非默认路径：
+
+```powershell
+$env:MEETTRACE_DATABASE_PATH='Dataset/demo/meettrace.sqlite3'
+$env:MEETTRACE_STORAGE_PATH='Dataset/demo/meetings'
+python SystemCode/backend/run.py --port 8000 --demo-services
+```
+
+`create_app(summary_services=...)` 是接入真实摘要服务的位置；模拟 Services 只处理带 demo provenance 的会议。

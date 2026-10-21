@@ -13,6 +13,7 @@ from .meetings import meetings_router
 from .uploads import UploadLimits
 from .persistence import Database, Repository, FileStore
 from .audio.runner import AudioRunner
+from .summary_retry import SummaryRetries
 
 # Preserve only headers whose meaning survives replacement of an error body.
 # Entity metadata, framing/hop-by-hop and arbitrary extension headers are dropped.
@@ -40,7 +41,8 @@ def error_response(request, status_code, code, message, headers=None):
     return JSONResponse(error.model_dump(mode="json"), status_code=status_code, headers=headers)
 
 
-def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: UploadLimits | None = None, _audio_enabled: bool = True, _audio_timeout: float = 120.0) -> FastAPI:
+def create_app(settings: RuntimeSettings | None = None, *, summary_services=None, _upload_limits: UploadLimits | None = None, _audio_enabled: bool = True, _audio_timeout: float = 120.0) -> FastAPI:
+    """summary_services: explicit pipeline Services for HTTP summary retry; None in normal serving."""
     runtime = settings if settings is not None else RuntimeSettings.from_environment()
     config = runtime.public_config()  # fail explicitly before serving or allocating resources
     database_path, storage_path = runtime.persistence_paths()
@@ -60,6 +62,7 @@ def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: Uploa
         app.state.repository = repository
         app.state.files = files
         runner=None
+        retries=None
         try:
             try:
                 runner=AudioRunner(repository,files,app.state.request_logger,timeout=_audio_timeout) if _audio_enabled else None
@@ -67,11 +70,17 @@ def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: Uploa
                 if runner is not None:runner.start()
             except Exception:
                 raise StartupConfigurationError('Audio preparation startup failed; check decoder and workspace.') from None
+            retries=SummaryRetries(repository,runner,summary_services)
+            app.state.summary_retries=retries
             yield
         finally:
             try:
-                if runner is not None:runner.close()
-            finally:database.close()
+                # Stop summary work first: it reads normalized audio through the runner.
+                if retries is not None:retries.close()
+            finally:
+                try:
+                    if runner is not None:runner.close()
+                finally:database.close()
 
     app = FoundationApp(title="MeetTrace", version="1.1.0", debug=False, lifespan=lifespan,
                         description="Meeting upload and saved-result queries are available. Audio preparation is asynchronous; model stages are not implemented.",
@@ -79,6 +88,7 @@ def create_app(settings: RuntimeSettings | None = None, *, _upload_limits: Uploa
     app.state.upload_limits = _upload_limits if _upload_limits is not None else UploadLimits(file_bytes=config.audio.max_upload_bytes)
     app.add_exception_handler(ApiError,api_error_handler)
     app.state.audio_runner = None
+    app.state.summary_retries = None
     app.state.database = None
     app.state.public_config = config
     app.state.runtime_settings = runtime

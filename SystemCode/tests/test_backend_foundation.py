@@ -47,7 +47,7 @@ def test_health_only_claims_foundation_available(client):
 def test_docs_and_actual_openapi(client):
     assert client.get('/docs').status_code == 200
     schema = client.get('/openapi.json').json()
-    assert set(schema['paths']) == {'/api/v1/health','/api/v1/meetings','/api/v1/meetings/{meeting_id}','/api/v1/meetings/{meeting_id}/status','/api/v1/meetings/{meeting_id}/transcript','/api/v1/meetings/{meeting_id}/summary','/api/v1/meetings/{meeting_id}/audio'}
+    assert set(schema['paths']) == {'/api/v1/health','/api/v1/meetings','/api/v1/meetings/{meeting_id}','/api/v1/meetings/{meeting_id}/status','/api/v1/meetings/{meeting_id}/transcript','/api/v1/meetings/{meeting_id}/summary','/api/v1/meetings/{meeting_id}/summary/retry','/api/v1/meetings/{meeting_id}/audio'}
     assert schema['info']['version'] == '1.1.0'
     responses = schema['paths']['/api/v1/health']['get']['responses']
     assert responses['200']['content']['application/json']['schema']['$ref'].endswith('HealthResponse')

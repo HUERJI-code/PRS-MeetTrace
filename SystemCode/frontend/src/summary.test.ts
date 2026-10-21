@@ -26,6 +26,10 @@ describe('retryErrorMessage', () => {
     expect(retryErrorMessage(new ApiError('invalid_request', 'Not Found', 404))).toMatch(/not available on this server/);
   });
 
+  it('explains a server without a summary service', () => {
+    expect(retryErrorMessage(new ApiError('result_not_ready', 'x', 409))).toMatch(/not connected on this server/);
+  });
+
   it('uses the contract message otherwise', () => {
     expect(retryErrorMessage(new ApiError('version_conflict', 'x', 409))).toMatch(/transcript changed/);
   });

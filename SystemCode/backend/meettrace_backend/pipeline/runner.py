@@ -188,13 +188,25 @@ class Pipeline:
         return summary
 
     def retry_summary(self, meeting_id, transcript_revision, *, request_key):
+        claimed = self.claim_summary(meeting_id, transcript_revision, request_key=request_key)
+        return self.repo.get_status(meeting_id) if claimed is None else self.finish_summary(*claimed)
+
+    def claim_summary(self, meeting_id, transcript_revision, *, request_key):
+        """Validate and own a summary-only retry; None when this key already completed.
+
+        Separate from finish_summary so the HTTP route can report conflicts
+        synchronously and run the summary service in the background.
+        """
         TypeAdapter(Revision).validate_python(transcript_revision, strict=True)
         recording, fingerprint = self._input(meeting_id)
         # Retry is bound to the selected transcript, not to ASR/VAD implementations.
         versions = json.dumps({'summary': self.versions.summary}, sort_keys=True)
         job, token = self.store.claim(meeting_id, request_key, 'summary', fingerprint, versions, transcript_revision)
-        if token is None:
-            return self.repo.get_status(meeting_id)
+        return None if token is None else (job, token, recording)
+
+    def finish_summary(self, job, token, recording):
+        meeting_id = job['meeting_id']
+        transcript_revision = job['expected_transcript']
         context = Context(self.stop, time.monotonic() + self.timeout)
         try:
             context.check()
