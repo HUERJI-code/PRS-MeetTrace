@@ -2,37 +2,20 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import type { MeetingListItem, ProcessingStatus } from '../api/contracts';
+import type { MeetingListItem } from '../api/contracts';
+import { V, health, item, json, route } from '../test/fixtures';
 import MeetingsPage, { PAGE_SIZE } from './MeetingsPage';
 
-const V = { contract_version: '1.0.0', result_schema_version: '1.0.0' } as const;
-
-function status(meetingId: string, patch: Partial<ProcessingStatus> = {}): ProcessingStatus {
-  return { ...V, meeting_id: meetingId, stage: 'vad', status: 'queued', summary_status: 'not_started',
-           transcript_revision: null, summary_revision: null, progress_percent: null, error: null, ...patch };
-}
-
-function item(n: number, patch: Partial<ProcessingStatus> = {}): MeetingListItem {
-  return { ...V, meeting_id: `m${n}`, title: `Meeting ${n}`, processing: status(`m${n}`, patch) };
-}
-
-function health(ready: boolean) {
-  const cap = { state: 'ready', detail: 'ok' };
-  return { ...V, service: 'MeetTrace', status: 'ok', backend: 'ready', processing_ready: ready,
-           capabilities: { database: cap, audio: cap, vad: cap, asr: cap, speaker: cap, summary: cap } };
-}
-
-/** Routes fetch by path: health and paginated meeting lists. */
 function server(items: MeetingListItem[], ready = false) {
-  const fetchMock = vi.fn(async (url: string) => {
-    if (url.endsWith('/health')) return new Response(JSON.stringify(health(ready)));
-    const query = new URL(url, 'http://x').searchParams;
-    const offset = Number(query.get('offset'));
-    const limit = Number(query.get('limit'));
-    return new Response(JSON.stringify({ ...V, items: items.slice(offset, offset + limit), total: items.length, offset, limit }));
+  return route({
+    '/health': () => json(health(ready)),
+    '/meetings': (url) => {
+      const query = new URL(url, 'http://x').searchParams;
+      const offset = Number(query.get('offset'));
+      const limit = Number(query.get('limit'));
+      return json({ ...V, items: items.slice(offset, offset + limit), total: items.length, offset, limit });
+    },
   });
-  vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
 }
 
 function renderPage() {
@@ -43,10 +26,11 @@ describe('MeetingsPage', () => {
   it('lists meetings with status, stage detail and links', async () => {
     server([item(1), item(2, { status: 'partial_success', stage: 'summary' }), item(3, { status: 'failed', stage: 'audio' })]);
     renderPage();
-    const list = await screen.findByRole('list');
-    const rows = within(list).getAllByRole('listitem');
+    const list = await screen.findByRole('list', { name: 'Meetings' });
+    const rows = within(list).getAllByRole('link');
     expect(rows).toHaveLength(3);
-    expect(within(rows[0]!).getByRole('link', { name: 'Meeting 1' })).toHaveAttribute('href', '/meetings/m1');
+    expect(rows[0]).toHaveAttribute('href', '/meetings/m1');
+    expect(rows[0]).toHaveTextContent('Meeting 1');
     expect(rows[0]).toHaveTextContent('Queued');
     expect(rows[0]).toHaveTextContent('Waiting for speech detection');
     expect(rows[1]).toHaveTextContent('Transcript ready; summary failed');
@@ -56,15 +40,15 @@ describe('MeetingsPage', () => {
   it('warns while speech processing is not connected', async () => {
     server([], false);
     renderPage();
-    expect(await screen.findByRole('status')).toHaveTextContent('not connected');
-    expect(await screen.findByText(/No meetings yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/Speech processing is not connected/)).toBeInTheDocument();
+    expect(await screen.findByText('No meetings yet')).toBeInTheDocument();
   });
 
   it('hides the warning when processing is ready', async () => {
     server([item(1)], true);
     renderPage();
-    await screen.findByRole('list');
-    expect(screen.queryByRole('status')).toBeNull();
+    await screen.findByRole('list', { name: 'Meetings' });
+    expect(screen.queryByText(/Speech processing is not connected/)).toBeNull();
   });
 
   it('pages through the list', async () => {
@@ -75,7 +59,7 @@ describe('MeetingsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText(`${PAGE_SIZE + 1}–${PAGE_SIZE + 3} of ${PAGE_SIZE + 3}`)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
-    expect(fetchMock.mock.calls.some(([url]) => url.includes(`offset=${PAGE_SIZE}`))).toBe(true);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes(`offset=${PAGE_SIZE}`))).toBe(true);
   });
 
   it('shows a readable error when the server is unreachable', async () => {

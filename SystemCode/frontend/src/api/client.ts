@@ -59,28 +59,62 @@ function isErrorResponse(value: unknown): value is ErrorResponse {
     && typeof (value as ErrorResponse).message === 'string';
 }
 
+/** Shared by fetch and XHR: parse a finished response or throw the matching ApiError. */
+function parse<T>(status: number, text: string, headerId: string | null): T {
+  const ok = status >= 200 && status < 300;
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new ApiError(ok ? 'invalid_response' : 'internal_error',
+      ok ? MESSAGES.invalid_response : MESSAGES.internal_error, status, null, headerId);
+  }
+  if (!ok) {
+    if (isErrorResponse(body)) {
+      throw new ApiError(body.code, body.message, status, body.details, body.request_id ?? headerId);
+    }
+    throw new ApiError('internal_error', MESSAGES.internal_error, status, null, headerId);
+  }
+  return body as T;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
+  let text: string;
   try {
     response = await fetch(API_PREFIX + path, { ...init, headers: { Accept: 'application/json', ...init?.headers } });
+    text = await response.text();
   } catch {
     throw new ApiError('network_error', MESSAGES.network_error, null);
   }
-  const headerId = response.headers.get('X-Request-ID');
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    throw new ApiError(response.ok ? 'invalid_response' : 'internal_error',
-      response.ok ? MESSAGES.invalid_response : MESSAGES.internal_error, response.status, null, headerId);
-  }
-  if (!response.ok) {
-    if (isErrorResponse(body)) {
-      throw new ApiError(body.code, body.message, response.status, body.details, body.request_id ?? headerId);
-    }
-    throw new ApiError('internal_error', MESSAGES.internal_error, response.status, null, headerId);
-  }
-  return body as T;
+  return parse<T>(response.status, text, response.headers.get('X-Request-ID'));
+}
+
+/** Fraction of request bytes sent, 0..1; reported only when the browser can measure it. */
+export type UploadProgress = (fraction: number) => void;
+
+function upload(file: File, title?: string, onProgress?: UploadProgress): Promise<AcceptedResponse> {
+  const form = new FormData();
+  form.append('file', file);
+  if (title !== undefined && title.trim()) form.append('title', title.trim());
+  // XHR rather than fetch: only XHR exposes measured upload progress.
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_PREFIX}/meetings`);
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) onProgress?.(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      try {
+        resolve(parse<AcceptedResponse>(xhr.status, xhr.responseText, xhr.getResponseHeader('X-Request-ID')));
+      } catch (error) {
+        reject(error);
+      }
+    };
+    xhr.onerror = () => reject(new ApiError('network_error', MESSAGES.network_error, null));
+    xhr.send(form);
+  });
 }
 
 const id = (meetingId: string) => encodeURIComponent(meetingId);
@@ -93,10 +127,5 @@ export const api = {
   status: (meetingId: string) => request<ProcessingStatus>(`/meetings/${id(meetingId)}/status`),
   transcript: (meetingId: string) => request<TranscriptResult>(`/meetings/${id(meetingId)}/transcript`),
   summary: (meetingId: string) => request<SummaryResult>(`/meetings/${id(meetingId)}/summary`),
-  upload: (file: File, title?: string) => {
-    const form = new FormData();
-    form.append('file', file);
-    if (title !== undefined && title.trim()) form.append('title', title.trim());
-    return request<AcceptedResponse>('/meetings', { method: 'POST', body: form });
-  },
+  upload,
 };

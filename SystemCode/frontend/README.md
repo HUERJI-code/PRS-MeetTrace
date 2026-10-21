@@ -41,3 +41,9 @@ python SystemCode/backend/run.py --port 8000
 ```
 
 Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览器访问 `http://localhost:5173`。
+
+## 设计规范
+
+全站只用一套设计 token（`src/styles.css` 的 `:root`，含深色模式）：中性色、单一靛蓝强调色、柔和的状态色（success/warning/danger/info）、统一圆角/阴影/间距和本地打包的 Inter 字体。页面只用 `src/ui` 的共享组件（Button、Card、Badge、Banner、EmptyState、PageHeader、FadeIn）并只写布局，不自定颜色。图标统一用 lucide-react；动效只用 `FadeIn` 的短淡入，系统开启"减少动态效果"时自动关闭。新页面沿用这些组件，保持风格一致。
+
+上传进度来自浏览器实测的已发送字节；处理阶段不显示百分比（后端未测量），只显示阶段列表与状态。

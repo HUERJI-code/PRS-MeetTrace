@@ -55,6 +55,7 @@ submission-dist/
 .DS_Store
 Thumbs.db
 .idea/
+.run/
 .vscode/
 *.log
 
