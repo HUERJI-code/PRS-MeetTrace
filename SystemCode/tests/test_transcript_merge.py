@@ -58,10 +58,45 @@ def summary(result):
 def test_speaker_change_splits_segments_with_word_times(tmp_path):
     w = words(('hello', 1.0, 1.4), ('there', 1.5, 1.9), ('hi', 2.2, 2.5), ('back', 2.6, 3.0))
     s = speakers(('spk-1', 0.5, 2.0), ('spk-2', 2.0, 3.5))
-    result = merge(tmp_path, w, s)
+    result = merge(tmp_path, w, s, MergeConfig(change_review_sec=0.0))
     assert summary(result) == [('hello there', 'spk-1', 1.0, 1.9, False), ('hi back', 'spk-2', 2.2, 3.0, False)]
     assert [g.segment_id for g in result.segments] == ['seg-r1-00001', 'seg-r1-00002']
-    assert result.speakers == s.speakers and result.model_version == 'merge-overlap-v1'
+    assert result.speakers == s.speakers and result.model_version == 'merge-change-v2'
+
+
+def test_words_near_a_speaker_change_need_review(tmp_path):
+    # Change point at 2.0 s: 'there' ends 0.1 s before it, 'hi' starts 0.2 s after it.
+    w = words(('hello', 1.0, 1.4), ('there', 1.5, 1.9), ('hi', 2.2, 2.5), ('back', 2.6, 3.0))
+    s = speakers(('spk-1', 0.5, 2.0), ('spk-2', 2.0, 3.5))
+    result = merge(tmp_path, w, s)
+    assert summary(result) == [('hello', 'spk-1', 1.0, 1.4, False), ('there', 'spk-1', 1.5, 1.9, True),
+                               ('hi', 'spk-2', 2.2, 2.5, True), ('back', 'spk-2', 2.6, 3.0, False)]
+    flagged = [g for g in result.segments if g.needs_review]
+    assert all(g.uncertain and not g.overlap for g in flagged)
+
+
+def test_change_point_sits_midway_across_a_pause(tmp_path):
+    # Speaker 1 ends at 2.0, speaker 2 starts at 2.4: the change point is 2.2 s. 'b' and 'c' are
+    # 0.42 s from the other speaker's interval edge but within 0.25 s of the midpoint.
+    w = words(('a', 1.0, 1.6), ('b', 1.7, 1.98), ('c', 2.42, 2.7), ('d', 3.0, 3.3))
+    s = speakers(('spk-1', 0.5, 2.0), ('spk-2', 2.4, 4.5))
+    result = merge(tmp_path, w, s)
+    assert [(g.text, g.needs_review) for g in result.segments] == [('a', False), ('b', True), ('c', True), ('d', False)]
+
+
+def test_same_speaker_boundaries_and_unknown_spans_are_not_changes(tmp_path):
+    # Interval splits inside one speaker (e.g. an uncertain stretch) and unlabelled gaps are not speaker changes.
+    w = words(('one', 1.8, 1.95), ('two', 2.05, 2.3), ('three', 4.0, 4.3))
+    s = speakers(('spk-1', 0.5, 2.0), ('spk-1', 2.0, 3.0), (None, 3.0, 3.5), ('spk-1', 3.5, 5.0))
+    result = merge(tmp_path, w, s)
+    assert [(g.text, g.needs_review) for g in result.segments] == [('one two', False), ('three', False)]
+
+
+def test_change_review_config_is_validated():
+    with pytest.raises(ValueError):
+        MergeConfig(change_review_sec=-0.1)
+    with pytest.raises(ValueError):
+        MergeConfig(change_review_sec=float('nan'))
 
 
 def test_failed_word_is_isolated_untimed_and_inherits_agreeing_neighbours(tmp_path):

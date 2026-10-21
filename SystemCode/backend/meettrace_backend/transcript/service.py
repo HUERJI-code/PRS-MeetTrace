@@ -10,7 +10,7 @@ VERSION = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$')
 class TranscriptMergeService:
     """Implements pipeline TranscriptService. Keeps word identity, order, text and timing."""
 
-    def __init__(self, config: MergeConfig = MergeConfig(), version: str = 'merge-overlap-v1'):
+    def __init__(self, config: MergeConfig = MergeConfig(), version: str = 'merge-change-v2'):
         if not VERSION.fullmatch(version) or version.startswith('mock-'):
             raise ValueError('invalid or reserved transcript service version')
         self.config, self.version = config, version
