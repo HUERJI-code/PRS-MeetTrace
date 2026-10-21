@@ -57,7 +57,7 @@ AMI Scenario-only开发子集及Array1-01单远场通道已冻结：train ES2002
 
 新增A/B/C六服务严格内部契约、显式同步编排、阶段状态/安全结构化事件、全套模型版本与checkpoint、token/PID创建身份及双revision CAS。VAD→ASR→alignment→speaker→transcript→summary按预测输入执行，不读取AMI reference/真实人数；WordTimeline/转写bundle同事务发布，摘要失败保留转写，单独retry不重跑前阶段。schema3有序迁移保留v1/v2数据与历史；失败rollback、旧owner/旧摘要fencing及版本更新均有行为回归。
 
-显式CLI创建新的原创合成WAV并真实解码后运行mock-*服务，独立默认Dataset/demo DB/storage，demo provenance与meeting/original同事务登记，AudioRecord.is_demo首次保存后不改写。success/silence/processing-failure/summary-failure均可由同一现有后端查询；静音不调用下游模型或摘要。正常HTTP上传仍is_demo=false并停queued/vad，health.processing_ready=false、真实模型not_implemented。内部与CLI摘要retry已实现；HTTP摘要retry已注册（无摘要服务时409，`--demo-services`显式接模拟），HTTP export仍未实现。
+显式CLI创建新的原创合成WAV并真实解码后运行mock-*服务，独立默认Dataset/demo DB/storage，demo provenance与meeting/original同事务登记，AudioRecord.is_demo首次保存后不改写。success/silence/processing-failure/summary-failure均可由同一现有后端查询；静音不调用下游模型或摘要。正常HTTP上传仍is_demo=false并停queued/vad，health.processing_ready=false、真实模型not_implemented。内部与CLI摘要retry已实现；HTTP摘要retry已注册（无摘要服务时409，`--demo-services`显式接模拟），HTTP JSON/TXT导出已实现（按版本从不可变历史渲染）。
 
 真实跨cwd CLI→已有run.py→HTTP/Range→停服→retry→重启查询纳入测试，模型/权重/Whisper baseline/WER/真实对齐或合并算法/LLM/前端/导出/数据下载与训练均未执行。同步适配器采用协作式120秒deadline，不能硬终止任意Python callback；详细恢复/集成限制见[编排说明](../SystemCode/backend/meettrace_backend/pipeline/README.md)。本地与远程CI/合并证据以本次PR及交付记录为准。
 
