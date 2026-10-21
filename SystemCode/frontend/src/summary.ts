@@ -18,8 +18,12 @@ export function summaryState(processing: ProcessingStatus): SummaryState {
   }
 }
 
-/** The retry route is planned in the contract; a server without it answers with the base 404. */
+/**
+ * A server with no summary service answers 409 result_not_ready to a retry of an existing transcript;
+ * an older server without the route answers with the base 404.
+ */
 export function retryErrorMessage(error: ApiError): string {
+  if (error.status === 409 && error.code === 'result_not_ready') return 'Summary generation is not connected on this server yet.';
   if (error.status === 404 && error.code === 'invalid_request') return 'Summary retry is not available on this server yet.';
   return describeError(error.code);
 }

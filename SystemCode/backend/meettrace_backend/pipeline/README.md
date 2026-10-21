@@ -33,7 +33,7 @@ CLI JSON 给出 meeting_id 和 ProcessingStatus。原有 `/api/v1/meetings`、�
 .venv/Scripts/python.exe SystemCode/backend/run_pipeline_demo.py retry-summary RETURNED_ID --transcript-revision 1 --request-key retry-1
 ```
 
-只调用 summary；校验确切当前 transcript_revision、历史下一 summary_revision，成功后同 key 重复调用幂等，不重复推理。可在已有后端运行时执行，或停服后执行并重启查询。旧 transcript、变更输入/配置、被其他请求更新的 summary 和已有成功 summary 的新 retry 请求均冲突；失败后可同 key 重试同配置，或用新 key 明确选择新摘要配置。HTTP `/summary/retry` 仍未注册，保持已有路由范围。
+只调用 summary；校验确切当前 transcript_revision、历史下一 summary_revision，成功后同 key 重复调用幂等，不重复推理。可在已有后端运行时执行，或停服后执行并重启查询。旧 transcript、变更输入/配置、被其他请求更新的 summary 和已有成功 summary 的新 retry 请求均冲突；失败后可同 key 重试同配置，或用新 key 明确选择新摘要配置。HTTP `/summary/retry` 复用 `claim_summary`（请求内同步）与 `finish_summary`（后台），每次请求使用新 key，见[后端说明](../../README.md)的HTTP摘要重试。
 
 ## B/C 适配接口
 

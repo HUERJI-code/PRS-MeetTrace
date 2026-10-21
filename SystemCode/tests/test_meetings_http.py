@@ -295,13 +295,16 @@ def test_corrupt_file_and_corrupt_json_return_safe_500(client,app):
     assert client.get('/api/v1/meetings').status_code==500
 
 
-def test_openapi_routes_upload_schema_and_planned_routes_absent(client):
+def test_openapi_routes_upload_schema_retry_and_export_absent(client):
     schema=client.get('/openapi.json').json()
     post=schema['paths']['/api/v1/meetings']['post']
     body=post['requestBody']['content']['multipart/form-data']['schema']
     assert body['required']==['file'] and body['additionalProperties'] is False
     assert post['responses']['202']['content']['application/json']['schema']['$ref'].endswith('AcceptedResponse')
-    assert all('retry' not in path and 'export' not in path for path in schema['paths'])
+    assert all('export' not in path for path in schema['paths'])
+    retry=schema['paths']['/api/v1/meetings/{meeting_id}/summary/retry']['post']
+    assert retry['requestBody']['content']['application/json']['schema']['required']==['transcript_revision']
+    assert retry['responses']['202']['content']['application/json']['schema']['$ref'].endswith('AcceptedResponse')
 
 def test_audio_openapi_range_header_and_response_metadata(client):
     route=client.get('/openapi.json').json()['paths']['/api/v1/meetings/{meeting_id}/audio']['get']

@@ -3,17 +3,29 @@ import argparse
 import sys
 import uvicorn
 from meettrace_backend import create_app
-from meettrace_backend.settings import StartupConfigurationError
+from meettrace_backend.settings import RuntimeSettings, StartupConfigurationError
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Start the MeetTrace backend foundation on localhost.")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--demo-services", action="store_true",
+                        help="Attach MOCK summary services for HTTP summary retry of explicit demo meetings. "
+                             "Requires non-default MEETTRACE_DATABASE_PATH and MEETTRACE_STORAGE_PATH.")
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     try:
-        app = create_app()
+        settings = RuntimeSettings.from_environment()
+        services = None
+        if args.demo_services:
+            # Same refusal as the demo CLI: mock services never attach to production storage.
+            if set(settings.persistence_paths()) & set(RuntimeSettings().persistence_paths()):
+                raise StartupConfigurationError("--demo-services requires separate demo database and storage paths.")
+            from meettrace_backend.pipeline.demo import mock_services
+            services = mock_services()
+            print("MeetTrace: MOCK summary services attached for explicit demo meetings.", file=sys.stderr)
+        app = create_app(settings, summary_services=services)
     except StartupConfigurationError as exc:
         print(f"MeetTrace startup failed: {exc}", file=sys.stderr)
         return 1
