@@ -14,17 +14,19 @@ class DiarizationConfig:
     window_sec: float = 1.5
     hop_sec: float = 0.75
     min_window_sec: float = 0.5   # shorter speech gets no embedding of its own
-    min_speaker_sec: float = 3.0  # clusters owning less speech merge into the nearest cluster
+    min_speaker_sec: float = 150.0      # clusters owning less speech merge into the nearest cluster...
+    min_speaker_fraction: float = 0.10  # ...capped at this share of windowed speech for short recordings
     review_margin: float = 0.05   # best minus second centroid similarity below this needs review
     attach_gap_sec: float = 1.0   # windowless speech this close to a labelled span inherits it (uncertain)
 
     def __post_init__(self):
-        values = (self.threshold, self.window_sec, self.hop_sec, self.min_window_sec,
-                  self.min_speaker_sec, self.review_margin, self.attach_gap_sec)
+        values = (self.threshold, self.window_sec, self.hop_sec, self.min_window_sec, self.min_speaker_sec,
+                  self.min_speaker_fraction, self.review_margin, self.attach_gap_sec)
         if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
             raise ValueError('diarization configuration must be finite numbers')
         if not (0 < self.threshold < 2 and 0 < self.min_window_sec <= self.window_sec
                 and 0 < self.hop_sec <= self.window_sec and self.min_speaker_sec >= 0
+                and 0 <= self.min_speaker_fraction <= 1
                 and self.review_margin >= 0 and self.attach_gap_sec >= 0):
             raise ValueError('invalid diarization configuration')
 
@@ -93,11 +95,13 @@ def cluster(embeddings, durations, config):
     """Labels plus a needs-review flag per window; speaker count is the number of clusters."""
     embeddings = normalize(embeddings)
     labels = ahc(embeddings, config.threshold)
+    # Absolute floor tuned on 18-33 minute meetings; the fraction keeps short uploads from collapsing.
+    floor = min(config.min_speaker_sec, config.min_speaker_fraction * float(durations.sum()))
     while True:
         ids, cents = centroids(embeddings, labels)
         owned = {i: durations[labels == i].sum() for i in ids}
         small = min(ids, key=lambda i: (owned[i], i))
-        if len(ids) == 1 or owned[small] >= config.min_speaker_sec:
+        if len(ids) == 1 or owned[small] >= floor:
             break
         keep = [k for k, i in enumerate(ids) if i != small]
         moved = labels == small

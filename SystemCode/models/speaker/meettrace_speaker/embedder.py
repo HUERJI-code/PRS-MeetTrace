@@ -15,6 +15,20 @@ def load_lock():
     return json.loads(LOCK.read_text(encoding='utf8'))
 
 
+def selected_config():
+    """(DiarizationConfig, service version) frozen in model.lock.json."""
+    from meettrace_backend.diarization import DiarizationConfig
+    lock = load_lock()
+    return DiarizationConfig(**lock['diarization']), lock['version']
+
+
+def build_service(repository, device='cuda:0'):
+    """SpeakerDiarizationService for Services.speaker; register service.version in Versions.speaker."""
+    from meettrace_backend.diarization import SpeakerDiarizationService
+    config, version = selected_config()
+    return SpeakerDiarizationService(EcapaEmbedder.selected(repository, device), config, version)
+
+
 def verify_snapshot(directory, lock=None):
     lock = lock or load_lock()
     directory = secure_path(directory)
@@ -45,6 +59,14 @@ class EcapaEmbedder:
                 raise ValueError('fine-tuned speaker checkpoint SHA256 differs')
             self.encoder.mods.embedding_model.load_state_dict(load_file(str(checkpoint), device='cpu'), strict=True)
         self.encoder.mods.eval()
+
+    @classmethod
+    def selected(cls, repository, device='cuda:0'):
+        """The dev-selected fine-tuned encoder from model.lock.json, paths relative to the repository."""
+        lock = load_lock()
+        repository = Path(repository)
+        return cls(repository / lock['local_dir'], repository / lock['fine_tuned']['local_path'],
+                   lock['fine_tuned']['sha256'], device)
 
     def __call__(self, wavs):
         torch = self.torch
