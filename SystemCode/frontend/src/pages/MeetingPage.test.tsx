@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProcessingStatus } from '../api/contracts';
-import { V, audio, health, json, route, status } from '../test/fixtures';
+import { V, audio, health, json, route, status, transcript } from '../test/fixtures';
 import { POLL_DELAYS_MS } from '../status';
 import MeetingPage from './MeetingPage';
 
@@ -20,6 +20,7 @@ function server(statuses: ProcessingStatus[], { ready = true, detail = true } = 
   return route({
     '/health': () => json(health(ready)),
     '/status': () => json(statuses[Math.min(k++, statuses.length - 1)]),
+    '/transcript': () => json(transcript('m1')),
     '/meetings/m1': () => (detail
       ? json({ ...V, audio: audio('m1'), processing: statuses[0], transcript: null, summary: null })
       : json({ code: 'result_not_ready', message: 'not ready' }, { status: 409 })),
@@ -44,7 +45,7 @@ describe('MeetingPage', () => {
     await act(() => vi.advanceTimersByTimeAsync(POLL_DELAYS_MS[0]!));
     await act(() => vi.advanceTimersByTimeAsync(POLL_DELAYS_MS[0]!));
     expect(await screen.findByText('Completed', { selector: '.badge' })).toBeInTheDocument();
-    expect(screen.getByText('Transcript revision 1 is ready.')).toBeInTheDocument();
+    expect(await screen.findByText('Good morning, everyone.')).toBeInTheDocument();
     const calls = statusCalls(fetchMock);
     await act(() => vi.advanceTimersByTimeAsync(60_000));
     expect(statusCalls(fetchMock)).toBe(calls);
@@ -80,7 +81,34 @@ describe('MeetingPage', () => {
     server([status('m1', { stage: 'summary', status: 'partial_success', summary_status: 'failed', transcript_revision: 2 })]);
     renderPage();
     expect(await screen.findByText(/summary could not be generated/)).toBeInTheDocument();
-    expect(screen.getByText('Transcript revision 2 is ready.')).toBeInTheDocument();
+    expect(await screen.findByText('Good morning, everyone.')).toBeInTheDocument();
+  });
+
+  it('moves processing beside the transcript and fetches it once per revision', async () => {
+    const fetchMock = server([status('m1', { stage: 'done', status: 'completed', summary_status: 'completed',
+                                             transcript_revision: 1, summary_revision: 1 })]);
+    renderPage();
+    expect(await screen.findByRole('slider', { name: 'Seek' })).toBeInTheDocument();
+    expect(await screen.findByText('Good morning, everyone.')).toBeInTheDocument();
+    expect(document.querySelector('audio')).toHaveAttribute('src', '/api/v1/meetings/m1/audio');
+    expect(screen.getByRole('heading', { name: 'Processing' })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/transcript'))).toHaveLength(1);
+  });
+
+  it('retries a transcript request that failed', async () => {
+    let k = 0;
+    route({
+      '/health': () => json(health(true)),
+      '/status': () => json(status('m1', { stage: 'done', status: 'completed', transcript_revision: 1, summary_revision: 1 })),
+      '/transcript': () => (k++ === 0
+        ? json({ code: 'internal_error', message: 'boom' }, { status: 500 })
+        : json(transcript('m1'))),
+      '/meetings/m1': () => json({ ...V, audio: audio('m1'), processing: status('m1'), transcript: null, summary: null }),
+    });
+    renderPage();
+    expect(await screen.findByText('The server hit an unexpected error.')).toBeInTheDocument();
+    screen.getByRole('button', { name: 'Try again' }).click();
+    expect(await screen.findByText('Good morning, everyone.')).toBeInTheDocument();
   });
 
   it('explains a queue that waits for unconnected models', async () => {

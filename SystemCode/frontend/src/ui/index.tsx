@@ -22,10 +22,10 @@ export function Button({ variant = 'secondary', icon: Icon, className = '', chil
   );
 }
 
-export function Card({ title, actions, flush = false, children }:
-  { title?: ReactNode; actions?: ReactNode; flush?: boolean; children: ReactNode }) {
+export function Card({ title, actions, flush = false, className = '', label, children }:
+  { title?: ReactNode; actions?: ReactNode; flush?: boolean; className?: string; label?: string; children: ReactNode }) {
   return (
-    <section className={`card ${flush ? 'card-flush' : ''}`.trim()}>
+    <section className={`card ${flush ? 'card-flush' : ''} ${className}`.replace(/\s+/g, ' ').trim()} aria-label={label}>
       {(title || actions) && (
         <div className="card-header">
           {title && <h2>{title}</h2>}

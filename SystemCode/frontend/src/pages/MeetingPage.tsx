@@ -5,8 +5,9 @@ import { ApiError, api, describeError } from '../api/client';
 import type { AudioRecord, ProcessingStatus } from '../api/contracts';
 import StageList from '../components/StageList';
 import StatusBadge from '../components/StatusBadge';
+import TranscriptPanel from '../components/TranscriptPanel';
 import { formatBytes, formatTime } from '../format';
-import { asApiError, useHealth } from '../hooks';
+import { asApiError, useHealth, useTranscript } from '../hooks';
 import { POLL_DELAYS_MS, isActive } from '../status';
 import { Badge, Banner, Card, EmptyState, FadeIn, PageHeader, Spinner } from '../ui';
 
@@ -87,6 +88,7 @@ export default function MeetingPage() {
   const { meetingId = '' } = useParams();
   const { status, error } = useStatusPolling(meetingId);
   const record = useAudioRecord(meetingId, status);
+  const transcript = useTranscript(meetingId, status?.transcript_revision ?? null);
   const health = useHealth();
 
   if (error?.code === 'meeting_not_found') {
@@ -109,6 +111,13 @@ export default function MeetingPage() {
   const waitingForModels = status.status === 'queued' && status.stage === 'vad'
     && health.state === 'ready' && !health.value.processing_ready;
 
+  // Once a transcript exists it takes the main column and processing moves to the side.
+  const processing = (
+    <Card title="Processing" actions={isActive(status) && <span className="subtle">Updates automatically</span>}>
+      <StageList processing={status} />
+    </Card>
+  );
+
   return (
     <FadeIn>
       <Link to="/" className="subtle"><ArrowLeft size={14} aria-hidden /> All meetings</Link>
@@ -128,16 +137,12 @@ export default function MeetingPage() {
       )}
       <div className="layout-2">
         <div className="stack">
-          <Card title="Processing" actions={isActive(status) && <span className="subtle">Updates automatically</span>}>
-            <StageList processing={status} />
-          </Card>
-          {status.transcript_revision !== null && (
-            <Card title="Transcript">
-              <p className="subtle">Transcript revision {status.transcript_revision} is ready.</p>
-            </Card>
-          )}
+          {transcript.load ? <TranscriptPanel load={transcript.load} record={record} onRetry={transcript.reload} /> : processing}
         </div>
-        <RecordingCard record={record} />
+        <div className="stack">
+          {transcript.load && processing}
+          <RecordingCard record={record} />
+        </div>
       </div>
     </FadeIn>
   );
