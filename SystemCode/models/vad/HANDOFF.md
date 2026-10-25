@@ -94,3 +94,7 @@ python -m pytest SystemCode/tests/test_vad_service.py SystemCode/tests/test_vad_
 100 项离线测试通过；CI 用原创 PCM 和合成权重，无需下载真实权重。
 真实权重导出、四场 dev 区间一致性和 CLI 已单独本地验证，记录保留在 ignored Dataset。
 原有 macOS 音频 HTTP worker 兼容性问题不在本次修改范围，不能宣称全量端到端验证通过。
+
+## 实验候选权重（用户授权共享）
+
+TCN 与 CNN+GRU 的最佳权重、网络定义、CPU/CUDA 加载与独立推理入口已提供，见 [candidates 使用说明](candidates/README.md)。它们可以用于组员推理或继续训练，尚未替换上述生产 CNN 适配器。

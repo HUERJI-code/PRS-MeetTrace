@@ -10,7 +10,7 @@
 
 ## 1. 开始前从 C 获取什么
 
-Git 不包含实验脚本、权重和数据。C 需单独共享以下本地研究材料，组员保持同样的仓库相对路径：
+更新：TCN/CRNN 最佳权重与可训练网络定义已获授权随 Git 提供，见 [候选模型使用说明](../SystemCode/models/vad/candidates/README.md)。组员可直接加载做推理或继续训练，不必另等原 `.pt` 文件。完整训练驱动、数据和逐轮记录仍不在 Git 中；复现原训练时需以下本地研究材料，保持同样的仓库相对路径：
 
 - `SystemCode/experiments/vad/train_local_v2.py`：固定特征、数据读取、训练与评分逻辑。
 - `SystemCode/experiments/vad/compare_context.py`：TCN/CRNN 结构与CPU实验入口。
