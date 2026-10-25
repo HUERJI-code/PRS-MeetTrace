@@ -39,10 +39,11 @@ speaker = build_service(REPOSITORY, device='cuda:0')   # SpeakerDiarizationServi
 # Services(versions=Versions(..., speaker=speaker.version, ...), speaker=speaker, ...)
 ```
 
-需要把 `SystemCode/backend`、`SystemCode/data`、`SystemCode/models/speaker` 加入 import path（pytest 已配置）。服务输入只有 `Recording` 与预测 `SpeechIntervals`，输出原录音秒时间轴上的 `SpeakerTimeline`，版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10`，不得以 `mock-` 开头。循环内调用 `context.check()` 支持协作式取消。
+需要把 `SystemCode/backend`、`SystemCode/data`、`SystemCode/models/speaker` 加入 import path（pytest 已配置）。服务输入只有 `Recording` 与预测 `SpeechIntervals`，输出原录音秒时间轴上的 `SpeakerTimeline`，版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10-vad0.5`，不得以 `mock-` 开头。循环内调用 `context.check()` 支持协作式取消。
 
 处理规则：
 
+- 输入区间先丢弃短于 0.5 s（`min_speech_sec`）的片段：C 的帧级 VAD 不做平滑，短碎片多为误检。停顿连接 `bridge_gap_sec` 保留为 0（理由见下文）。
 - 窗口 1.5 s、步长 0.75 s，仅在语音区间内切；末窗右对齐覆盖尾部。短于 0.5 s 的区间不单独嵌入。
 - AHC 余弦距离阈值 0.80；拥有语音少于 min(150 s, 窗口语音总长 10%) 的簇并入最近簇，人数即剩余簇数。10% 上限防止短录音中的真实说话人被 150 s 绝对下限合并。
 - 每个窗口归最近质心；最近与次近质心相似度差 < 0.05 标 `uncertain`。无窗口短区间在 1 s 内继承相邻说话人并标 `uncertain`，否则 `speaker_id=null`。两者都 `needs_review=true`。
@@ -80,8 +81,8 @@ transcript = TranscriptMergeService()
 
 - 训练集只有 8 名说话人，微调主要适应 AMI 远场声学；dev/test 各 4 人，零点几个百分点的差异统计上不稳。
 - 150 s 下限按 18–33 分钟会议调出；发言很少的参与者可能被合并（ES2011a 少估 1 人）。
-- 预测 VAD 的误检/漏检会直接传给本模块；端到端 DER 与人数尚未测得。
-- 词级归属组件检查（dev，AMI 参考词时间 + 参考 VAD）准确率约 83–86%。`merge-change-v2` 标记约 17–23% 的词为需复核，覆盖 53–70% 的归属错误（v1 为 9–14% / 31–49%），其余错误主要是重叠语音中被单标签系统归给主说话人的词；复核状态变化会切分片段，片段数约增加 1/4。实际 ASR/CTC 词时间与预测 VAD 下需重测。
+- 预测 VAD 的误检/漏检会直接传给本模块：接入 C 的 VAD 后 DER 约为参考 VAD 的 1.8 倍，见下文。
+- 词级归属组件检查（dev，AMI 参考词时间 + 参考 VAD）准确率约 83–86%。`merge-change-v2` 标记约 17–23% 的词为需复核，覆盖 53–70% 的归属错误（v1 为 9–14% / 31–49%），其余错误主要是重叠语音中被单标签系统归给主说话人的词；复核状态变化会切分片段，片段数约增加 1/4。实际 ASR/CTC 词时间与预测 VAD 下的词级归属尚未测。
 
 ## 复核标记选择（dev，组件实验）
 
@@ -95,3 +96,20 @@ transcript = TranscriptMergeService()
 | 仅放宽 margin 到 0.15 | 31.6% | 71.2% | 33.7% |
 
 选定方案在 4 场会议上精确度均 ≥42%，覆盖率 53–70%；加话轮规则的方案有一场低于 40%，且多一个只在 4 场会议上拟合的参数，未采用。`review_margin` 不变，说话人模型配置与版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10` 不变，只有合并版本升为 `merge-change-v2`。归属错误中约 84% 位于参考标注的重叠语音内，需要重叠检测才能进一步降低。
+
+## 预测 VAD 输入整理（dev，组件实验）
+
+语音输入换成 C 的 `vad-tinycnn-v2-e6-t0.15-zero-v1`（`SystemCode/models/vad/bundle/runtime.npz`），说话人模型与聚类参数不变，test 未使用。直接输入时每场 1300–2300 个区间，短于 0.5 s 的片段无法嵌入，只能继承相邻说话人或为 `speaker_id=null`，需复核片段占 71%。
+
+在 dev 上扫描停顿连接 0–1 s 和最短片段 0–3 s 两个参数：
+
+| 输入 | DER（collar 0.25 s） | 漏检 / 误检 / 混淆 | DER（collar 0，跳过重叠） | 片段数 | 需复核 | 估计人数 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 参考 VAD | 16.98% | 11.53 / 0.00 / 5.45 | 8.13% | 1699 | 32% | 3, 4, 4, 4 |
+| 预测 VAD，直接输入 | 34.02% | 19.10 / 10.13 / 4.79 | 30.81% | 6959 | 71% | 4, 4, 4, 4 |
+| 预测 VAD，连接 ≤0.5 s 停顿 | 35.56% | 13.30 / 16.24 / 6.02 | 33.41% | 2331 | 34% | 4, 4, 5, 5 |
+| **预测 VAD，丢弃 <0.5 s（选定）** | **30.99%** | 21.95 / 4.90 / 4.14 | **26.90%** | 2494 | 21% | 4, 4, 4, 4 |
+
+- 连接停顿减少的漏检少于增加的误检，跨切换点的窗口也提高了混淆，连接 ≥0.3 s 时开始多估人数，因此不采用。
+- 丢弃短片段主要去掉误检；0.75 s 起漏检增长超过误检下降（1.0 s 时 32.86%，ES2011a 少估 1 人）。连接 0.1 s + 丢弃 0.75 s 为 30.83%，差距在 4 场会议上不显著，且多一个参数，未采用。
+- 参考 VAD 下选定规则几乎不改变结果（8.12% → 8.13%）。剩余差距来自 VAD 本身的漏检/误检，以及参考标注把话轮内短停顿也计为语音的口径差异；进一步改进需要 C 的 VAD 侧，或与 C 一起评估平滑。

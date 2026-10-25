@@ -6,7 +6,7 @@ import wave
 import numpy as np
 import pytest
 from meettrace_backend.diarization import DiarizationConfig, SpeakerDiarizationService
-from meettrace_backend.diarization.clustering import owned_spans, windows
+from meettrace_backend.diarization.clustering import condition, owned_spans, windows
 from meettrace_backend.pipeline.contracts import Cancelled, Context, Recording
 from meettrace_contracts import SpeakerTimeline, SpeechIntervals
 
@@ -117,6 +117,21 @@ def test_short_reply_near_speaker_inherits_label_with_review(tmp_path):
     reply = result.intervals[-1]
     assert (reply.start_sec, reply.end_sec) == (8.5, 8.8)
     assert reply.speaker_id == 'spk-1' and reply.uncertain and reply.needs_review
+
+
+def test_condition_bridges_short_pauses_and_drops_short_leftovers():
+    raw = [(1.0, 1.4), (1.6, 2.0), (2.1, 2.3), (5.0, 5.1), (8.0, 9.0)]
+    assert condition(raw, CONFIG) == raw
+    assert condition(raw, DiarizationConfig(threshold=0.5, bridge_gap_sec=0.2, min_speech_sec=0.3)) == [(1.0, 2.3), (8.0, 9.0)]
+
+
+def test_fragmented_vad_is_bridged_into_one_speaker_span(tmp_path):
+    rec = recording(tmp_path, 10.0, [(1, 7, 300)])
+    pieces = [(1 + k * 0.4, 1.3 + k * 0.4) for k in range(15)]
+    raw = service()(rec, speech(rec, pieces), context())
+    assert raw.speakers == [] and all(i.speaker_id is None for i in raw.intervals)
+    bridged = service(DiarizationConfig(threshold=0.5, min_speaker_sec=1.0, bridge_gap_sec=0.2))(rec, speech(rec, pieces), context())
+    assert [(i.start_sec, i.end_sec, i.speaker_id) for i in bridged.intervals] == [(1.0, 6.9, 'spk-1')]
 
 
 def test_tiny_cluster_merges_into_nearest_speaker(tmp_path):

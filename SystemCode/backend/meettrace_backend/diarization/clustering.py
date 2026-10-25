@@ -18,16 +18,20 @@ class DiarizationConfig:
     min_speaker_fraction: float = 0.10  # ...capped at this share of windowed speech for short recordings
     review_margin: float = 0.05   # best minus second centroid similarity below this needs review
     attach_gap_sec: float = 1.0   # windowless speech this close to a labelled span inherits it (uncertain)
+    bridge_gap_sec: float = 0.0   # predicted-VAD pauses up to this long are joined before windowing
+    min_speech_sec: float = 0.0   # joined speech shorter than this is dropped as a likely false alarm
 
     def __post_init__(self):
         values = (self.threshold, self.window_sec, self.hop_sec, self.min_window_sec, self.min_speaker_sec,
-                  self.min_speaker_fraction, self.review_margin, self.attach_gap_sec)
+                  self.min_speaker_fraction, self.review_margin, self.attach_gap_sec, self.bridge_gap_sec,
+                  self.min_speech_sec)
         if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
             raise ValueError('diarization configuration must be finite numbers')
         if not (0 < self.threshold < 2 and 0 < self.min_window_sec <= self.window_sec
                 and 0 < self.hop_sec <= self.window_sec and self.min_speaker_sec >= 0
                 and 0 <= self.min_speaker_fraction <= 1
-                and self.review_margin >= 0 and self.attach_gap_sec >= 0):
+                and self.review_margin >= 0 and self.attach_gap_sec >= 0
+                and self.bridge_gap_sec >= 0 and self.min_speech_sec >= 0):
             raise ValueError('invalid diarization configuration')
 
 
@@ -36,6 +40,17 @@ class Window:
     start_sec: float
     end_sec: float
     interval: int
+
+
+def condition(intervals, config):
+    """Join short pauses, then drop short leftovers; frame-level VAD output is otherwise too fragmented."""
+    joined = []
+    for start, end in intervals:
+        if joined and start - joined[-1][1] <= config.bridge_gap_sec + 1e-9:
+            joined[-1] = (joined[-1][0], max(joined[-1][1], end))
+        else:
+            joined.append((start, end))
+    return [(s, e) for s, e in joined if e - s >= config.min_speech_sec - 1e-9]
 
 
 def windows(intervals, config):
