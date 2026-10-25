@@ -5,7 +5,7 @@ from typing import Protocol
 import numpy as np
 from meettrace_contracts import SpeakerTimeline, SpeechIntervals
 from ..pipeline.contracts import Context, Recording
-from .clustering import DiarizationConfig, cluster, owned_spans, timeline, windows
+from .clustering import DiarizationConfig, cluster, condition, owned_spans, timeline, windows
 
 VERSION = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$')
 RATE = 16000
@@ -60,7 +60,7 @@ class SpeakerDiarizationService:
         context.check()
         if speech.meeting_id != recording.meeting_id or speech.duration_sec != recording.duration_sec:
             raise ValueError('speech intervals belong to a different recording')
-        intervals = [(i.start_sec, i.end_sec) for i in speech.intervals]
+        intervals = condition([(i.start_sec, i.end_sec) for i in speech.intervals], self.config)
         common = {'meeting_id': recording.meeting_id, 'duration_sec': recording.duration_sec,
                   'model_version': self.version}
         if not intervals:
