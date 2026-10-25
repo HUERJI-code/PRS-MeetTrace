@@ -26,4 +26,3 @@ class CRNN(nn.Module):
         h=torch.relu(self.conv(x)).transpose(1,2)
         h,_=self.gru(h)
         return self.head(h).squeeze(-1)
-
