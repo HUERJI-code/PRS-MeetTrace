@@ -1,0 +1,12 @@
+{
+  "model_version": "vad-tinycnn-v2-e6-t0.15-zero-v1",
+  "sha256": "20a3649c85e75b8a38c14fd041fe4c4e5c8b11c7aed209803040457b74c6e0a5",
+  "source_checkpoint_sha256": "a52400964337e097a03a040f59fccb2f6555af0fcad79f6fbb4daebfb645fea1",
+  "threshold": 0.15,
+  "sample_rate_hz": 16000,
+  "frame_samples": 320,
+  "n_mels": 40,
+  "n_fft": 512,
+  "parameters": 9025,
+  "format": "numpy-tinycnn-v1"
+}

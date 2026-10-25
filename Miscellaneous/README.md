@@ -4,6 +4,10 @@
 | --- | --- |
 | [PROJECT_SCOPE.md](PROJECT_SCOPE.md) | 项目范围、模型分工和待定技术选项 |
 | [TEAM_WORK_ALLOCATION.md](TEAM_WORK_ALLOCATION.md) | 三人任务、接口、验收和报告责任 |
+| [C_VAD_RTX5090_TRAINING_HANDOFF.md](C_VAD_RTX5090_TRAINING_HANDOFF.md) | RTX 5090 组员训练计划、环境与回传清单 |
+| [C_VAD_IMPROVEMENT_PLAN.md](C_VAD_IMPROVEMENT_PLAN.md) | VAD 新架构检索、对照实验设计与接入门槛 |
+| [C_INTEGRATION_HANDOFF.md](C_INTEGRATION_HANDOFF.md) | A/B 接入 C 的 VAD、摘要服务与联合验收步骤 |
+| [C_EVALUATION_PLAN.md](C_EVALUATION_PLAN.md) | 摘要人工评估与用户流程验收清单 |
 | [B_WORK_SUMMARY.md](B_WORK_SUMMARY.md) | B 已完成工作、对接事项与后续模型优化 |
 | [GITHUB_WORKFLOW.md](GITHUB_WORKFLOW.md) | 分支、英文 PR、自动检查与自动合并 |
 | [REPOSITORY_SETTINGS.md](REPOSITORY_SETTINGS.md) | 实测远程设置、Actions 白名单和分支保护限制 |
