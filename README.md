@@ -1,6 +1,8 @@
 # MeetTrace
 
-MeetTrace aims to turn uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. Public contracts, one FastAPI backend, SQLite/file/version persistence and HTTP upload/query are implemented. A dedicated audio runner now validates and decodes recordings into 16 kHz mono PCM16 WAV; successful jobs wait for VAD. Models, transcripts and summary generation remain planned. See the [backend guide](SystemCode/backend/README.md) for supported containers, pinned bundled decoder dependencies and local startup.
+Current default: published whole-audio medium/v5 ASR plus global CTC. B/C independent modules are delivered; HTTP integration remains pending. The A turn/segment candidate exists only in A’s existing local implementation workspace and is not included in a normal clone. 参见[处理路线、调用前提与验证边界](Miscellaneous/A_PROCESSING_ROUTES.md)。
+
+MeetTrace aims to turn uploaded English meeting recordings into a speaker-labelled transcript and a summary linked to the original audio. Public contracts, one FastAPI backend, SQLite/file/version persistence and HTTP upload/query are implemented. A dedicated audio runner now validates and decodes recordings into 16 kHz mono PCM16 WAV; successful jobs wait for VAD. Independent ASR/alignment, speaker/merge, VAD and summary service modules are delivered; their complete HTTP model lifecycle remains pending. See the [backend guide](SystemCode/backend/README.md) for supported containers, pinned bundled decoder dependencies and local startup.
 
 Private repository: [HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/PRS-MeetTrace).
 
@@ -18,8 +20,8 @@ The planned workflow is audio upload → VAD → ASR and speaker analysis → wo
 | Member | Model responsibility | Other work |
 | --- | --- | --- |
 | A, project initiator | Fine-tune Whisper medium; evaluate WER | Shared data, alignment, backend and integration |
-| B | Fine-tune ECAPA-TDNN; evaluate DER and speaker count | Clustering and word-level speaker attribution |
-| C | Train lightweight VAD; evaluate Precision, Recall and F1 | React, summaries, playback, source links and export |
+| B | Fine-tune ECAPA-TDNN; evaluate DER and speaker count | Clustering, word-level speaker attribution, React, playback and export |
+| C | Train lightweight VAD; evaluate Precision, Recall and F1 | VAD, summary service, source validation and user guide |
 
 ## SECTION 3 CREDITS AND CONTRIBUTIONS
 
@@ -42,7 +44,7 @@ MeetTrace/
     config/                Shared example configuration
     data/                  Dataset preparation code and manifests
     backend/               One FastAPI service, owned and integrated by A
-    frontend/              React interface, owned by C
+    frontend/              React interface, owned by B
     models/inference/      Portable selected-model bundle, ASR/alignment services and CLI
     models/asr/            Whisper, owned by A
     models/speaker/        ECAPA-TDNN, owned by B
@@ -67,7 +69,7 @@ python -m pip install -r SystemCode/backend/requirements.txt
 python SystemCode/backend/run.py
 ```
 
-The default address is `127.0.0.1:8000`. `/api/v1/health` reports the backend ready and processing capabilities not implemented; `/docs` and `/openapi.json` expose actual upload/query routes. The dedicated runner decodes uploaded audio; successful records then wait at queued/vad for the later model pipeline. The application lifespan initializes ignored local SQLite/file storage. Database and decoder health are checked; model and summary processing remain unimplemented.
+The default address is `127.0.0.1:8000`. `/api/v1/health` reports the backend ready and processing capabilities not implemented; `/docs` and `/openapi.json` expose actual upload/query routes. The dedicated runner decodes uploaded audio; successful records then wait at queued/vad for the later model pipeline. The application lifespan initializes ignored local SQLite/file storage. Database and decoder health are checked; model and summary processing remain unconnected to the normal HTTP runner.
 
 ## SECTION 6 REPORT
 

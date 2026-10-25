@@ -1,5 +1,7 @@
 # B 工作总结与后续计划
 
+本文 B 的交付与历史指标保持原口径。A 未发布的本地候选复用 B speaker，由 A 直接构建粗转写并绕过 B 词级 merge；真实 B/C 全链尚未实测。 参见[处理路线、调用前提与验证边界](A_PROCESSING_ROUTES.md)。
+
 更新日期：2026-10-21。B 负责 ECAPA-TDNN 说话人模型、聚类与人数估计、词级说话人归属与最终转写合并；2026-10-21 起同时负责原属 C 的 React 前端，并实现了摘要重试与导出接口（分工调整见[分工表](TEAM_WORK_ALLOCATION.md)）。
 
 本文记录交付内容、代码位置和接口状态。选择结果见[说话人模型说明](../SystemCode/models/speaker/README.md)；样本、训练、评估脚本与逐轮记录按项目规则只保留在本地 `SystemCode/experiments/` 与 `Dataset/local-research/speaker/`。所有数字均为 dev（ES2011a–d）组件实验：语音输入为参考 VAD 并集，词时间为 AMI 参考对齐；test（ES2004）尚未使用。

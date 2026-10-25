@@ -1,5 +1,7 @@
 # Whisper ASR 模块
 
+本页 small 基线保留历史身份。当前默认为 medium/v5 整段 ASR/CTC，另有未发布代码的 A 本地 turn/segment 候选；两者均未接完整 HTTP 模型生命周期。 参见[处理路线、调用前提与验证边界](../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 独立获取、校验和离线运行 openai/whisper-small（多语种small，非small.en），对冻结四场完整dev计算corpus WER。未微调、forced alignment或实现真实VAD/speaker/合并/LLM/前端/导出。普通HTTP仍queued/vad，health.processing_ready=false及模型生命周期状态不变；不代表完整pipeline ready。
 
 ## 安装与获取

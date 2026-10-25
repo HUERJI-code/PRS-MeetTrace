@@ -1,5 +1,7 @@
 # React 前端
 
+A 未发布的本地候选保持 TranscriptResult 形状，但只写 Dataset，网页不会自动显示。未来接入时，粗时间 needs_review 当前也显示通用 “Check speaker”，旧阶段列表尚未改线。 参见[处理路线、调用前提与验证边界](../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 负责人：B（2026-10-21 由 C 转来，见[分工表](../../Miscellaneous/TEAM_WORK_ALLOCATION.md)）。包含上传、会议列表、进度、Speaker 筛选、转写、播放器、摘要来源跳转、摘要重试和导出；模拟结果明确标为模拟。
 
 采用 Node 22、npm。首次实现提交匹配的 `package.json`、`package-lock.json`、测试与以下脚本：

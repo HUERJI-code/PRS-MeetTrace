@@ -1,5 +1,7 @@
 # 默认微调 Whisper medium 推理交接
 
+本页仍是已发布默认整段 ASR + Robust 全局 CTC。A 未发布的本地 turn/segment 候选共享同一 medium/v5，默认不调用 Robust、不生成 WordTimeline。 参见[处理路线、调用前提与验证边界](../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 本模块装配已选 Whisper 与固定 Robust 全局 CTC，提供完整模型包、CPU 预检、通用 CLI 和 ASR/AlignmentService 接口，供 integration 前交接。默认独立 CLI/Assembly 使用 medium profile；不注册普通 HTTP，不修改公共 schema；完整端到端服务仍待 B/C 模型与 HTTP 生命周期接入。
 
 ## 候选与不确定性
@@ -63,7 +65,7 @@ CLI未运行VAD；内部空`SpeechIntervals`只是既有whole-audio适配器不�
 
 ## 尚待integration
 
-仍需B/C真实VAD/speaker/merge服务、按本版本装配的模型生命周期与任务队列/超时策略、HTTP runner接线、ready/health状态、持久化/失败恢复、前端未知时间处理，以及LLM/summary retry/export的真实流程。当前不实现这些内容，不发消息给B/C，不切换普通HTTP queued/vad或`processing_ready=false`。本步骤的模型包与adapter验收不能替代这些后续工作。
+B/C 真实 VAD/speaker/merge/摘要独立服务已交付；仍需实际资产与真实服务装配、按本版本接入的模型生命周期与任务队列/超时策略、HTTP runner接线、ready/health状态、持久化/失败恢复、前端未知时间处理，以及LLM/summary retry/export的真实流程。当前不实现这些内容，不发消息给B/C，不切换普通HTTP queued/vad或`processing_ready=false`。本步骤的模型包与adapter验收不能替代这些后续工作。
 
 ## 默认 profile 与历史复现
 

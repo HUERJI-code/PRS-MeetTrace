@@ -1,6 +1,8 @@
 # 第7步：内部编排与显式模拟对接
 
-本目录实现可复用服务契约、同步编排、短事务阶段/checkpoint、原录音版本与摘要单独重试。没有真实 VAD/ASR/对齐/说话人/合并/LLM 算法、权重、训练、WER 或导出实现。正常 HTTP 上传继续真实音频准备后停在 `queued/vad`、`is_demo=false`；应用 lifespan 不启动模型任务。health 的 `processing_ready=false` 和模型 `not_implemented` 保持真实含义。
+本页保留原 WordTimeline 编排顺序与契约。A 未发布的本地 turn/segment 候选由 A 直接构建粗时间转写，绕过词时间/B word merge，未接本编排或 HTTP。 参见[处理路线、调用前提与验证边界](../../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
+本目录实现可复用服务契约、同步编排、短事务阶段/checkpoint、原录音版本与摘要单独重试。本目录负责编排，不承载模型算法或权重；A/B/C 独立服务与导出已在各模块交付，但未装配进普通 HTTP 模型生命周期。正常 HTTP 上传继续真实音频准备后停在 `queued/vad`、`is_demo=false`；应用 lifespan 不启动模型任务。health 的 `processing_ready=false` 和模型 `not_implemented` 保持真实含义。
 
 ## 显式模拟运行
 

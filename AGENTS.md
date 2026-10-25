@@ -1,9 +1,11 @@
 # MeetTrace 项目与 Agent 协作规范
 
+当前默认仍为已发布 medium/v5 整段 ASR + 全局 CTC；A turn/segment 候选仅在 A 现有本地实现工作区，代码未发布。不得把文档发布当作候选代码交付或完整 HTTP 验收。 参见[处理路线、调用前提与验证边界](Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 
 **2026-10-25 当前默认决定：**后续项目 ASR 使用微调后的 Whisper medium full/update 252，采用已冻结 v5 有限解码控制；独立公开入口与默认相对路径见 inference README。旧 small 配置、基线、模型包和历史结果保持冻结，仅用于明确的历史复现。B/C integration、HTTP 模型生命周期和 processing_ready=false 状态不变。
 
-更新日期：2026-10-16。适用范围：本仓库及三名成员使用的 coding agent。
+更新日期：2026-10-25。适用范围：本仓库及三名成员使用的 coding agent。
 
 ## 项目基线与任务范围
 
@@ -30,7 +32,7 @@
 - Speaker 标签只在当前录音内有效。归属不清时保留未知值和回听提示，不自动识别真实姓名。
 - 转写有版本和稳定片段 ID；摘要引用当前版本中的片段。负责人或期限未知时为空；回听时间从转写查询。
 - 摘要失败仍保留转写，单独重试摘要。模拟结果明确标为模拟，不静默替代真实结果。
-- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；独立Whisper small预训练ASR及dev基线已实现，但未接HTTP生命周期；HTTP摘要retry已注册（普通服务无摘要服务时409，仅`run.py --demo-services`显式接入模拟摘要）；HTTP JSON/TXT导出已实现；其它真实模型/LLM仍未实现，health.processing_ready=false。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；ASR复现/基线见SystemCode/models/asr/README.md，独立微调已完成并记录dev结果，完整真实pipeline尚未实现。
+- 对外接口为[首版设计契约](Miscellaneous/API_CONTRACT.md)，公共 DTO/schema/样例已提供；时间/引用/版本使用公共校验。上传202后专用runner真实解码/标准化，成功停在queued/vad，失败保存audio阶段公开错误；第7步内部服务编排与显式模拟CLI/摘要retry已实现；独立Whisper small预训练ASR及dev基线已实现，但未接HTTP生命周期；HTTP摘要retry已注册（普通服务无摘要服务时409，仅`run.py --demo-services`显式接入模拟摘要）；HTTP JSON/TXT导出已实现；B/C 独立服务已交付，但真实模型/LLM尚未装配到普通 HTTP 生命周期，health.processing_ready=false。配置冻结内部16kHz mono、上传1–2通道、3600秒和200MiB；AMI已冻结Scenario-only开发子集：train ES2002/ES2005、dev ES2011、test ES2004，各保留a/b/c/d；Array1-01单远场通道。真实16场及共享references/index已准备与核验，见SystemCode/data/README.md；ASR复现/基线见SystemCode/models/asr/README.md，独立微调已完成并记录dev结果，完整真实pipeline尚未实现。
 
 ## 环境与验证
 
@@ -66,7 +68,7 @@
 
 ## A 第9步独立对齐补充
 
-本次已授权并提供 `SystemCode/models/alignment/` 的固定预训练 Wav2Vec2 CTC 对齐服务、独立 CLI 与开发验证。它接收原音频及既有 Recognition，保持词身份/文本/顺序和 ASR 版本，失败双null，不补漏词；aligned仅为通过冻结声学门槛的候选。模型、分窗/全局CTC、资源预算、对接和局限见模块README。未实现其它真实模型、训练或HTTP完整生命周期，公共19 schema/config形状保持。
+本次已授权并提供 `SystemCode/models/alignment/` 的固定预训练 Wav2Vec2 CTC 对齐服务、独立 CLI 与开发验证。它接收原音频及既有 Recognition，保持词身份/文本/顺序和 ASR 版本，失败双null，不补漏词；aligned仅为通过冻结声学门槛的候选。模型、分窗/全局CTC、资源预算、对接和局限见模块README。此对齐步骤未实现其它模型或训练；B/C 后续独立服务已交付，但 HTTP 完整生命周期仍未接入，公共19 schema/config形状保持。
 
 ## Postman CLI
 

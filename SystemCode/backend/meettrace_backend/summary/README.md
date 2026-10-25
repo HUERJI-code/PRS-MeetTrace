@@ -1,5 +1,7 @@
 # C：摘要服务与来源检查
 
+A 未发布的本地候选 CLI 禁用摘要；通用 TurnAdapter 显式注入需服务 version 与 provenance['summary']，RealAdapter 从服务 turn_provenance 读取身份；均独立校验 summary_revision。粗片段全部 needs_review，继续触发本服务 owner-null 防线。 参见[处理路线、调用前提与验证边界](../../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 已实现独立 `SummaryService(TranscriptResult, summary_revision, Context) -> SummaryResult`，
 可供 A 的完整编排和 B 的摘要重试调用。当前仅完成离线验证，未选定供应商、未配置凭据、未发起收费调用。
 公共 schema、数据库、HTTP 路由和默认 health 保持不变；完整应用接入由 A 统筹。

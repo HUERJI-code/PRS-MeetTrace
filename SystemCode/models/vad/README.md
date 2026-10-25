@@ -1,5 +1,7 @@
 # 轻量 VAD 模型（C）
 
+C VAD 已独立交付；A 未发布的本地候选先在 CPU 调用该服务，需选定 runtime.npz，不能用参考 VAD 替代真实链验收。 参见[处理路线、调用前提与验证边界](../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 C1 已提供共享标签导出、能量阈值基线、dev 阈值选择和统一帧评分入口。
 真实 AMI train/dev 标签与能量基线评价已完成；轻量 CNN 首批训练和 dev 选择已在本地完成。
 HTTP 生命周期和真实下游联调尚未接入，test 未用于模型选择或评分。
