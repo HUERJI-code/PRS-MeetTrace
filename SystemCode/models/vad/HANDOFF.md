@@ -16,7 +16,7 @@ CPU 推理固定 20 ms 帧、40 维 log-Mel、训练集标准化、9,025 参数 
 
 ## 模型文件
 
-模型未提交 Git，A/B 需要从 C 获取以下本地文件：
+2026-10-25 经用户明确授权，推理权重已随仓库提供，见 [bundle 说明](bundle/README.md)。可直接加载 `SystemCode/models/vad/bundle/runtime.npz`，或按说明复制到以下既有本地路径：
 
 - `Dataset/checkpoints/vad/cnn-v2/runtime.npz`
 - SHA256：`20a3649c85e75b8a38c14fd041fe4c4e5c8b11c7aed209803040457b74c6e0a5`
