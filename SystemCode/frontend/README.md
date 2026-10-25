@@ -1,6 +1,6 @@
 # React 前端
 
-A 未发布的本地候选保持 TranscriptResult 形状，但只写 Dataset，网页不会自动显示。未来接入时，粗时间 needs_review 当前也显示通用 “Check speaker”，旧阶段列表尚未改线。 参见[处理路线、调用前提与验证边界](../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+A 未发布的本地候选保持 TranscriptResult 形状，但只写 Dataset，网页不会自动显示。未来接入时，粗时间 needs_review 显示通用 “Needs review”，旧阶段列表尚未改线。 参见[处理路线、调用前提与验证边界](../../Miscellaneous/A_PROCESSING_ROUTES.md)。
 
 负责人：B（2026-10-21 由 C 转来，见[分工表](../../Miscellaneous/TEAM_WORK_ALLOCATION.md)）。包含上传、会议列表、进度、Speaker 筛选、转写、播放器、摘要来源跳转、摘要重试和导出；模拟结果明确标为模拟。
 
@@ -57,7 +57,7 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 - 说话人颜色：8 个柔和色槽（`--spk-0`…`--spk-7`，含深色模式）按 `speakers` 顺序分配，超过 8 人循环；`speaker_id` 为空的片段归入灰色 "Unknown speaker"，不猜测身份。标签只在当前录音内有效。
 - 播放器：`<audio>` 读取 `AudioRecord.audio_url`（原录音，浏览器用 Range 请求），时长取 `AudioRecord.duration_sec`。时间轴同时是按说话人着色的片段条和拖动/键盘（←/→ 5 秒、PageUp/PageDown 30 秒、Home/End）可用的进度条。
 - 转写：点片段或其时间跳到原录音秒数并播放；播放中覆盖当前时间的片段高亮（区间 `[start_sec, end_sec)`，重叠时可多条同时高亮），"Follow playback" 开启时自动滚动。同一说话人的连续片段合并显示。
-- 标记：`needs_review` 显示 "Check speaker"，仅 `uncertain` 显示 "Uncertain"，`overlap` 显示 "Overlap"，对齐失败（无时间）显示 "No timing" 且不可点击回听。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加。
+- 标记：`needs_review` 且说话人未知或 `uncertain` 时显示 "Check speaker"，仅 `uncertain` 显示 "Uncertain"，`overlap` 显示 "Overlap"，对齐失败（无时间）显示 "No timing" 且不可点击回听。`needs_review` 但以上原因都不成立时（例如 A 粗时间片段）显示通用 "Needs review"，不归咎于说话人。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加。
 
 ## 摘要与来源
 

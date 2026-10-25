@@ -52,7 +52,8 @@ export type Flag = { label: string; tone: Tone; title: string };
 /** Markers shown next to a segment; each explains why the listener may want to check it. */
 export function segmentFlags(segment: Segment): Flag[] {
   const flags: Flag[] = [];
-  if (segment.needs_review) {
+  const speakerUnclear = segment.speaker_id === null || segment.uncertain;
+  if (segment.needs_review && speakerUnclear) {
     flags.push({ label: 'Check speaker', tone: 'warning', title: 'The speaker attribution is unclear. Listen back to confirm.' });
   } else if (segment.uncertain) {
     flags.push({ label: 'Uncertain', tone: 'neutral', title: 'The speaker attribution has low confidence.' });
@@ -62,6 +63,10 @@ export function segmentFlags(segment: Segment): Flag[] {
   }
   if (segment.alignment_status === 'failed') {
     flags.push({ label: 'No timing', tone: 'neutral', title: 'These words could not be aligned to the audio, so they cannot be played back.' });
+  }
+  // Review can be requested for reasons the segment fields do not name, e.g. approximate timing.
+  if (segment.needs_review && flags.length === 0) {
+    flags.push({ label: 'Needs review', tone: 'warning', title: 'This segment was flagged for review. Listen back to confirm the text and speaker.' });
   }
   return flags;
 }
