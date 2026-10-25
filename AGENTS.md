@@ -1,5 +1,8 @@
 # MeetTrace 项目与 Agent 协作规范
 
+
+**2026-10-25 当前默认决定：**后续项目 ASR 使用微调后的 Whisper medium full/update 252，采用已冻结 v5 有限解码控制；独立公开入口与默认相对路径见 inference README。旧 small 配置、基线、模型包和历史结果保持冻结，仅用于明确的历史复现。B/C integration、HTTP 模型生命周期和 processing_ready=false 状态不变。
+
 更新日期：2026-10-16。适用范围：本仓库及三名成员使用的 coding agent。
 
 ## 项目基线与任务范围
@@ -14,7 +17,7 @@
 
 | 成员 | 模型 | 配套模块 |
 | --- | --- | --- |
-| A：项目发起人 | `SystemCode/models/asr/`，Whisper small 微调 | 共享数据、音频预处理、对齐、后端公共入口、配置、数据库与流程编排 |
+| A：项目发起人 | `SystemCode/models/asr/` 历史训练入口；`SystemCode/models/inference/` 当前 Whisper medium 微调默认 | 共享数据、音频预处理、对齐、后端公共入口、配置、数据库与流程编排 |
 | B | `SystemCode/models/speaker/`，ECAPA-TDNN 微调 | 说话人嵌入、聚类、人数估计、最终转写合并；前端、导出与摘要重试接口（2026-10-21 起） |
 | C | `SystemCode/models/vad/`，轻量 VAD 训练 | VAD 后端服务、摘要服务、来源检查和用户指南 |
 

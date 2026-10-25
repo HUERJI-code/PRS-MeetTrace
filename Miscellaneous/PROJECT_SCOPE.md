@@ -1,12 +1,15 @@
 # MeetTrace 项目范围
 
+
+**2026-10-25 当前默认决定：**后续项目 ASR 使用微调后的 Whisper medium full/update 252，采用已冻结 v5 有限解码控制；独立公开入口与默认相对路径见 inference README。旧 small 配置、基线、模型包和历史结果保持冻结，仅用于明确的历史复现。B/C integration、HTTP 模型生命周期和 processing_ready=false 状态不变。
+
 ## 核心流程
 
 上传英文会议录音，识别语音区间、转写文字和说话人，合并带时间戳的转写，生成包含证据链接的摘要、决定和行动项。用户可筛选 Speaker、回听原录音并导出结果。
 
 | 模块 | 负责人 | 目标 |
 | --- | --- | --- |
-| Whisper small | A | 微调并比较 WER |
+| Whisper medium | A | 微调并比较 WER |
 | ECAPA-TDNN | B | 微调、聚类并评估 DER 和人数 |
 | 轻量 VAD | C | 训练并与能量基线比较 Precision/Recall/F1 |
 | 公共后端与对齐 | A | 一套 FastAPI、SQLite、原录音时间和版本管理 |

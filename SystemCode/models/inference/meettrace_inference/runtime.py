@@ -1,16 +1,22 @@
 """Bundle-only lazy CUDA loaders; reuse native decoding and pure CTC geometry."""
 import gc
+import hashlib
 import importlib.metadata
 import os
 import time
 import wave
 from pathlib import Path
 import numpy as np
-from meettrace_asr.config import Config, canonical_hash
+from meettrace_asr.config import canonical_hash
+from .config import Config
 from meettrace_asr.native import NativeRuntime
+from meettrace_asr.runtime import inspect_audio, windows
+from meettrace_data.io import digest
+from .decode import window
+from .decode_control import POLICY as DECODE_POLICY
 from meettrace_alignment.runtime import acoustic_windows, owned_frames, geometry
 from meettrace_data.io import DataError, secure_path
-from .policy import VERSIONS, ASR_VERSION, load_json
+from .policy import VERSIONS, ASR_VERSION, POLICY, load_json
 from .lifecycle import scrub_failure
 
 
@@ -91,10 +97,25 @@ class WhisperRuntime(ManagedRuntime,NativeRuntime):
 
     def infer(self,path,context,*,progress=None):
         if progress is None:progress=getattr(self,'progress',None)
-        result=super().infer(path,context,progress=progress)
-        result.update(base_model_revision=self.weight_identity['base_model_revision'],model_revision=ASR_VERSION,
-            model_version=ASR_VERSION,weights_sha256=self.weight_identity['weights_sha256'],
-            pretrained_native_config_sha256=result['config_sha256'],config_sha256=canonical_hash(self.weight_identity))
+        context.check();self.synchronize();started=time.perf_counter()
+        identity=inspect_audio(path);chunks=[]
+        with wave.open(str(secure_path(path)),'rb') as audio:
+            for index,(start,end) in enumerate(windows(identity['samples'])):
+                context.check();audio.setpos(start);pcm=audio.readframes(end-start)
+                if len(pcm)!=(end-start)*2:raise DataError('truncated original input PCM')
+                evidence=window(self,pcm,start,context)
+                chunks.append({'start_sample':start,'end_sample':end,'pcm_sha256':hashlib.sha256(pcm).hexdigest(),
+                    'text':evidence['control']['text'],**evidence})
+                if self.torch.cuda.max_memory_allocated(0)>POLICY['max_gpu_allocated_bytes']:
+                    raise DataError('observed GPU allocated memory exceeded safety budget')
+                if progress:progress(index+1,len(windows(identity['samples'])))
+        context.check()
+        if digest(path)!=identity['audio_sha256']:raise DataError('audio changed during inference')
+        result={**identity,'text':' '.join(c['text'] for c in chunks if c['text']),'chunks':chunks,
+            'inference_seconds':time.perf_counter()-started,'inference_policy':DECODE_POLICY,
+            'model_id':self.config.model_id,'base_model_revision':self.weight_identity['base_model_revision'],
+            'model_revision':ASR_VERSION,'model_version':ASR_VERSION,
+            'weights_sha256':self.weight_identity['weights_sha256'],'config_sha256':canonical_hash(self.weight_identity)}
         self.last_prediction=result
         return result
 

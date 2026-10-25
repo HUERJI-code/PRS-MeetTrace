@@ -104,7 +104,7 @@ def validate(root: Path, paths: list[str]) -> tuple[list[str], dict[str, bool]]:
             if config['project']['name'] != 'MeetTrace' or config['project']['language'] != 'en':
                 errors.append('Default project must remain MeetTrace with English meeting input.')
             models = config['models']
-            expected = {'asr': ('A', 'Whisper small'), 'speaker': ('B', 'ECAPA-TDNN'), 'vad': ('C', 'lightweight neural VAD')}
+            expected = {'asr': ('A', 'Whisper medium'), 'speaker': ('B', 'ECAPA-TDNN'), 'vad': ('C', 'lightweight neural VAD')}
             if set(models) != set(expected) or any(
                 models[key]['owner'] != owner or models[key]['name'] != model_name
                 for key, (owner, model_name) in expected.items()

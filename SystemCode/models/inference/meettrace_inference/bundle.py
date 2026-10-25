@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 import numpy as np
 from meettrace_asr.config import canonical_hash
 from meettrace_data.io import DataError, digest, secure_path, write_json
-from .policy import ROOT, POLICY, ASR_VERSION, VERSIONS, code_stamp, verify_stamp, source_identity, sources, alignment_version, load_json
+from .policy import ROOT, POLICY, ASR_VERSION, ASR_PREFIX, VERSIONS, code_stamp, verify_stamp, source_identity, sources, alignment_version, load_json
 
 
 def selection():return load_json(ROOT/'selection.lock.json')
@@ -66,7 +66,7 @@ def validate_payload(root, manifest, context, *, published,verify_contents=True)
             or manifest['weight_identity']!=lock['weight_identity']
             or canonical_hash(manifest['weight_identity'])!=lock['weight_identity_sha256']
             or manifest['asr_version']!=ASR_VERSION
-            or 'whisper-small-ft-native-'+canonical_hash(manifest['weight_identity'])[:32]!=ASR_VERSION):
+            or ASR_PREFIX+canonical_hash(manifest['weight_identity'])[:32]!=ASR_VERSION):
         raise DataError('selected weights/processor/generation/policy identity differs')
     if manifest['source_identity_sha256']!=source_identity() or manifest['source_sha256']!=sources():
         raise DataError('bundle is incompatible with execution source')
@@ -75,9 +75,8 @@ def validate_payload(root, manifest, context, *, published,verify_contents=True)
     if manifest['bundle_identity_sha256']!=identity or manifest['alignment_version']!=alignment_version(identity):
         raise DataError('bundle/alignment identity differs')
     provenance=manifest['export_provenance']
-    if (set(provenance)!={'code_stamp','training_run_file_sha256','checkpoint_manifest_file_sha256'}
-            or provenance['training_run_file_sha256']!=lock['training_run']['sha256']
-            or provenance['checkpoint_manifest_file_sha256']!=lock['checkpoint_manifest']['sha256']):
+    if (set(provenance)!={'code_stamp','selection_documents_sha256'}
+            or provenance['selection_documents_sha256']!={k:v['sha256'] for k,v in lock['provenance_documents'].items()}):
         raise DataError('bundle selection provenance differs')
     stamp=provenance['code_stamp']
     if (not isinstance(stamp,dict) or set(stamp)!={'code_sha','working_tree_dirty','source_identity_sha256','source_sha256'}
@@ -138,13 +137,22 @@ def export_bundle(output, context):
     """Export-only training dependencies are read here, never in load/preflight/infer."""
     from meettrace_data.manifest import REPOSITORY
     lock=selection();stamp=code_stamp();context.check()
-    run_path=secure_path(REPOSITORY/lock['training_run']['path'])
-    cp_path=secure_path(REPOSITORY/lock['checkpoint_manifest']['path'])
-    if digest(run_path)!=lock['training_run']['sha256'] or digest(cp_path)!=lock['checkpoint_manifest']['sha256']:
-        raise DataError('selected original run/checkpoint manifest changed')
-    run=load_json(run_path);checkpoint=load_json(cp_path)
-    if run['binding']!=lock['weight_identity']['training_binding'] or checkpoint['binding']!=run['binding']:
-        raise DataError('selected original training binding differs')
+    documents={}
+    for name,spec in lock['provenance_documents'].items():
+        path=secure_path(REPOSITORY/spec['path']);context.check()
+        if digest(path)!=spec['sha256']:raise DataError('selection provenance document changed: '+name)
+        documents[name]=load_json(path)
+    weight=lock['weight_identity'];training=documents['training_identity'];binding=documents['training_binding']
+    pointer=documents['selection_pointer']
+    if (lock['provenance_documents']['training_plan']['sha256']!=weight['training_plan_sha256']
+            or training['plan_sha256']!=weight['training_plan_sha256']
+            or binding!=weight['training_binding'] or binding['plan_sha256']!=training['plan_sha256']
+            or training['update']!=252 or training['maximum_updates']!=252
+            or training['weights_sha256']!=weight['weights_sha256']
+            or pointer['winner']!='medium_full' or pointer['training_update']!=252
+            or pointer['weights_sha256']!=weight['weights_sha256']
+            or pointer['training_plan_sha256']!=weight['training_plan_sha256']):
+        raise DataError('selected medium training/selection binding differs')
     output=secure_path(output);output.mkdir(parents=True,exist_ok=False)
     try:
         for name,expected in lock['files'].items():
@@ -164,8 +172,7 @@ def export_bundle(output, context):
             'alignment_version':alignment_version(identity),'bundle_identity_sha256':identity,
             'source_identity_sha256':source_identity(),'source_sha256':sources(),'files':lock['files'],
             'policy':POLICY,'weight_identity':lock['weight_identity'],
-            'export_provenance':{'code_stamp':stamp,'training_run_file_sha256':lock['training_run']['sha256'],
-                                 'checkpoint_manifest_file_sha256':lock['checkpoint_manifest']['sha256']}}
+            'export_provenance':{'code_stamp':stamp,'selection_documents_sha256':{k:v['sha256'] for k,v in lock['provenance_documents'].items()}}}
         validate_payload(output,manifest,context,published=False)
         context.check();verify_stamp(stamp)
     except BaseException as exc:

@@ -22,7 +22,7 @@ class Models(Contract):
 
     @model_validator(mode="after")
     def agreed_models(self):
-        expected = [(self.asr, "A", "Whisper small", "fine_tuning"), (self.speaker, "B", "ECAPA-TDNN", "fine_tuning"), (self.vad, "C", "lightweight neural VAD", "training")]
+        expected = [(self.asr, "A", "Whisper medium", "fine_tuning"), (self.speaker, "B", "ECAPA-TDNN", "fine_tuning"), (self.vad, "C", "lightweight neural VAD", "training")]
         if any((m.owner, m.name, m.development) != (owner, name, development) for m, owner, name, development in expected):
             raise ValueError("model responsibilities differ from project agreement")
         return self

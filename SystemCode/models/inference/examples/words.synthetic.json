@@ -3,7 +3,7 @@
   "result_schema_version": "1.0.0",
   "meeting_id": "synthetic-handoff-only",
   "duration_sec": 1.0,
-  "model_version": "whisper-small-ft-native-e7c728a8c927b99fae919b488c4bd926",
+  "model_version": "whisper-medium-ft-v5-a594e9c8ec1cb87a8032230331773901",
   "transcript_revision": 1,
   "alignment_version": "synthetic-candidate-illustration",
   "words": [

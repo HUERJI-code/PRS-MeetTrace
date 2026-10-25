@@ -17,7 +17,7 @@ class RepositoryChecksTest(unittest.TestCase):
             self.write(name, '# Placeholder\n')
         self.write('SystemCode/config/project.example.json', json.dumps({
             'project': {'name': 'MeetTrace', 'language': 'en'},
-            'models': {'asr': {'owner': 'A', 'name': 'Whisper small'},
+            'models': {'asr': {'owner': 'A', 'name': 'Whisper medium'},
                        'speaker': {'owner': 'B', 'name': 'ECAPA-TDNN'},
                        'vad': {'owner': 'C', 'name': 'lightweight neural VAD'}},
             'audio': {'time_unit': 'seconds', 'timeline': 'original_recording'},
@@ -37,6 +37,13 @@ class RepositoryChecksTest(unittest.TestCase):
         errors, modules = self.inspect()
         self.assertEqual(errors, [])
         self.assertEqual(modules, {'python': False, 'frontend': False})
+
+    def test_historical_small_is_rejected_as_current_default(self):
+        path = self.root / 'SystemCode/config/project.example.json'
+        config = json.loads(path.read_text())
+        config['models']['asr']['name'] = 'Whisper small'
+        self.write('SystemCode/config/project.example.json', json.dumps(config))
+        self.assertTrue(any('Each member must own' in error for error in self.inspect()[0]))
 
     def test_changed_scope_and_invalid_json_fail(self):
         path = self.root / 'SystemCode/config/project.example.json'

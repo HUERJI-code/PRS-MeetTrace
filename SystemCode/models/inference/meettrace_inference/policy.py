@@ -2,17 +2,20 @@
 import json
 import subprocess
 from pathlib import Path
-from meettrace_asr.config import Config, canonical_hash
+from meettrace_asr.config import canonical_hash
+from .config import Config
+from .decode_control import POLICY as DECODE_POLICY
 from meettrace_asr.native import POLICY as NATIVE_POLICY
 from meettrace_alignment.config import POLICY as CTC_POLICY
 from meettrace_data.io import DataError, digest, secure_path
 from meettrace_data.manifest import REPOSITORY
 
 ROOT = Path(__file__).parent
-ASR_VERSION = 'whisper-small-ft-native-e7c728a8c927b99fae919b488c4bd926'
+ASR_PREFIX = 'whisper-medium-ft-v5-'
+ASR_VERSION = ASR_PREFIX + canonical_hash(json.loads((ROOT/'selection.lock.json').read_text(encoding='utf8'))['weight_identity'])[:32]
 VERSIONS = {'torch':'2.10.0','transformers':'4.57.6','safetensors':'0.7.0','numpy':'2.3.4',
             'tokenizers':'0.22.2','huggingface-hub':'0.36.2'}
-POLICY = {'schema':'meettrace-inference-candidate-v1','native':NATIVE_POLICY,
+POLICY = {'schema':'meettrace-inference-candidate-v1','native':NATIVE_POLICY,'decode_control':DECODE_POLICY,
     'asr_config':Config().model_dump(),'ctc':CTC_POLICY,
     'robust_config_overrides':{},'robust_attention_mask':'complete all-one unpadded single-audio mask',
     'max_audio_bytes':200*1024**2,'max_words':50000,'max_text_characters':2000000,

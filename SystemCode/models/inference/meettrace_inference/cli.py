@@ -15,6 +15,7 @@ from meettrace_data.manifest import REPOSITORY
 from .policy import POLICY,code_stamp,verify_stamp,load_json
 from .lifecycle import deadline_context,Busy
 from .bundle import export_bundle,validate,preflight
+from .defaults import default_bundle
 from .service import Assembly,recording_from_audio,ResourceLimit
 
 
@@ -71,7 +72,6 @@ def main(argv=None):
     parser.add_argument('--deadline',type=float,default=1800);parser.add_argument('--lease-dir')
     parser.add_argument('--save-emissions',action='store_true')
     args=parser.parse_args(argv)
-    if args.command!='export' and not args.bundle:parser.error('--bundle required')
     if args.command in ('export','infer') and not args.output:parser.error('--output required')
     if args.command=='infer':
         if bool(args.audio)==bool(args.recording):parser.error('exactly one --audio or --recording required')
@@ -85,7 +85,7 @@ def main(argv=None):
         if args.command=='export':
             out=dataset_path(args.output);export_bundle(out,context)
             print(json.dumps({'event':'bundle_exported','success':True}),flush=True);return 0
-        bundle=input_path(args.bundle)
+        bundle=input_path(args.bundle) if args.bundle else default_bundle()
         if args.command in ('validate','preflight'):
             value=validate(bundle,context) if args.command=='validate' else preflight(bundle,context)
             result=value if args.command=='preflight' else {'bundle_identity_sha256':value['bundle_identity_sha256'],

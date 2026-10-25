@@ -11,6 +11,7 @@ from meettrace_backend.pipeline.contracts import Recording,Recognition
 from meettrace_contracts import SpeechIntervals
 from meettrace_data.io import DataError,secure_path
 from .bundle import validate,metadata
+from .defaults import default_bundle
 from .policy import POLICY,ASR_VERSION,code_stamp,verify_stamp,load_json
 from .lifecycle import bounded_context,gpu_lease,scrub_failure
 
@@ -106,8 +107,8 @@ class Assembly:
     Supplied Context deadlines are preserved or shortened, never extended.
     The existing Pipeline's 120-second deadline is deliberately not changed.
     """
-    def __init__(self,bundle,context,*,lease_dir=None,_factories=None):
-        self.bundle=secure_path(bundle);self.manifest=metadata(self.bundle,bounded_context(context))
+    def __init__(self,bundle=None,context=None,*,lease_dir=None,_factories=None):
+        self.bundle=default_bundle() if bundle is None else secure_path(bundle);self.manifest=metadata(self.bundle,bounded_context(context))
         self.lease_dir=lease_dir;self._factories=_factories
         self.asr=AsrAdapter(self);self.alignment=AlignmentAdapter(self)
 
