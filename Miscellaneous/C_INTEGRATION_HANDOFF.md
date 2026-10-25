@@ -18,7 +18,7 @@ C 的独立模块已随 `8f83e22` 合入 main。以下为原交付分支依次�
 
 A/B 可同步包含 `8f83e22` 的 main 获取这些模块，无需重复合并历史分支或复制实现。此合入不包含 A 未发布的本地 turn/segment 代码，也不表示 HTTP 模型全流程已接通。
 
-权重不会随 Git 获取，需单独从 C 获取并校验；实验数据、模型权重、密钥和运行结果继续留在 ignored Dataset。
+2026-10-25 更新：原 Tiny CNN 推理权重已获授权随 Git 提供，见 [权重说明](../SystemCode/models/vad/bundle/README.md)；实验数据、模型权重、密钥和运行结果继续留在 ignored Dataset。
 
 ## 2. 总体调用关系
 
@@ -43,7 +43,7 @@ B：现有网页查询、来源回听、摘要重试和导出
 - 输出：公共 SpeechIntervals，保持原录音秒时间轴；无语音为 `intervals=[]`。
 - 版本：`vad-tinycnn-v2-e6-t0.15-zero-v1`，从 `vad.version` 读取并登记。
 
-需要从 C 获取 `Dataset/checkpoints/vad/cnn-v2/runtime.npz`：
+仓库已提供 `SystemCode/models/vad/bundle/runtime.npz`，可直接加载或复制到 `Dataset/checkpoints/vad/cnn-v2/runtime.npz`：
 
 ```text
 SHA256: 20a3649c85e75b8a38c14fd041fe4c4e5c8b11c7aed209803040457b74c6e0a5
