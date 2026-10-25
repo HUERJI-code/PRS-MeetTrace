@@ -41,6 +41,14 @@ describe('segmentFlags', () => {
     expect(segmentFlags(untimed!).map((f) => f.label)).toEqual(['No timing']);
     expect(segmentFlags(segment('x', 0, 1, 'x', { uncertain: true })).map((f) => f.label)).toEqual(['Uncertain']);
   });
+
+  it('names the review reason instead of always blaming the speaker', () => {
+    const labels = (patch: Parameters<typeof segment>[4]) => segmentFlags(segment('x', 0, 1, 'x', patch)).map((f) => f.label);
+    expect(labels({ needs_review: true, uncertain: true })).toEqual(['Check speaker']);
+    expect(labels({ needs_review: true, overlap: true })).toEqual(['Overlap']);
+    expect(segmentFlags(segment('x', null, null, 'x', { needs_review: true })).map((f) => f.label)).toEqual(['No timing']);
+    expect(labels({ needs_review: true })).toEqual(['Needs review']);
+  });
 });
 
 describe('visibleSegments', () => {
