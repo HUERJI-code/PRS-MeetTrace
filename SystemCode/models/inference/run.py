@@ -1,4 +1,4 @@
-"""Standalone pre-integration candidate; ordinary HTTP/default services stay unchanged."""
+"""Standalone default medium-v5 inference; ordinary HTTP lifecycle stays unchanged."""
 from pathlib import Path
 import sys
 

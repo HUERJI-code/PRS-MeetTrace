@@ -50,3 +50,7 @@ Runtime设置进程级torch随机种子、deterministic algorithms、TF32与CUBL
 `NativeRuntime`/`NativeWhisperAsrService` 提供显式时间戳/窗内 seek 协议，具有独立版本；粗 segment 不能作为词级时间。`run_native_baseline.py` 为开发评估入口，结果存本地 Dataset。默认 `run.py` 的配置和服务身份保持独立。
 
 选定微调权重与 Robust-Libri 对齐通过[独立推理模块](../inference/README.md)装配，使用完整模型包进行离线推理和服务交接。准确度实验与逐轮报告只保留本地，integration 后汇总最终报告。
+
+## 历史入口
+
+本目录的 small Config、LOCK、native、训练和 baseline CLI 是冻结的历史复现入口。2026-10-25 起后续项目默认 ASR 为微调 medium full/update 252 + v5，使用 `../inference/` 的独立配置、默认 profile 与包，不经本目录 CLI 隐式切换。

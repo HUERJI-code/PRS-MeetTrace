@@ -7,7 +7,7 @@
   "models": {
     "asr": {
       "owner": "A",
-      "name": "Whisper small",
+      "name": "Whisper medium",
       "development": "fine_tuning"
     },
     "speaker": {

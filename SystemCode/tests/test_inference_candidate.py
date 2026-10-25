@@ -45,10 +45,26 @@ def portable(tmp_path,monkeypatch):
             lock['files'][name]={'bytes':path.stat().st_size,'sha256':digest(path)}
             lock['export_sources'][name]=path.relative_to(tmp_path).as_posix()
     lock['tensors']={kind+'/model.safetensors':{'matrix':{'dtype':'F32','shape':[2,3]}} for kind in ('asr','alignment')}
-    training=tmp_path/'training-run.json';checkpoint=tmp_path/'checkpoint-manifest.json'
-    for path in (training,checkpoint):path.write_text(json.dumps({'binding':lock['weight_identity']['training_binding']}),encoding='utf8')
-    lock['training_run']={'path':training.name,'sha256':digest(training)}
-    lock['checkpoint_manifest']={'path':checkpoint.name,'sha256':digest(checkpoint)}
+    weight=lock['weight_identity']
+    documents={
+        'training_plan':{},
+        'training_identity':{'plan_sha256':weight['training_plan_sha256'],'update':252,'maximum_updates':252,'weights_sha256':weight['weights_sha256']},
+        'training_binding':weight['training_binding'],
+        'selection_pointer':{'winner':'medium_full','training_update':252,'weights_sha256':weight['weights_sha256'],'training_plan_sha256':weight['training_plan_sha256']}}
+    lock['provenance_documents']={}
+    for name,value in documents.items():
+        path=tmp_path/(name+'.json');path.write_text(json.dumps(value),encoding='utf8')
+        lock['provenance_documents'][name]={'path':path.name,'sha256':digest(path)}
+    # Fixture plan is independent of the actual training plan while retaining its binding checks.
+    plan_sha=lock['provenance_documents']['training_plan']['sha256']
+    weight['training_plan_sha256']=plan_sha;weight['training_binding']['plan_sha256']=plan_sha
+    documents['training_identity']['plan_sha256']=plan_sha;documents['selection_pointer']['training_plan_sha256']=plan_sha
+    for name,value in documents.items():
+        path=tmp_path/(name+'.json');path.write_text(json.dumps(value),encoding='utf8');lock['provenance_documents'][name]['sha256']=digest(path)
+    lock['weight_identity_sha256']=policy.canonical_hash(weight)
+    version=policy.ASR_PREFIX+lock['weight_identity_sha256'][:32]
+    monkeypatch.setattr(b,'ASR_VERSION',version);monkeypatch.setattr(policy,'ASR_VERSION',version)
+    monkeypatch.setattr(s,'ASR_VERSION',version);monkeypatch.setattr(s.AsrAdapter,'version',version)
     monkeypatch.setattr(b,'selection',lambda:lock)
     from meettrace_data import manifest
     monkeypatch.setattr(manifest,'REPOSITORY',tmp_path)
@@ -59,7 +75,8 @@ def portable(tmp_path,monkeypatch):
 def test_export_portable_after_original_inputs_are_removed(portable,tmp_path):
     import shutil
     root,lock,assets=portable
-    shutil.rmtree(assets);(tmp_path/'training-run.json').unlink();(tmp_path/'checkpoint-manifest.json').unlink()
+    shutil.rmtree(assets)
+    for spec in lock['provenance_documents'].values():(tmp_path/spec['path']).unlink()
     assert b.validate(root,context())['asr_version']==policy.ASR_VERSION
     pre=b.preflight(root,context())
     assert pre['cpu_metadata_only'] and pre['tensor_metadata']['asr/model.safetensors']['elements']==6
