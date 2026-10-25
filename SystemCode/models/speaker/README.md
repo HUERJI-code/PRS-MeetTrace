@@ -1,5 +1,7 @@
 # ECAPA-TDNN 说话人模型
 
+B 原 speaker 与 WordTimeline 合并接口保持不变；A 未发布的本地候选复用 speaker，由 A 自行构建粗 turn 转写，不调用 B 词级 merge，真实全链尚未实测。 参见[处理路线、调用前提与验证边界](../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 负责人：B。在 C 的预测语音区间内滑窗提取 ECAPA 嵌入，用余弦平均链接层次聚类（AHC）估计人数并生成匿名 `SpeakerTimeline`，再交给转写合并。系统自行估计人数，推理时不输入真实人数、AMI reference 或耳麦通道。
 
 ## 代码位置

@@ -1,8 +1,10 @@
 # 共用后端：内部编排与显式模拟（第7步）
 
+A/B/C 独立模型服务已交付，普通 HTTP 仍停 queued/vad。A turn/segment 候选代码未发布，仅在现有本地实现工作区写 Dataset，不接 DB/HTTP。 参见[处理路线、调用前提与验证边界](../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 第5步在下述基础服务之上增加真实音频准备；第3/4步段落描述存储与HTTP边界，不代表模型推理已实现。
 
-一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；真实音频解码/标准化及专用runner已实现；第7步已实现显式内部pipeline、服务契约与独立摘要retry及模拟CLI；HTTP摘要retry已注册；HTTP JSON/TXT导出已实现；真实模型仍未实现。正常上传不会返回模拟成功结果。
+一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；真实音频解码/标准化及专用runner已实现；第7步已实现显式内部pipeline、服务契约与独立摘要retry及模拟CLI；HTTP摘要retry已注册；HTTP JSON/TXT导出已实现；真实模型尚未接入普通 HTTP 生命周期。正常上传不会返回模拟成功结果。
 
 ## 安装与启动
 
@@ -109,7 +111,7 @@ result种类为transcript/summary/vad/words/speaker，payload为经公共Pydanti
 
 ## 第4步：实际上传与查询HTTP
 
-现在实现POST/GET `/api/v1/meetings`，以及GET `/{meeting_id}`、`/status`、`/transcript`、`/summary`、`/audio`。摘要retry与export见下文；第5步专用音频runner已实现，模型/pipeline/LLM仍未实现。上传202表示原文件+会议记录同一SQL事务登记queued，随后异步准备音频。health.processing_ready=false，模型能力仍not_implemented。
+现在实现POST/GET `/api/v1/meetings`，以及GET `/{meeting_id}`、`/status`、`/transcript`、`/summary`、`/audio`。摘要retry与export见下文；第5步专用音频runner已实现，真实模型 pipeline/LLM 尚未接入普通 HTTP 生命周期。上传202表示原文件+会议记录同一SQL事务登记queued，随后异步准备音频。health.processing_ready=false，模型能力仍not_implemented。
 
 ```bash
 curl -F "file=@small-meeting.wav" -F "language=en" -F "title=Meeting demo" http://127.0.0.1:8000/api/v1/meetings

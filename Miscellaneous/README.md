@@ -2,6 +2,7 @@
 
 | 文档 | 用途 |
 | --- | --- |
+| [A_PROCESSING_ROUTES.md](A_PROCESSING_ROUTES.md) | 默认与 A 本地候选的调用、发布状态及验证边界 |
 | [PROJECT_SCOPE.md](PROJECT_SCOPE.md) | 项目范围、模型分工和待定技术选项 |
 | [TEAM_WORK_ALLOCATION.md](TEAM_WORK_ALLOCATION.md) | 三人任务、接口、验收和报告责任 |
 | [C_VAD_RTX5090_TRAINING_HANDOFF.md](C_VAD_RTX5090_TRAINING_HANDOFF.md) | RTX 5090 组员训练计划、环境与回传清单 |

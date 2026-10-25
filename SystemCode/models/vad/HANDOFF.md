@@ -1,5 +1,7 @@
 # C → A/B：VAD 候选服务交接
 
+本接口适用于原 Pipeline 与 A 未发布的本地 turn/segment 候选；候选真实链仍被缺失 B/C 资产阻断，未做端到端验收。 参见[处理路线、调用前提与验证边界](../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 ## 已提供
 
 `meettrace_vad.runtime.build_service(model_path)` 返回可调用的 VAD 服务，

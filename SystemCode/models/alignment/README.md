@@ -1,5 +1,7 @@
 # A 第9步：独立词级时间对齐
 
+本页词级 CTC 供已发布默认/对照及原 Pipeline 使用。A 未发布的本地候选默认不调用 Robust，粗 turn/crop 的 aligned 不表示词级声学对齐成功。 参见[处理路线、调用前提与验证边界](../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+
 这是 A 负责的固定预训练对齐依赖，不新增第四个团队训练模型。`meettrace_alignment.runtime.CtcAlignmentService` 实现第7步 `AlignmentService`；输入只有标准音频、预测 `SpeechIntervals`、`Recognition`、目标 revision 与协作 Context。忽略 speech 裁剪，完整识别词序做全局 CTC 对齐，保持原 `word_id/text/order/model_version`，独立 `alignment_version`；失败词双 null/failed。不接 HTTP 模型生命周期，health.processing_ready=false。
 
 ## 固定模型与环境

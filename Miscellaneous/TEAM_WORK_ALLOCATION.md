@@ -1,13 +1,17 @@
 # MeetTrace 三人分工与接口对接表
 
+路线交接不改变责任：A 负责本地 turn/segment 候选和整体集成；B 保留 speaker、旧词级合并、前端/导出；C 保留 VAD/摘要。候选代码未发布，真实全链未验收。 参见[处理路线、调用前提与验证边界](A_PROCESSING_ROUTES.md)。
+
 
 **2026-10-25 当前默认决定：**后续项目 ASR 使用微调后的 Whisper medium full/update 252，采用已冻结 v5 有限解码控制；独立公开入口与默认相对路径见 inference README。旧 small 配置、基线、模型包和历史结果保持冻结，仅用于明确的历史复现。B/C integration、HTTP 模型生命周期和 processing_ready=false 状态不变。
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 21 日。状态：开发分工约定；仓库/CI与A第1步公共契约v1.0.0已建立，第3步内部SQLite/文件与版本存储已实现，第4步上传/查询已接存储；第5步音频runner和第6步16场AMI共享数据/reference/index已实现，第7步内部编排/版本及显式模拟对接、独立Whisper/native基线和CTC对齐已实现；首轮Whisper微调已完成3epoch/198updates，4dev最优epoch1 WER30.0305%（native基线38.0598%，test未使用），HTTP模型生命周期仍未接入。
+编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 25 日。当前状态：公共契约 v1.0.0、SQLite/文件/版本存储、上传查询、音频准备、16 场 AMI 共享数据及内部编排已实现；A/B/C 独立模块已交付，当前默认 medium/v5 见上文。HTTP 模型生命周期仍未接入，本地 turn/segment 候选未发布且真实全链未验收。
+
+**2026-10-21 历史进度记录（旧 small 首轮，不是当前 medium 结果）：**首轮 Whisper 微调完成 3 epoch/198 updates，4 dev 最优 epoch1 WER 30.0305%（native 基线 38.0598%，test 当时未使用）。数字仅保留原进度记录口径，不代表当前默认或本地候选质量。
 
 项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper medium、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
 
-参照 MRP 的分工方式，暂将你列为 A，另外两名成员列为 B、C，姓名待填。每人至少负责一个模型：A 微调 Whisper medium，B 微调 ECAPA-TDNN，C 训练轻量 VAD。A 同时承担共享数据准备、后端基础和整体联调；B 负责说话人聚类与词级归属；C 负责网页与摘要。下列目录、接口和验收条件是开发约定，功能完成情况另行记录。
+参照 MRP 的分工方式，暂将你列为 A，另外两名成员列为 B、C，姓名待填。每人至少负责一个模型：A 微调 Whisper medium，B 微调 ECAPA-TDNN，C 训练轻量 VAD。A 同时承担共享数据准备、后端基础和整体联调；B 负责说话人聚类、词级归属、React 网页、回听、导出与摘要重试接口；C 负责 VAD、摘要服务、来源检查和用户指南。下列目录、接口和验收条件是开发约定，功能完成情况另行记录。
 
 **2026-10-21 分工调整：**B 接手原属 C 的 React 前端（原 C3、C4、C6 的界面部分、C8 的导出转换与导出按钮），并实现了摘要重试与导出 HTTP 接口；对应条目移入 B 的 B8–B12，C 保留 VAD、摘要服务（LLM）、服务端来源检查、长录音处理、用户指南与摘要评估。B 的进度见 [B 工作总结](B_WORK_SUMMARY.md)。
 
@@ -38,7 +42,7 @@ A 负责集成和汇总；各模块的问题由对应负责人修复。B、C 不
 
 **A 给 B：**冻结的数据清单、标注读取方式、原录音音频和元数据、词级转写、模拟样例，以及 ASR 和对齐版本信息。预测语音区间由 C 提供，经 A 的流程服务传递。
 
-A 第9步独立对齐实现位于 `SystemCode/models/alignment/`：固定预训练CTC依赖与AlignmentService/CLI，非新增团队训练模型。B接收WordTimeline原词ID/文字/顺序与独立alignment_version；failed词时间双null，aligned只是通过冻结声学门槛的候选，归属/合并需保留复核语义。它未实现B/C真实模型或HTTP完整生命周期。
+A 第9步独立对齐实现位于 `SystemCode/models/alignment/`：固定预训练CTC依赖与AlignmentService/CLI，非新增团队训练模型。B接收WordTimeline原词ID/文字/顺序与独立alignment_version；failed词时间双null，aligned只是通过冻结声学门槛的候选，归属/合并需保留复核语义。此对齐步骤本身不实现 B/C 模型；B/C 独立模块现已交付，但 HTTP 完整生命周期仍未接入。
 
 **A 给 C：**冻结的数据清单、标准音频、语音区间标注读取器、时间映射；上传与查询接口、处理进度、原录音访问地址、结果存储和查询服务、统一错误格式、模拟会议与转写样例。
 
@@ -109,7 +113,7 @@ ID 使用字符串；所有音频起止时间使用相对原录音开头的秒�
 | **AudioRecord** | A 给 B/C | `meeting_id`、`audio_url`、`duration_sec`、`sample_rate_hz`、`channels`、`original_channels`、`is_demo` | 内部单声道与上传通道分开；AMI已冻结Array1-01单远场通道；处理状态单独使用ProcessingStatus |
 | **SpeechIntervals** | C 给 A/B | `meeting_id`、`duration_sec`、`intervals`、`model_version` | 每个区间有起止秒数；区间有序且合法；无语音时为空列表 |
 | **WordTimeline** | A 给 B | `meeting_id`、`duration_sec`、`transcript_revision`、`words`、`model_version`、`alignment_version` | 每个词有 `word_id`、`text`、起止时间、`alignment_status`；失败时间可空，不填零伪装成功 |
-| **SpeakerTimeline** | B 给 A/B | `meeting_id`、`duration_sec`、`speakers`、`intervals`、`model_version` | 区间包含 `speaker_id` 和时间；重叠说话可保留多个区间；人数由 speakers 长度得到，无语音时列表为空；聚类参数后续单独定义 |
+| **SpeakerTimeline** | B 给 A/B | `meeting_id`、`duration_sec`、`speakers`、`intervals`、`model_version` | 区间包含 `speaker_id` 和时间；重叠说话可保留多个区间；人数由 speakers 长度得到，无语音时列表为空；聚类参数由 B 的 model.lock.json 冻结 |
 | **TranscriptResult** | B 给 A/C/前端 | `meeting_id`、`transcript_revision`、`speakers`、`segments`、模型版本信息 | 每片段有 `segment_id`、`text`、起止时间、可空 `speaker_id`、`needs_review`、`overlap`；片段 ID 在同一版本内稳定 |
 | **SummaryResult** | C 给 A/前端 | `meeting_id`、`transcript_revision`、`summary_revision`、`key_points`、`decisions`、`action_items`、`status` | 每个条目携带 `source_segment_ids`；行动项的负责人和期限可空；负责人不等于自动发现的真实姓名 |
 | **ProcessingStatus** | A 给前端 | `meeting_id`、`stage`、`status`、`error`、可选 `progress_percent` | 不提供无法测量的百分比；摘要失败可返回部分成功并保留转写 |

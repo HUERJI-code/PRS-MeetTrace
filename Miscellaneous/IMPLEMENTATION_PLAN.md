@@ -1,5 +1,7 @@
 # MeetTrace 实施计划
 
+以下分步验收保留当时边界；B/C 独立模块现已交付。A 未发布的本地 turn/segment 候选只有有限组件验证，真实链与 HTTP 集成仍待验收。 参见[处理路线、调用前提与验证边界](A_PROCESSING_ROUTES.md)。
+
 当前起点为 2026-10-14 的仓库与 CI 基础。分工保持 A Whisper、B ECAPA-TDNN、C VAD。各阶段完成标准比日期更重要，尚未冻结的数据与接口先补齐。
 
 | 阶段 | 目标 | A | B | C | 完成标准 |
