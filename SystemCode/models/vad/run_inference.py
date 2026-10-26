@@ -9,6 +9,7 @@ import wave
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / 'backend')]
 from meettrace_vad.runtime import build_service
+from meettrace_vad.postprocessing import Postprocessing, PostprocessedVadService
 from meettrace_backend.pipeline.contracts import Recording, Context, Cancelled
 
 
@@ -18,13 +19,17 @@ def main(argv=None):
     parser.add_argument('--model', type=Path, required=True)
     parser.add_argument('--meeting-id', required=True)
     parser.add_argument('--timeout', type=float, default=120)
+    parser.add_argument('--median-frames', type=int, default=1)
+    parser.add_argument('--max-gap-sec', type=float, default=0.0)
+    parser.add_argument('--min-speech-sec', type=float, default=0.0)
     args = parser.parse_args(argv)
     stop = threading.Event()
     try:
         if not 0 < args.timeout <= 120:
             raise ValueError('Timeout must be in (0, 120] seconds')
         context = Context(stop, time.monotonic() + args.timeout)
-        service = build_service(args.model)
+        service = PostprocessedVadService(build_service(args.model), Postprocessing(
+            args.median_frames, args.max_gap_sec, args.min_speech_sec))
         h = hashlib.sha256()
         with args.audio.open('rb') as stream:
             while block := stream.read(1024 * 1024):
