@@ -98,3 +98,7 @@ python -m pytest SystemCode/tests/test_vad_service.py SystemCode/tests/test_vad_
 ## 实验候选权重（用户授权共享）
 
 TCN 与 CNN+GRU 的最佳权重、网络定义、CPU/CUDA 加载与独立推理入口已提供，见 [candidates 使用说明](candidates/README.md)。它们可以用于组员推理或继续训练，尚未替换上述生产 CNN 适配器。
+
+## 2026-10-26 下游碎片问题
+
+已提供可选中值/短段/短间隙后处理、独立版本及TCN公共区间导出，见 [后处理与B对照接入](POSTPROCESSING.md)。原默认不变；请勿把开发集帧级改善表述为已完成DER验收。

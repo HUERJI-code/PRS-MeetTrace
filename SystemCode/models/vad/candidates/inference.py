@@ -15,6 +15,8 @@ sys.path[:0] = [str(HERE), str(HERE.parent), str(ROOT / 'SystemCode/backend')]
 from models import TCN, CRNN
 from meettrace_vad.runtime import features
 from meettrace_vad.core import intervals_from_frames
+from meettrace_vad.postprocessing import Postprocessing, postprocess
+from meettrace_contracts import SpeechIntervals
 
 
 def load_candidate(name, device='cpu'):
@@ -62,7 +64,12 @@ def main():
     parser.add_argument('--model', choices=['tcn', 'crnn'], required=True)
     parser.add_argument('--audio', type=Path, required=True)
     parser.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
+    parser.add_argument('--meeting-id', help='Emit public SpeechIntervals JSON for this meeting')
+    parser.add_argument('--median-frames', type=int, default=1)
+    parser.add_argument('--max-gap-sec', type=float, default=0.0)
+    parser.add_argument('--min-speech-sec', type=float, default=0.0)
     args = parser.parse_args()
+    config = Postprocessing(args.median_frames, args.max_gap_sec, args.min_speech_sec)
     model, mean, std, meta = load_candidate(args.model, args.device)
     with wave.open(str(args.audio), 'rb') as stream:
         total = stream.getnframes()
@@ -80,9 +87,16 @@ def main():
             values.append(x)
     x = np.concatenate(values)
     p = predict(model, ((x-mean)/std).astype(np.float32), args.model)
-    print(json.dumps({'experimental': True, 'model': args.model, 'weights_sha256': meta['sha256'],
+    labels = postprocess(p >= meta['threshold'], total, config)
+    version = config.version(f"vad-{args.model}-e{meta['epoch']}-{meta['sha256'][:12]}")
+    intervals = intervals_from_frames(labels, total)
+    if args.meeting_id:
+        print(SpeechIntervals(meeting_id=args.meeting_id, duration_sec=total/16000,
+                              model_version=version, intervals=intervals).model_dump_json())
+        return
+    print(json.dumps({'model_version': version, 'experimental': True, 'model': args.model, 'weights_sha256': meta['sha256'],
                       'threshold': meta['threshold'], 'duration_sec': total/16000,
-                      'intervals': intervals_from_frames(p >= meta['threshold'], total)}))
+                      'intervals': intervals}))
 
 
 if __name__ == '__main__':
