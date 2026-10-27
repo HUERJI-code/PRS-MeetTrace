@@ -102,3 +102,36 @@ TCN 与 CNN+GRU 的最佳权重、网络定义、CPU/CUDA 加载与独立推理�
 ## 2026-10-26 下游碎片问题
 
 已提供可选中值/短段/短间隙后处理、独立版本及TCN公共区间导出，见 [后处理与B对照接入](POSTPROCESSING.md)。原默认不变；请勿把开发集帧级改善表述为已完成DER验收。
+
+## TCN 正式服务封装（2026-10-27）
+
+A 可显式选择以下服务；Tiny CNN 原入口与 lock 顶层字段继续保留。TCN 的独立条目在
+`model.lock.json` 的 `tcn` 中，固定 epoch 6、threshold 0.075、原始权重及来源 SHA256，
+以及服务内部的 `min_speech_sec=0.5`（严格删除短于 0.5 秒；不做中值或填隙）。
+
+先安装后端依赖与 `requirements-tcn.txt`（PyTorch 2.10.0；CPU 可用官方 CPU wheel）：
+
+```python
+# 将 SystemCode/models/vad 和 SystemCode/backend 加入应用模块搜索路径。
+from meettrace_vad.tcn_runtime import build_service
+
+vad = build_service()  # 默认读取仓库自带 candidates/tcn.npz，CPU 推理
+# 也可 build_service(model_path, device='cpu') 显式指定同 SHA256 的权重。
+speech = vad(recording, context)  # Recording, Context -> 公共 SpeechIntervals
+# 装配 Services 时登记 versions.vad = vad.version
+assert vad.version == 'vad-tcn-e6-88f1e1f91e5f-pp-18a250677939'
+```
+
+输出使用原录音秒时间、半开区间，meeting_id 和 duration 保持一致。调用方无需再次
+删除短段；B 相同的 0.5 秒过滤是幂等的。不能额外套用不同平滑策略却沿用此版本。
+模型一次构建、推理复用；不导入实验脚本、读取标签或下载模型，不自动注册 HTTP。
+
+输入校验复用 CNN：重验 Recording、音频 SHA256、16kHz mono PCM16、样本数/时长、
+完整读取和最长一小时。每 4096 帧以 31 帧 halo 推理，匹配候选 CLI 的边界策略；
+服务不增加 CNN 的数字零帧规则。短段过滤在完整时间轴上进行，不在块边界分别过滤。
+权重缺失、校验和错误、数组名称/shape/dtype/有限值或标准化异常均显式失败，无回退。
+
+取消/超时为 Context 合作式检查：哈希读取、音频块、模型调用前后及后处理前后检查；
+单次 PyTorch/NumPy 运算不能中途强杀。CUDA 可显式选用但 C 未在 GPU 上验证，
+由 A 在部署主机验证运行时与资源预算；默认 CPU 不改变进程全局线程数。
+Tiny CNN 无需安装 PyTorch，只有构建 TCN 才加载其依赖。

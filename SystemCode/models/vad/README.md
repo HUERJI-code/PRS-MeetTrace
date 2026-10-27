@@ -75,3 +75,7 @@ VAD 服务交接时按 [编排协议](../../backend/meettrace_backend/pipeline/R
 
 本机 macOS 的共享数据准备使用本地实验适配调用相同解码器，并通过原有 validate 复核。
 原生产音频 worker 的 Linux/Windows 支持范围未改变；该本地适配不提供进程级内存或 deadline 保证。
+
+2026-10-27：已补充 `meettrace_vad.tcn_runtime.build_service`，固定 TCN epoch6、阈值
+0.075 与内部 0.5 秒短段过滤，提供公共 VadService 和可登记的版本。使用 PyTorch，
+安装与 A 装配方法见 [服务交接](HANDOFF.md#tcn-正式服务封装2026-10-27)。
