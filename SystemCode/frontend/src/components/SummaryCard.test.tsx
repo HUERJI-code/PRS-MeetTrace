@@ -34,7 +34,7 @@ function renderCard(patch: Partial<SummaryProps> = {}, value: SummaryResult = su
 }
 
 const card = () => screen.getByRole('heading', { name: 'Summary' }).closest('section')!;
-const segmentRow = (text: string) => screen.getByText(text, { selector: '.segment p' }).closest('li')!;
+const segmentRow = (text: string) => screen.getByText(text, { selector: '.seg' });
 
 describe('SummaryCard', () => {
   it('lists sections with owners and source times', () => {
@@ -57,10 +57,21 @@ describe('SummaryCard', () => {
     expect(scrolled).toEqual(['seg-r1-00002']);
   });
 
+  it('does not let playback following override the scroll to a cited segment', async () => {
+    play.mockImplementation(function (this: HTMLMediaElement) {
+      this.dispatchEvent(new Event('play'));
+      return Promise.resolve();
+    });
+    renderCard();
+    await userEvent.click(within(card()).getByRole('button', { name: /source at 0:09/ }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(scrolled).toEqual(['seg-r1-00002']);
+  });
+
   it('shows an untimed source without playing and clears filters that hide it', async () => {
     renderCard();
     await userEvent.click(screen.getByRole('button', { name: /^Speaker 2/ }));
-    expect(screen.queryByText('um so', { selector: '.segment p' })).toBeNull();
+    expect(screen.queryByText('um so', { selector: '.seg' })).toBeNull();
     await userEvent.click(within(card()).getByRole('button', { name: /no timing/ }));
     expect(segmentRow('um so')).toHaveClass('focused');
     expect(play).not.toHaveBeenCalled();

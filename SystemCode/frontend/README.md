@@ -56,8 +56,8 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 
 - 说话人颜色：8 个柔和色槽（`--spk-0`…`--spk-7`，含深色模式）按 `speakers` 顺序分配，超过 8 人循环；`speaker_id` 为空的片段归入灰色 "Unknown speaker"，不猜测身份。标签只在当前录音内有效。
 - 播放器：`<audio>` 读取 `AudioRecord.audio_url`（原录音，浏览器用 Range 请求），时长取 `AudioRecord.duration_sec`。时间轴同时是按说话人着色的片段条和拖动/键盘（←/→ 5 秒、PageUp/PageDown 30 秒、Home/End）可用的进度条。
-- 转写：点片段或其时间跳到原录音秒数并播放；播放中覆盖当前时间的片段高亮（区间 `[start_sec, end_sec)`，重叠时可多条同时高亮），"Follow playback" 开启时自动滚动。同一说话人的连续片段合并显示。
-- 标记：`needs_review` 且说话人未知或 `uncertain` 时显示 "Check speaker"，仅 `uncertain` 显示 "Uncertain"，`overlap` 显示 "Overlap"，对齐失败（无时间）显示 "No timing" 且不可点击回听。`needs_review` 但以上原因都不成立时（例如 A 粗时间片段）显示通用 "Needs review"，不归咎于说话人。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加。
+- 转写：同一说话人的连续片段合成一个话轮，只显示一次说话人和起始时间；片段仍是播放、高亮和摘要来源的单位，ID 与数据不变。点话轮时间从第一个有时间的片段播放，点话轮中任一片段（或聚焦后按 Enter/空格）从该片段的原录音秒数播放。播放中覆盖当前时间的片段高亮（区间 `[start_sec, end_sec)`，重叠时可多段同时高亮），话轮左侧显示说话人色条；"Follow playback" 开启时自动滚动。筛选后只有在完整转写中也相邻的片段才合并，不会把相隔很远的话拼在一起。片段的滚动留白避开固定的顶栏和播放器；点摘要来源时不会被播放跟随的滚动覆盖。
+- 标记：`needs_review` 且说话人未知或 `uncertain` 时为 "Check speaker"，仅 `uncertain` 为 "Uncertain"，`overlap` 为 "Overlap"，对齐失败（无时间）为 "No timing" 且不可点击回听。`needs_review` 但以上原因都不成立时（例如 A 粗时间片段）为通用 "Needs review"，不归咎于说话人。话轮内所有片段共有的标记显示为话轮标题旁的徽章；只涉及部分片段的标记显示为这些词的虚下划线（警告琥珀色、重叠蓝色、无时间灰色，多个原因取最紧急的），原因在悬停提示和屏幕阅读器文本里，转写上方有一行说明。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加；筛选后的单片段话轮直接在徽章里显示原因。
 
 ## 摘要与来源
 
@@ -69,6 +69,6 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 
 ## 导出
 
-有转写后侧栏显示导出卡片：选择 Text（带时间、说话人和摘要来源的可读文本）或 JSON（完整 `ExportDocument`），再点 Download。请求总是显式带当前状态中的 `transcript_revision`；只有摘要是当前已完成版本时才能勾选 "Include summary" 并带上 `summary_revision`，摘要失败、过期或未完成时选项禁用并说明原因，导出只含转写，不附旧摘要。
+有转写后侧栏显示导出卡片（窄屏单栏时它在整份转写之后，标题旁的 "Export" 按钮直接跳过去）：选择 Text（带时间、说话人和摘要来源的可读文本）或 JSON（完整 `ExportDocument`），再点 Download。请求总是显式带当前状态中的 `transcript_revision`；只有摘要是当前已完成版本时才能勾选 "Include summary" 并带上 `summary_revision`，摘要失败、过期或未完成时选项禁用并说明原因，导出只含转写，不附旧摘要。
 
 `GET /export` 返回的 `download_url` 由浏览器以同源链接下载，文件名来自后端的 `Content-Disposition`。版本冲突（下载前转写或摘要已更新）提示重新加载页面；连到没有导出路由的旧后端（基础 404 `invalid_request`）时提示 "Export is not available on this server yet."。

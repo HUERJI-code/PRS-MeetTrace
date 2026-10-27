@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, FileQuestion } from 'lucide-react';
+import { ArrowLeft, Download, FileQuestion } from 'lucide-react';
 import { ApiError, api, describeError } from '../api/client';
 import type { AudioRecord, ProcessingStatus } from '../api/contracts';
 import StageList from '../components/StageList';
@@ -11,7 +11,7 @@ import { formatBytes, formatTime } from '../format';
 import { asApiError, useHealth, useSummary, useTranscript } from '../hooks';
 import { POLL_DELAYS_MS, isActive } from '../status';
 import { summaryState, summaryUnavailableNote } from '../summary';
-import { Badge, Banner, Card, EmptyState, FadeIn, PageHeader, Spinner } from '../ui';
+import { Badge, Banner, Button, Card, EmptyState, FadeIn, PageHeader, Spinner } from '../ui';
 
 type Poll = { status: ProcessingStatus | null; error: ApiError | null };
 
@@ -142,7 +142,18 @@ export default function MeetingPage() {
     <FadeIn>
       <Link to="/" className="subtle"><ArrowLeft size={14} aria-hidden /> All meetings</Link>
       <PageHeader title={record?.title ?? 'Meeting'} description={<span className="mono">{meetingId}</span>}
-                  actions={<StatusBadge processing={status} />} />
+                  actions={
+                    <span className="card-actions">
+                      {/* Single-column layouts put the export card after the whole transcript. */}
+                      {status.transcript_revision !== null && (
+                        <Button variant="ghost" icon={Download} className="jump-export"
+                                onClick={() => document.getElementById('export')?.scrollIntoView?.({ block: 'start' })}>
+                          Export
+                        </Button>
+                      )}
+                      <StatusBadge processing={status} />
+                    </span>
+                  } />
       {error && <Banner tone="warning">{describeError(error.code)} Retrying automatically.</Banner>}
       {status.status === 'failed' && status.error && (
         <Banner tone="danger">{describeError(status.error.code)}</Banner>
@@ -164,9 +175,11 @@ export default function MeetingPage() {
           {transcript.load && processing}
           <RecordingCard record={record} />
           {status.transcript_revision !== null && (
-            <ExportCard meetingId={meetingId} transcriptRevision={status.transcript_revision}
-                        summaryRevision={summaryState(status) === 'ready' ? status.summary_revision : null}
-                        summaryNote={summaryUnavailableNote(summaryState(status))} />
+            <div id="export">
+              <ExportCard meetingId={meetingId} transcriptRevision={status.transcript_revision}
+                          summaryRevision={summaryState(status) === 'ready' ? status.summary_revision : null}
+                          summaryNote={summaryUnavailableNote(summaryState(status))} />
+            </div>
           )}
         </div>
       </div>

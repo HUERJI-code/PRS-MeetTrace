@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { segment, transcript } from './test/fixtures';
-import { UNKNOWN_SPEAKER, activeIds, segmentFlags, speakerInfo, visibleSegments } from './transcript';
+import {
+  UNKNOWN_SPEAKER, activeIds, groupTurns, markTone, segmentFlags, sharedFlags, speakerInfo, visibleSegments,
+} from './transcript';
 
 describe('speakerInfo', () => {
   it('keeps transcript order, assigns color slots and appends unknown speakers', () => {
@@ -63,5 +65,32 @@ describe('visibleSegments', () => {
   });
   it('limits to segments that need attention', () => {
     expect(ids(visibleSegments(segments, { speakers: new Set(), reviewOnly: true }))).toEqual(['3', '4']);
+  });
+});
+
+describe('groupTurns', () => {
+  const segments = transcript('m1').segments;
+  const order = new Map(segments.map((s, k) => [s.segment_id, k]));
+  const ids = (turns: ReturnType<typeof groupTurns>) =>
+    turns.map((t) => t.segments.map((s) => s.segment_id.slice(-1)).join(''));
+  it('joins consecutive segments of one speaker', () => {
+    expect(ids(groupTurns(segments, order))).toEqual(['01', '2', '3', '4']);
+  });
+  it('keeps segments apart when filtering removed what was between them', () => {
+    expect(ids(groupTurns([segments[0]!, segments[4]!], order))).toEqual(['0', '4']);
+  });
+});
+
+describe('sharedFlags and markTone', () => {
+  it('lifts only flags present on every segment', () => {
+    const both = [segment('a', 0, 1, 'a', { overlap: true }), segment('b', 1, 2, 'b', { overlap: true, uncertain: true })];
+    expect(sharedFlags(both).map((f) => f.label)).toEqual(['Overlap']);
+    expect(sharedFlags([segment('a', 0, 1, 'a'), segment('b', 1, 2, 'b', { overlap: true })])).toEqual([]);
+  });
+  it('picks the most urgent tone', () => {
+    expect(markTone(segmentFlags(segment('x', 0, 1, 'x', { overlap: true, uncertain: true, needs_review: true }))))
+      .toBe('warning');
+    expect(markTone(segmentFlags(segment('x', 0, 1, 'x', { overlap: true })))).toBe('info');
+    expect(markTone([])).toBeNull();
   });
 });

@@ -216,7 +216,9 @@ h2 { font-size: 17px; font-weight: 600; }
 .meta dt { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
 .meta dd { margin: 2px 0 0; font-weight: 550; }
 .layout-2 { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
-@media (max-width: 760px) { .layout-2 { grid-template-columns: 1fr; } }
+.jump-export { display: none; }
+#export { scroll-margin-top: 80px; }
+@media (max-width: 760px) { .layout-2 { grid-template-columns: 1fr; } .jump-export { display: inline-flex; } }
 
 /* Speakers: .spk-N sets --spk, which swatches, chips, timeline and rows read */
 .spk-0 { --spk: var(--spk-0); } .spk-1 { --spk: var(--spk-1); } .spk-2 { --spk: var(--spk-2); } .spk-3 { --spk: var(--spk-3); }
@@ -257,19 +259,16 @@ h2 { font-size: 17px; font-weight: 600; }
 
 /* Transcript */
 .transcript-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-5) var(--space-4); }
+.review-hint { flex-basis: 100%; margin: 0; }
 .segments { list-style: none; margin: 0; padding: 0; }
 .segment {
   display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-3);
   padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border);
-  cursor: pointer; scroll-margin: 120px 0 var(--space-5);
   box-shadow: inset 3px 0 0 transparent;
-  transition: background 150ms var(--ease), box-shadow 150ms var(--ease);
+  transition: box-shadow 150ms var(--ease);
 }
-.segment.continued { border-top-color: transparent; padding-top: 0; }
-.segment:hover { background: var(--surface-2); }
-.segment.active { background: color-mix(in srgb, var(--spk) 10%, var(--surface)); box-shadow: inset 3px 0 0 var(--spk); }
-.segment.untimed { cursor: default; }
-.segment.untimed p { color: var(--text-2); }
+.segment.active { box-shadow: inset 3px 0 0 var(--spk); }
+.segment.focused:not(.active) { box-shadow: inset 3px 0 0 var(--accent); }
 .segment p { margin: 0; }
 .segment-time {
   align-self: start; padding: 2px 0 0; text-align: left;
@@ -279,7 +278,21 @@ h2 { font-size: 17px; font-weight: 600; }
 .segment-time:disabled { cursor: default; }
 .segment-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: 2px; }
 .speaker { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-.segment.focused:not(.active) { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+/* One segment inside a turn: the unit for playback, highlighting and summary sources. */
+.seg {
+  border-radius: 3px; scroll-margin: 152px 0 var(--space-5); /* clears the sticky header (64px) and player */
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  transition: background 150ms var(--ease);
+}
+.seg[role='button'] { cursor: pointer; }
+.seg[role='button']:hover { background: var(--surface-2); }
+.seg.active { background: color-mix(in srgb, var(--spk) 14%, var(--surface)); }
+.seg.focused:not(.active) { background: var(--accent-soft); }
+.seg.untimed { color: var(--text-2); }
+.seg.mark-warning { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--warning); }
+.seg.mark-info { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--info); }
+.seg.mark-neutral { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--text-3); }
 
 /* Summary */
 .card-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }

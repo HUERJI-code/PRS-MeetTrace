@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProcessingStatus } from '../api/contracts';
@@ -150,11 +150,22 @@ describe('MeetingPage', () => {
     expect(screen.getByText(/could not be generated/, { selector: '.check .subtle' })).toBeInTheDocument();
   });
 
+  it('jumps to the export card from the header', async () => {
+    server([status('m1', { stage: 'done', status: 'completed', summary_status: 'completed', transcript_revision: 1, summary_revision: 1 })]);
+    renderPage();
+    const exportCard = (await screen.findByRole('heading', { name: 'Export' })).closest('#export')!;
+    const scroll = vi.fn();
+    exportCard.scrollIntoView = scroll;
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+  });
+
   it('has no export before a transcript exists', async () => {
     server([status('m1', { stage: 'asr', status: 'processing' })]);
     renderPage();
     await screen.findByRole('heading', { name: 'Weekly sync' });
     expect(screen.queryByRole('heading', { name: 'Export' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
   });
 
   it('retries a transcript request that failed', async () => {
