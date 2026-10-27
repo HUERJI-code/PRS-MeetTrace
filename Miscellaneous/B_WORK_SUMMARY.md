@@ -14,10 +14,10 @@
 | --- | --- | --- |
 | B1 | 说话人训练样本 | 从共享划分 train（ES2002/ES2005，8 名物理说话人）与 dev 生成单人非重叠片段，继承会议划分；脚本与样本留本地 |
 | B2 | ECAPA-TDNN 微调 | SpeechBrain `spkrec-ecapa-voxceleb` 固定 commit 与 SHA256；AAM-softmax、质心初始化分类头、冻结前 2 个 block 和 BatchNorm 统计、说话人均衡采样。选定 v6 epoch 16，dev EER 19.84% → 18.11%。早期 v1–v3 因冻结参数与 BatchNorm 统计被改写而无效，已记录并弃用 |
-| B3 | 滑窗与嵌入 | 2.0 s 窗口、1.0 s 步长（B4c 由 1.5 s/0.75 s 调整），只在语音区间内切，时间保持原录音秒；`diarization/` 与 `models/speaker/meettrace_speaker/embedder.py` |
-| B4 | 聚类与人数 | 余弦平均链接 AHC，阈值 0.80；少于 min(150 s, 窗口语音 10%) 的簇并入最近簇。DER（collar 0.25 s，含重叠）预训练 18.67% → 微调 16.98%，混淆 7.14% → 5.45%，人数 4 场对 3 场。参数冻结在 `model.lock.json`，当时版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10-vad0.5`，B4c 后见下行 |
+| B3 | 滑窗与嵌入 | 1.5 s 窗口、0.75 s 步长，只在语音区间内切，时间保持原录音秒；`diarization/` 与 `models/speaker/meettrace_speaker/embedder.py` |
+| B4 | 聚类与人数 | 余弦平均链接 AHC，阈值 0.80；少于 min(150 s, 窗口语音 10%) 的簇并入最近簇。DER（collar 0.25 s，含重叠）预训练 18.67% → 微调 16.98%，混淆 7.14% → 5.45%，人数 4 场对 3 场。参数冻结在 `model.lock.json`，版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10-vad0.5` |
 | B4b | 接入 C 的预测 VAD | 换成 C 的 Tiny CNN VAD 后 dev DER 34.02%；丢弃短于 0.5 s 的 VAD 片段后 30.99%，需复核片段 71% → 21%，人数 4 场全对。停顿连接会增加误检与混淆，不采用。见 speaker README |
-| B4c | VAD 候选复测与窗口/阈值复核 | C 的 TCN + 丢弃 <0.5 s 使 dev DER 30.99% → 23.43%（CNN 加中值无收益）。窗口改 2.0 s/1.0 s、阈值 0.78 后参考 VAD 15.87%、Tiny CNN 30.68%、TCN 22.85%，三种输入均下降。版本 `ecapa-ft-v6e16-w2.0-ahc0.78-ms150-f0.10-vad0.5`；默认 VAD 未改 |
+| B4c | VAD 候选复测 | 说话人配置不变，C 的 TCN + 丢弃 <0.5 s 使 dev DER 30.99% → 23.43%，Tiny CNN 加中值无收益；词级归属 84.3–85.1%，对 VAD 不敏感。2.0 s 窗口可再降 DER 0.3–1.1 pp，但词级准确率与复核覆盖下降且人数不稳，未采用。默认 VAD 由 A/C 决定 |
 | B5 | 词级归属与合并 | `transcript/` 的 `TranscriptMergeService`：词按最大时间重叠归属；对齐失败词不伪造时间；稳定片段 ID `seg-r{revision}-{序号}`；未知、不确定、重叠与失败均 `needs_review`。词级归属准确率 83–86% |
 | B5b | 复核标记改进 | 误差分析发现离说话人切换点 0.25 s 内的词占 15%，却占 47% 的归属错误。新增切换点复核规则（`merge-change-v2`），被标出的错误从 37% 提高到 59%，标记中 44% 为真实错误，归属结果本身不变 |
 
