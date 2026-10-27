@@ -34,10 +34,15 @@ python -m pip install -r SystemCode/models/speaker/requirements-runtime.txt
 
 ```python
 from meettrace_speaker.embedder import build_service
+from meettrace_vad.tcn_runtime import build_service as build_vad
 
+vad = build_vad()                                      # C 的 TCN VadService，内部丢弃 <0.5 s
 speaker = build_service(REPOSITORY, device='cuda:0')   # SpeakerDiarizationService
-# Services(versions=Versions(..., speaker=speaker.version, ...), speaker=speaker, ...)
+speaker(recording, vad(recording, context), context)
+# Services(versions=Versions(..., vad=vad.version, speaker=speaker.version, ...), vad=vad, speaker=speaker, ...)
 ```
+
+说话人服务的预测 VAD 输入使用 C 的 TCN 服务（`vad-tcn-e6-88f1e1f91e5f-pp-18a250677939`，安装见 [VAD 交接](../vad/HANDOFF.md#tcn-正式服务封装2026-10-27)）。dev 上经该服务复测 DER 23.43%、词级归属 84.44%，与候选导出逐场一致。本服务的 0.5 s 过滤与 TCN 服务内部过滤相同，重复应用不改变结果；Tiny CNN 仍可输入，但 dev DER 为 30.99%。
 
 需要把 `SystemCode/backend`、`SystemCode/data`、`SystemCode/models/speaker` 加入 import path（pytest 已配置）。服务输入只有 `Recording` 与预测 `SpeechIntervals`，输出原录音秒时间轴上的 `SpeakerTimeline`，版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10-vad0.5`，不得以 `mock-` 开头。循环内调用 `context.check()` 支持协作式取消。
 
@@ -126,7 +131,9 @@ C 在 main 82a44eb 提供了 VAD 后处理与 TCN 候选（`SystemCode/models/va
 | TCN + 21 帧中值 + 丢弃 <0.5 s | 23.74% | 14.91 / 4.47 / 4.36 | 19.69% | 3, 4, 4, 4 |
 | CNN+GRU + 丢弃 <0.5 s | 26.65% | 15.34 / 5.45 / 5.86 | 23.33% | 4, 4, 4, 4 |
 
-TCN 每场都最好或接近最好；中值滤波对两种模型都无收益。TCN 下 ES2011a 少估 1 人，与参考 VAD 时相同。TCN 阈值也在这 4 场 dev 上选择。默认 VAD 是否换用 TCN 由 A/C 决定。
+TCN 每场都最好或接近最好；中值滤波对两种模型都无收益。TCN 下 ES2011a 少估 1 人，与参考 VAD 时相同。TCN 阈值也在这 4 场 dev 上选择。
+
+2026-10-27：C 已把 TCN + 丢弃 <0.5 s 封装为冻结的 `VadService`（main e36b866），说话人模块改用它作为预测 VAD 输入。经该服务在 dev 上复测，DER 与上表 TCN 行逐场一致（23.43%），词级归属 84.44%；说话人配置与版本不变。HTTP 装配仍由 A 完成。
 
 词级归属（AMI 参考词时间，`merge-change-v2`）对 VAD 不敏感：
 

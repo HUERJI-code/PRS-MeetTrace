@@ -17,7 +17,7 @@
 | B3 | 滑窗与嵌入 | 1.5 s 窗口、0.75 s 步长，只在语音区间内切，时间保持原录音秒；`diarization/` 与 `models/speaker/meettrace_speaker/embedder.py` |
 | B4 | 聚类与人数 | 余弦平均链接 AHC，阈值 0.80；少于 min(150 s, 窗口语音 10%) 的簇并入最近簇。DER（collar 0.25 s，含重叠）预训练 18.67% → 微调 16.98%，混淆 7.14% → 5.45%，人数 4 场对 3 场。参数冻结在 `model.lock.json`，版本 `ecapa-ft-v6e16-ahc0.80-ms150-f0.10-vad0.5` |
 | B4b | 接入 C 的预测 VAD | 换成 C 的 Tiny CNN VAD 后 dev DER 34.02%；丢弃短于 0.5 s 的 VAD 片段后 30.99%，需复核片段 71% → 21%，人数 4 场全对。停顿连接会增加误检与混淆，不采用。见 speaker README |
-| B4c | VAD 候选复测 | 说话人配置不变，C 的 TCN + 丢弃 <0.5 s 使 dev DER 30.99% → 23.43%，Tiny CNN 加中值无收益；词级归属 84.3–85.1%，对 VAD 不敏感。2.0 s 窗口可再降 DER 0.3–1.1 pp，但词级准确率与复核覆盖下降且人数不稳，未采用。默认 VAD 由 A/C 决定 |
+| B4c | VAD 候选复测 | 说话人配置不变，C 的 TCN + 丢弃 <0.5 s 使 dev DER 30.99% → 23.43%，Tiny CNN 加中值无收益；词级归属 84.3–85.1%，对 VAD 不敏感。2.0 s 窗口可再降 DER 0.3–1.1 pp，但词级准确率与复核覆盖下降且人数不稳，未采用。2026-10-27 起默认改用 TCN 服务 |
 | B5 | 词级归属与合并 | `transcript/` 的 `TranscriptMergeService`：词按最大时间重叠归属；对齐失败词不伪造时间；稳定片段 ID `seg-r{revision}-{序号}`；未知、不确定、重叠与失败均 `needs_review`。词级归属准确率 83–86% |
 | B5b | 复核标记改进 | 误差分析发现离说话人切换点 0.25 s 内的词占 15%，却占 47% 的归属错误。新增切换点复核规则（`merge-change-v2`），被标出的错误从 37% 提高到 59%，标记中 44% 为真实错误，归属结果本身不变 |
 
@@ -43,6 +43,7 @@
 
 ## 2 未完成与对接事项
 
+- **VAD 已切换为 TCN（2026-10-27）**：C 在 main e36b866 把 TCN 封装为冻结的 `VadService`（`meettrace_vad.tcn_runtime.build_service`，epoch 6、阈值 0.075、服务内丢弃 <0.5 s，版本 `vad-tcn-e6-88f1e1f91e5f-pp-18a250677939`）。B 改用它作为说话人服务的预测 VAD 输入，dev 复测 DER 23.43%（Tiny CNN 30.99%）、词级归属 84.44%，与候选导出逐场一致；说话人配置与版本不变。剩余对接：A 在 HTTP 装配 `Services` 时使用该服务并登记 `versions.vad = vad.version`（需要 PyTorch，见 VAD HANDOFF）。VAD 与说话人配置均已冻结，B6 可开始。
 - **B6 说话人评估（端到端与 test）**：需要 C 的预测 VAD 与 A 的真实 ASR/对齐接入。计划用预测输入在 dev 上重测 DER、人数与归属，再在 test 上对预训练与微调编码器各做一次最终评估，冻结参数后不再调整。组件实验与端到端结果分开报告。
 - **HTTP 模型生命周期**：说话人与合并服务已实现编排协议，等待 A 把真实 Services 接入 HTTP 处理流程。
 - **对接 C**：SummaryService 接入摘要重试；前端已按契约显示摘要与来源，无需修改。
