@@ -82,3 +82,36 @@ export function visibleSegments(segments: Segment[], filter: TranscriptFilter): 
     (filter.speakers.size === 0 || filter.speakers.has(speakerKey(segment)))
     && (!filter.reviewOnly || needsAttention(segment)));
 }
+
+/** Consecutive segments of one speaker, shown as a single paragraph. */
+export type Turn = { key: string; segments: Segment[] };
+
+/**
+ * Groups visible segments into speaker turns. Segments join a turn only when they are also adjacent
+ * in the full transcript, so a filter never glues together speech from different parts of the meeting.
+ */
+export function groupTurns(visible: Segment[], order: ReadonlyMap<string, number>): Turn[] {
+  const turns: Turn[] = [];
+  let previous = -2;
+  for (const segment of visible) {
+    const index = order.get(segment.segment_id) ?? -2;
+    const last = turns[turns.length - 1];
+    if (last && last.key === speakerKey(segment) && index === previous + 1) last.segments.push(segment);
+    else turns.push({ key: speakerKey(segment), segments: [segment] });
+    previous = index;
+  }
+  return turns;
+}
+
+/** Flags that hold for every segment of a turn; these go in the turn header instead of on the words. */
+export function sharedFlags(segments: Segment[]): Flag[] {
+  const lists = segments.map(segmentFlags);
+  return (lists[0] ?? []).filter((flag) => lists.every((list) => list.some((other) => other.label === flag.label)));
+}
+
+const MARK_PRIORITY: Tone[] = ['warning', 'info', 'neutral'];
+
+/** Underline tone for words carrying the given flags; the most urgent flag wins. */
+export function markTone(flags: Flag[]): Tone | null {
+  return MARK_PRIORITY.find((tone) => flags.some((flag) => flag.tone === tone)) ?? null;
+}

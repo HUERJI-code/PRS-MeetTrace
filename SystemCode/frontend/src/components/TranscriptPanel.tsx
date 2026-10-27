@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { MessageSquareText, RotateCw, SearchX } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { describeError } from '../api/client';
@@ -7,7 +7,8 @@ import { formatTime } from '../format';
 import { usePlayer, type Load } from '../hooks';
 import { isMockVersion } from '../summary';
 import {
-  activeIds, isTimed, needsAttention, segmentFlags, speakerInfo, speakerKey, visibleSegments, type SpeakerInfo,
+  activeIds, groupTurns, isTimed, markTone, needsAttention, segmentFlags, sharedFlags, speakerInfo, speakerKey,
+  visibleSegments, type SpeakerInfo, type TimedSegment, type Turn,
 } from '../transcript';
 import { Badge, Banner, Button, Card, EmptyState, Spinner } from '../ui';
 import AudioPlayer, { type Span } from './AudioPlayer';
@@ -38,39 +39,76 @@ function Filters({ speakers, selected, onToggle, onClear, reviewCount, reviewOnl
         )}
         <button type="button" className="chip" aria-pressed={follow} onClick={onFollow}>Follow playback</button>
       </div>
+      {reviewCount > 0 && (
+        <p className="subtle review-hint">
+          Dotted underlines mark words to check. Hover for the reason, or use Needs review to list them.
+        </p>
+      )}
     </div>
   );
 }
 
-function SegmentRow({ segment, speaker, continued, active, focused, onPlay }: {
-  segment: Segment; speaker: SpeakerInfo; continued: boolean; active: boolean; focused: boolean;
-  onPlay: (segment: Segment) => void;
+/**
+ * One segment inside a turn. Timed segments play from their start; flags that do not cover the whole
+ * turn are shown as an underline on these words, with the reason in the tooltip and for screen readers.
+ */
+function SegmentText({ segment, hidden, active, focused, onPlay }: {
+  segment: Segment; hidden: ReadonlySet<string>; active: boolean; focused: boolean;
+  onPlay: (segment: TimedSegment) => void;
 }) {
-  const timed = isTimed(segment);
-  const flags = segmentFlags(segment);
-  const onClick = (event: MouseEvent) => {
+  const own = segmentFlags(segment).filter((flag) => !hidden.has(flag.label));
+  const tone = markTone(own);
+  const play = () => {
     // Keep text selectable: a drag that selects words must not jump the playback.
-    if (window.getSelection()?.toString() && !(event.target as HTMLElement).closest('button')) return;
-    if (timed) onPlay(segment);
+    if (isTimed(segment) && !window.getSelection()?.toString()) onPlay(segment);
   };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!isTimed(segment) || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    onPlay(segment);
+  };
+  const timed = isTimed(segment);
   return (
-    <li className={['segment', speaker.colorClass, continued && 'continued', active && 'active',
-                    focused && 'focused', !timed && 'untimed'].filter(Boolean).join(' ')}
-        data-segment-id={segment.segment_id} aria-current={active || undefined} onClick={onClick}>
-      {/* The time button is the keyboard entry point; its click bubbles to the row handler. */}
-      <button type="button" className="segment-time mono" disabled={!timed}
-              aria-label={timed ? `Play from ${formatTime(segment.start_sec!)}` : 'No timing available'}>
-        {timed ? formatTime(segment.start_sec!) : '–'}
+    <span className={['seg', tone && `mark-${tone}`, active && 'active', focused && 'focused', !timed && 'untimed']
+                       .filter(Boolean).join(' ')}
+          data-segment-id={segment.segment_id} aria-current={active || undefined}
+          role={timed ? 'button' : undefined} tabIndex={timed ? 0 : undefined}
+          title={own.map((flag) => flag.title).join(' ') || undefined} onClick={play} onKeyDown={onKeyDown}>
+      {segment.text}
+      {own.length > 0 && <span className="sr-only"> ({own.map((flag) => flag.label).join(', ')})</span>}
+    </span>
+  );
+}
+
+function TurnRow({ turn, speaker, active, focusId, onPlay }: {
+  turn: Turn; speaker: SpeakerInfo; active: ReadonlySet<string>; focusId: string | undefined;
+  onPlay: (segment: TimedSegment) => void;
+}) {
+  const first = turn.segments.find(isTimed);
+  const shared = sharedFlags(turn.segments);
+  const hidden = new Set(shared.map((flag) => flag.label));
+  const ids = turn.segments.map((segment) => segment.segment_id);
+  return (
+    <li className={['segment', speaker.colorClass, ids.some((id) => active.has(id)) && 'active',
+                    ids.includes(focusId ?? '') && 'focused'].filter(Boolean).join(' ')}>
+      <button type="button" className="segment-time mono" disabled={!first} onClick={() => first && onPlay(first)}
+              aria-label={first ? `Play from ${formatTime(first.start_sec)}` : 'No timing available'}>
+        {first ? formatTime(first.start_sec) : '–'}
       </button>
       <div>
-        {(!continued || flags.length > 0) && (
-          <div className="segment-head">
-            <span className={`speaker${continued ? ' sr-only' : ''}`}><span className="swatch" aria-hidden />{speaker.label}</span>
-            {flags.map((flag) => <Badge key={flag.label} tone={flag.tone} title={flag.title}>{flag.label}</Badge>)}
-          </div>
-        )}
-        {continued && flags.length === 0 && <span className="sr-only">{speaker.label}: </span>}
-        <p>{segment.text}</p>
+        <div className="segment-head">
+          <span className="speaker"><span className="swatch" aria-hidden />{speaker.label}</span>
+          {shared.map((flag) => <Badge key={flag.label} tone={flag.tone} title={flag.title}>{flag.label}</Badge>)}
+        </div>
+        <p>
+          {turn.segments.map((segment, k) => (
+            <Fragment key={segment.segment_id}>
+              {k > 0 && ' '}
+              <SegmentText segment={segment} hidden={hidden} active={active.has(segment.segment_id)}
+                           focused={segment.segment_id === focusId} onPlay={onPlay} />
+            </Fragment>
+          ))}
+        </p>
       </div>
     </li>
   );
@@ -93,6 +131,9 @@ function TranscriptBody({ transcript, record, summary }:
     [transcript.segments]);
   const visible = useMemo(() => visibleSegments(transcript.segments, { speakers: selected, reviewOnly }),
     [transcript.segments, selected, reviewOnly]);
+  const order = useMemo(() => new Map(transcript.segments.map((segment, k) => [segment.segment_id, k])),
+    [transcript.segments]);
+  const turns = useMemo(() => groupTurns(visible, order), [visible, order]);
   const reviewCount = useMemo(() => transcript.segments.filter(needsAttention).length, [transcript.segments]);
   const active = useMemo(() => (player.started ? activeIds(transcript.segments, player.time) : new Set<string>()),
     [transcript.segments, player.started, player.time]);
@@ -105,11 +146,13 @@ function TranscriptBody({ transcript, record, summary }:
   })), [transcript.segments, byKey, selected]);
 
   const firstActive = visible.find((segment) => active.has(segment.segment_id))?.segment_id;
+  const focusId = focus?.id;
   useEffect(() => {
-    if (!follow || !player.playing || !firstActive) return;
-    listRef.current?.querySelector('.segment.active')
+    // A summary source already centred this segment; a second smooth scroll would cancel that one.
+    if (!follow || !player.playing || !firstActive || firstActive === focusId) return;
+    listRef.current?.querySelector('.seg.active')
       ?.scrollIntoView?.({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-  }, [follow, player.playing, firstActive, reduceMotion]);
+  }, [follow, player.playing, firstActive, focusId, reduceMotion]);
 
   useEffect(() => {
     if (!focus) return;
@@ -161,13 +204,10 @@ function TranscriptBody({ transcript, record, summary }:
               <EmptyState icon={SearchX} title="No segments match these filters" />
             ) : (
               <ol className="segments" ref={listRef}>
-                {visible.map((segment, k) => (
-                  <SegmentRow key={segment.segment_id} segment={segment}
-                              speaker={byKey.get(speakerKey(segment)) ?? fallback}
-                              continued={k > 0 && speakerKey(visible[k - 1]!) === speakerKey(segment)}
-                              active={active.has(segment.segment_id)}
-                              focused={focus?.id === segment.segment_id}
-                              onPlay={(target) => { setFocus(null); player.seek(target.start_sec!, true); }} />
+                {turns.map((turn) => (
+                  <TurnRow key={turn.segments[0]!.segment_id} turn={turn} speaker={byKey.get(turn.key) ?? fallback}
+                           active={active} focusId={focusId}
+                           onPlay={(target) => { setFocus(null); player.seek(target.start_sec, true); }} />
                 ))}
               </ol>
             )}
