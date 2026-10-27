@@ -28,5 +28,6 @@
     "min_speech_sec": 0.5
   },
   "version": "ecapa-ft-v6e16-ahc0.80-ms150-f0.10-vad0.5",
-  "selection": "dev only (ES2011a-d); clustering with reference VAD, min_speech_sec with C predicted VAD vad-tinycnn-v2-e6-t0.15-zero-v1; test unused"
+  "selection": "dev only (ES2011a-d); clustering with reference VAD, min_speech_sec with C predicted VAD vad-tinycnn-v2-e6-t0.15-zero-v1, rechecked unchanged with vad-tcn-e6-88f1e1f91e5f-pp-18a250677939; test unused",
+  "input_vad": "vad-tcn-e6-88f1e1f91e5f-pp-18a250677939"
 }
