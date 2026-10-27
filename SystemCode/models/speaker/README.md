@@ -19,7 +19,23 @@ B 的整体进度、对接事项与后续优化见 [B 工作总结](../../../Mis
 ## 模型与获取
 
 - 预训练：[speechbrain/spkrec-ecapa-voxceleb](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb)，Apache-2.0，固定 commit `0f99f2d0ebe89ac095bcc5903c4dd8f72b367286`，5 个文件放在 `Dataset/checkpoints/speaker/pretrained/`，加载前逐个核对 lock 中的 SHA256。`hyperparams.yaml` 内的 Hub 路径被覆盖为本地目录，运行时不联网。
-- 微调：在共享划分 train（ES2002/ES2005，8 名物理说话人）的单人非重叠片段上，以 AAM-softmax 微调 embedding model（冻结前 2 个 block 与 BatchNorm 统计，说话人均衡采样）。选定权重 `Dataset/checkpoints/speaker/ecapa-ft-v6/epoch-16.safetensors`，SHA256 见 lock。权重不进 GitHub，需向 B 获取后放到该路径；哈希不符即拒绝加载。
+- 微调：在共享划分 train（ES2002/ES2005，8 名物理说话人）的单人非重叠片段上，以 AAM-softmax 微调 embedding model（冻结前 2 个 block 与 BatchNorm 统计，说话人均衡采样）。选定权重 `Dataset/checkpoints/speaker/ecapa-ft-v6/epoch-16.safetensors`（83 MB），SHA256 `b620444c…bb10`，完整值见 lock。权重不进 Git 历史，发布为本仓库的 GitHub Release 附件；哈希不符即拒绝加载。
+
+获取权重（从仓库根运行，需要本仓库的访问权限）：
+
+1. 微调权重：打开仓库 Releases 中的 `speaker-ecapa-ft-v6e16`，下载 `ecapa-ft-v6-epoch-16.safetensors`，保存为 `Dataset/checkpoints/speaker/ecapa-ft-v6/epoch-16.safetensors`。已登录 GitHub CLI 时也可：
+
+   ```bash
+   gh release download speaker-ecapa-ft-v6e16 -p 'ecapa-ft-v6-epoch-16.safetensors' -O Dataset/checkpoints/speaker/ecapa-ft-v6/epoch-16.safetensors
+   ```
+
+2. 预训练快照（固定 commit，`huggingface-hub` 已在推理依赖中）：
+
+   ```bash
+   python -c "from huggingface_hub import hf_hub_download as d; [d('speechbrain/spkrec-ecapa-voxceleb', f, revision='0f99f2d0ebe89ac095bcc5903c4dd8f72b367286', local_dir='Dataset/checkpoints/speaker/pretrained') for f in ('hyperparams.yaml', 'embedding_model.ckpt', 'mean_var_norm_emb.ckpt', 'classifier.ckpt', 'label_encoder.txt')]"
+   ```
+
+3. 校验：`build_service` 加载时会逐个核对 lock 中的 SHA256，不符即报错；也可先手动执行 `sha256sum Dataset/checkpoints/speaker/ecapa-ft-v6/epoch-16.safetensors`（Windows：`Get-FileHash`）。
 
 安装（Python 3.11+，CUDA；CI 不安装）：
 
