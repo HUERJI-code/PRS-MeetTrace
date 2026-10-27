@@ -20,8 +20,8 @@ The planned workflow is audio upload → VAD → ASR and speaker analysis → wo
 | Member | Model responsibility | Other work |
 | --- | --- | --- |
 | A, project initiator | Fine-tune Whisper medium; evaluate WER | Shared data, alignment, backend and integration |
-| B | Fine-tune ECAPA-TDNN; evaluate DER and speaker count | Clustering, word-level speaker attribution, React, playback and export |
-| C | Train lightweight VAD; evaluate Precision, Recall and F1 | VAD, summary service, source validation and user guide |
+| B | Fine-tune ECAPA-TDNN; evaluate DER and speaker count | Clustering, word-level speaker attribution, React, playback, export and user guide |
+| C | Train lightweight VAD; evaluate Precision, Recall and F1 | VAD, summary service and source validation |
 
 ## SECTION 3 CREDITS AND CONTRIBUTIONS
 
