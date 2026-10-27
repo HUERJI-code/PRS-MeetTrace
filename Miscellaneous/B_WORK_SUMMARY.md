@@ -4,7 +4,7 @@
 
 更新日期：2026-10-21。B 负责 ECAPA-TDNN 说话人模型、聚类与人数估计、词级说话人归属与最终转写合并；2026-10-21 起同时负责原属 C 的 React 前端，并实现了摘要重试与导出接口（分工调整见[分工表](TEAM_WORK_ALLOCATION.md)）。
 
-本文记录交付内容、代码位置和接口状态。选择结果见[说话人模型说明](../SystemCode/models/speaker/README.md)；样本、训练、评估脚本与逐轮记录按项目规则只保留在本地 `SystemCode/experiments/` 与 `Dataset/local-research/speaker/`。所有数字均为 dev（ES2011a–d）组件实验：语音输入为参考 VAD 并集，词时间为 AMI 参考对齐；test（ES2004）尚未使用。
+本文记录交付内容、代码位置和接口状态。选择结果见[说话人模型说明](../SystemCode/models/speaker/README.md)；样本、训练、评估脚本与逐轮记录按项目规则只保留在本地 `SystemCode/experiments/` 与 `Dataset/local-research/speaker/`。除 B6 外，数字均为 dev（ES2011a–d）组件实验：语音输入为参考 VAD 并集，词时间为 AMI 参考对齐。B6 在冻结配置后对 test（ES2004a–d）评估了一次。
 
 ## 1 已完成
 
@@ -20,6 +20,7 @@
 | B4c | VAD 候选复测 | 说话人配置不变，C 的 TCN + 丢弃 <0.5 s 使 dev DER 30.99% → 23.43%，Tiny CNN 加中值无收益；词级归属 84.3–85.1%，对 VAD 不敏感。2.0 s 窗口可再降 DER 0.3–1.1 pp，但词级准确率与复核覆盖下降且人数不稳，未采用。2026-10-27 起默认改用 TCN 服务 |
 | B5 | 词级归属与合并 | `transcript/` 的 `TranscriptMergeService`：词按最大时间重叠归属；对齐失败词不伪造时间；稳定片段 ID `seg-r{revision}-{序号}`；未知、不确定、重叠与失败均 `needs_review`。词级归属准确率 83–86% |
 | B5b | 复核标记改进 | 误差分析发现离说话人切换点 0.25 s 内的词占 15%，却占 47% 的归属错误。新增切换点复核规则（`merge-change-v2`），被标出的错误从 37% 提高到 59%，标记中 44% 为真实错误，归属结果本身不变 |
+| B6 | 最终组件评估（test） | 配置冻结后在 ES2004a–d 上只评一次。TCN 预测 VAD + 微调：DER 17.32%（预训练 18.56%），collar 0 跳过重叠 14.27%，人数 4 场全对，词级归属 87.19%（AMI 参考词时间）。参考 VAD 下微调 12.88%、预训练 12.78%，基本持平。微调的优势主要来自 ES2004a 一场，不能视为稳定提升。见 speaker README |
 
 真实 `build_service` 在 GPU 上处理一场 dev 会议约 2 s。CI 测试使用合成音频与假嵌入器，不需要模型或 AMI。
 
@@ -43,8 +44,8 @@
 
 ## 2 未完成与对接事项
 
-- **VAD 已切换为 TCN（2026-10-27）**：C 在 main e36b866 把 TCN 封装为冻结的 `VadService`（`meettrace_vad.tcn_runtime.build_service`，epoch 6、阈值 0.075、服务内丢弃 <0.5 s，版本 `vad-tcn-e6-88f1e1f91e5f-pp-18a250677939`）。B 改用它作为说话人服务的预测 VAD 输入，dev 复测 DER 23.43%（Tiny CNN 30.99%）、词级归属 84.44%，与候选导出逐场一致；说话人配置与版本不变。剩余对接：A 在 HTTP 装配 `Services` 时使用该服务并登记 `versions.vad = vad.version`（需要 PyTorch，见 VAD HANDOFF）。VAD 与说话人配置均已冻结，B6 可开始。
-- **B6 说话人评估（端到端与 test）**：需要 C 的预测 VAD 与 A 的真实 ASR/对齐接入。计划用预测输入在 dev 上重测 DER、人数与归属，再在 test 上对预训练与微调编码器各做一次最终评估，冻结参数后不再调整。组件实验与端到端结果分开报告。
+- **VAD 已切换为 TCN（2026-10-27）**：C 在 main e36b866 把 TCN 封装为冻结的 `VadService`（`meettrace_vad.tcn_runtime.build_service`，epoch 6、阈值 0.075、服务内丢弃 <0.5 s，版本 `vad-tcn-e6-88f1e1f91e5f-pp-18a250677939`）。B 改用它作为说话人服务的预测 VAD 输入，dev 复测 DER 23.43%（Tiny CNN 30.99%）、词级归属 84.44%，与候选导出逐场一致；说话人配置与版本不变。剩余对接：A 在 HTTP 装配 `Services` 时使用该服务并登记 `versions.vad = vad.version`（需要 PyTorch，见 VAD HANDOFF）。VAD 与说话人配置均已冻结。
+- **B6 说话人评估**：组件层面已完成（见上表，2026-10-27）。带真实 ASR/对齐的端到端评估由 A 在最后整合 B/C 模型时完成；B 的配置不再调整。
 - **HTTP 模型生命周期**：说话人与合并服务已实现编排协议，等待 A 把真实 Services 接入 HTTP 处理流程。
 - **对接 C**：SummaryService 接入摘要重试；前端已按契约显示摘要与来源，无需修改。
 - **用户指南**：界面截图与操作流程可由 B 提供给负责用户指南的成员。
