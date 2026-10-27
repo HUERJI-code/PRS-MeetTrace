@@ -16,9 +16,9 @@
     "format": "embedding_model state_dict, safetensors"
   },
   "diarization": {
-    "threshold": 0.78,
-    "window_sec": 2.0,
-    "hop_sec": 1.0,
+    "threshold": 0.8,
+    "window_sec": 1.5,
+    "hop_sec": 0.75,
     "min_window_sec": 0.5,
     "min_speaker_sec": 150.0,
     "min_speaker_fraction": 0.1,
@@ -27,6 +27,6 @@
     "bridge_gap_sec": 0.0,
     "min_speech_sec": 0.5
   },
-  "version": "ecapa-ft-v6e16-w2.0-ahc0.78-ms150-f0.10-vad0.5",
-  "selection": "dev only (ES2011a-d); clustering with reference VAD, min_speech_sec with C predicted VAD vad-tinycnn-v2-e6-t0.15-zero-v1; window/hop/threshold re-checked on reference, Tiny CNN and TCN (vad-tcn-e6-88f1e1f91e5f) VAD; test unused"
+  "version": "ecapa-ft-v6e16-ahc0.80-ms150-f0.10-vad0.5",
+  "selection": "dev only (ES2011a-d); clustering with reference VAD, min_speech_sec with C predicted VAD vad-tinycnn-v2-e6-t0.15-zero-v1; test unused"
 }
