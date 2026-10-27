@@ -58,3 +58,7 @@ torch.save({
 The original checkpoints did not include optimizer or RNG state. This supports fine-tuning from selected weights, not exact continuation of the original optimizer trajectory. The complete GPU training driver is still a planned adaptation; this delivery provides model definitions, loading, weights and standalone inference.
 
 The original Tiny CNN NumPy runtime is separately supplied in [bundle](../bundle/README.md). Do not feed these TCN/CRNN archives into its build_service or overwrite its model.lock.json.
+
+2026-10-27: TCN now also has a pinned public VadService, with internal minimum
+0.5-second speech filtering and cooperative cancellation. See [service handoff](../HANDOFF.md#tcn-正式服务封装2026-10-27).
+The standalone CLI remains available for explicit comparisons; its default is still unfiltered.

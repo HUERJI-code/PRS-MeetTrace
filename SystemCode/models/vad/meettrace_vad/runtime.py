@@ -69,6 +69,13 @@ class NumpyVadService:
             raise ValueError('Invalid VAD probability threshold')
         self.weights, self.version, self.threshold = weights, version, threshold
 
+    halo = 4
+
+    def predict_frames(self, values, zero, context):
+        prediction = probabilities(values, self.weights, context) >= self.threshold
+        prediction[zero] = False
+        return prediction
+
     def __call__(self, recording, context):
         context.check()
         recording = Recording.model_validate_json(recording.model_dump_json())
@@ -99,15 +106,14 @@ class NumpyVadService:
                 for start in range(0, frames, 4096):
                     context.check()
                     end = min(start + 4096, frames)
-                    lo, hi = max(0, start - 4), min(frames, end + 4)
+                    lo, hi = max(0, start - self.halo), min(frames, end + self.halo)
                     count = min(hi * FRAME_SAMPLES, total) - lo * FRAME_SAMPLES
                     wav.setpos(lo * FRAME_SAMPLES)
                     raw = wav.readframes(count)
                     if len(raw) != count * 2:
                         raise ValueError('Truncated VAD audio')
                     values, zero = features(np.frombuffer(raw, dtype='<i2'))
-                    prediction = probabilities(values, self.weights, context) >= self.threshold
-                    prediction[zero] = False
+                    prediction = self.predict_frames(values, zero, context)
                     labels[start:end] = prediction[start - lo:end - lo]
         context.check()
         return SpeechIntervals(meeting_id=recording.meeting_id, duration_sec=recording.duration_sec,

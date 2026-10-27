@@ -8,5 +8,24 @@
   "n_mels": 40,
   "n_fft": 512,
   "parameters": 9025,
-  "format": "numpy-tinycnn-v1"
+  "format": "numpy-tinycnn-v1",
+  "tcn": {
+    "sha256": "88f1e1f91e5fc915a22d47986e2224cd2a98f4a0b99d46c0e7e0445d7bd6dfb2",
+    "source_checkpoint_sha256": "8e4664810f8afc0ec3d4eb7b1ea9fa67fab2b6c6fecf3c266c9f3c20b7c93d2c",
+    "threshold": 0.075,
+    "epoch": 6,
+    "parameters": 12769,
+    "model_version": "vad-tcn-e6-88f1e1f91e5f-pp-18a250677939",
+    "file": "candidates/tcn.npz",
+    "format": "numpy-tcn-v1",
+    "sample_rate_hz": 16000,
+    "frame_samples": 320,
+    "block_frames": 4096,
+    "halo_frames": 31,
+    "postprocessing": {
+      "median_frames": 1,
+      "max_gap_sec": 0.0,
+      "min_speech_sec": 0.5
+    }
+  }
 }

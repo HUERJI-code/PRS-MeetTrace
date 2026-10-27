@@ -69,3 +69,7 @@ result = speaker(recording, speech, context)
 C已在固定ES2011a–d上对原CNN/TCN、4种中值窗、4种间隙和4种最短片段做128组开发集对照，并保存逐场原始计数。test未读。独立实验脚本、网格结果和可供B复测的8方案×4会议区间包保留本地，由C交付；不将逐轮实验报告混入项目报告。
 
 本机缺少B的选定微调权重及其DER评估脚本，因此未运行新方案的真实DER。B复测时请回传代码版本、VAD model_version、speaker版本、collar/overlap口径、各会议P/R/F1和DER分解。新后处理默认关闭，等待联合验收再冻结默认配置。
+
+2026-10-27 更新：TCN 已提供正式 `VadService` 构建入口，见
+[TCN 服务交接](HANDOFF.md#tcn-正式服务封装2026-10-27)。上述“仅独立 CLI”的限制
+已由服务封装解除；HTTP 生命周期仍须 A 显式装配。固定服务内部完成 0.5 秒过滤。
