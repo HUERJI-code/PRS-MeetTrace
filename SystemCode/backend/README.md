@@ -17,7 +17,17 @@ HealthResponse 和 OpenAPI 集合版本为 **1.2.0**；既有结果/配置保持
 
 失败继续使用既有 processing_failed/summary_failed；`error.details.reason` 区分 processing_cancelled、processing_timeout、processing_interrupted、summary_interrupted、summary_failed 与 summary_not_configured，不扩充1.0.0枚举。摘要未配置使用 summary_not_configured。默认部署模型包改为 `Dataset/bundles/medium-hf-v1`；它从相同已选资产重新导出，ASR权重和v5/CTC算法不变，旧包保留不覆盖。执行源兼容指纹与派生 alignment 版本随本次集成更新；旧包不能绕过该检查直接加载。
 
-模型模式需要已校验的 A 模型包、另行交付的 TCN 权重及 speaker snapshot/微调权重，并安装[inference运行依赖](../models/inference/README.md)及[speaker运行依赖](../models/speaker/requirements-runtime.txt)；普通 backend requirements 不包含这些可选模型依赖。显式模型模式在 A 包目录不存在时于后台从固定公开 Hugging Face commit 下载约4.3 GB，并核验白名单、字节数及 SHA 后原子发布；已有有效包离线优先，坏包失败且不覆盖。普通启动及 health 请求不下载；B/C 资产不自动获取，不训练或切换候选。首次可先运行 `--model-services` 等待准备，再用下列离线命令检查；准备中 health 为 not_ready。来源 pin 与失败处理见[inference说明](../models/inference/README.md)。更新代码后须重启后端。A 包已[公开发布](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)，固定 revision `d287824cdc743418f36a47d96e4025202950f644`，由 `SystemCode/config/inference-release.json` 锁定；已核验远端文件，并验证匿名完整冷下载和随后离线本地命中。短音频真实GPU ASR+CTC已通过，模型/策略hash未变；有限功能验证不代表准确率提升。须取得包含自动下载实现与固定发布配置的代码版本，旧 checkout 未必支持。已有包的检查与启动：
+模型模式使用 A 模型包、仓库自带的 `SystemCode/models/vad/candidates/tcn.npz` 和 B 的 speaker snapshot/微调权重。普通 backend requirements 不包含可选模型依赖；在独立 venv 中先安装官方 CUDA 12.8 wheels，再安装完整汇总依赖（包含 torchaudio 与 SpeechBrain）：
+
+```powershell
+python -m pip install torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install --only-binary=av,numpy -r SystemCode/backend/requirements-models.txt
+python -m pip check
+```
+
+Python 基线为 3.11，已有本机模型环境为 3.12；需要这些固定版本的平台 wheel 与可用 CUDA:0。B 的微调权重已发布为本私有仓库的 GitHub Release `speaker-ecapa-ft-v6e16`，获取需要仓库访问权限；另需下载固定公开 HF snapshot 的五个文件，路径、来源和 SHA 校验见 [speaker 安装说明](../models/speaker/README.md#模型与获取)。C 的 TCN 权重随克隆取得，无需另行申请或下载。
+
+全新使用者无需运行 `export`。显式模型模式在 A 包目录不存在时于后台从固定公开 Hugging Face commit 下载约4.3 GB，并核验白名单、字节数及 SHA 后原子发布；已有有效包离线优先，坏包失败且不覆盖。普通启动及 health 请求不下载；B 资产须按上述说明准备，不训练或切换候选。首次先运行 `python SystemCode/backend/run.py --model-services` 等待准备；准备中 health 为 not_ready，后续通过全部检查才为 processing_ready=true。来源 pin 与失败处理见[inference说明](../models/inference/README.md)。更新代码后须重启后端。A 包已[公开发布](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)，固定 revision `d287824cdc743418f36a47d96e4025202950f644`，由 `SystemCode/config/inference-release.json` 锁定；已核验远端文件，并验证匿名完整冷下载和随后离线本地命中。短音频真实GPU ASR+CTC已通过，模型/策略hash未变；有限功能验证不代表准确率提升。须取得包含自动下载实现与固定发布配置的代码版本，旧 checkout 未必支持。已有包的离线检查与启动：
 
 ```powershell
 .venv/Scripts/python.exe SystemCode/models/inference/run.py validate --bundle Dataset/bundles/medium-hf-v1
@@ -64,6 +74,8 @@ full 模型 worker 在摘要阶段崩溃使用 `processing_interrupted`；已请
 并清理确已死亡的调用 owner；被动恢复不创建处理任务、不启动模型或 provider 请求。
 本机已通过用户 PyCharm 运行环境注入的凭据完成有限真实摘要请求，agent不读取或记录凭据值。
 105.2秒样本使用一块转写、一次尝试、2500 tokens和120秒预算成功返回5条要点，引用覆盖完整；仍有2处轻微语义过强，不能据此宣称全部结论语义通过、完整会议或benchmark质量达标。
+
+2026-10-28 补充运行交接验收：新克隆在本机 Windows/Python3.12 全新 venv 中通过依赖安装、A 公开包与 B 公开预训练 snapshot 匿名下载、B 私有 Release 微调权重授权获取（需仓库权限；C TCN随仓库）、67.84秒语音与2秒静音处理、导出、原音频 Range206及重启后持久化查询。同机隔离安装不等于跨平台验收。原用户后端另已完成1113.845375秒 ES2011a 的真实 `gpt-6-luna` / reasoning `none` 摘要，转写revision1、摘要revision1，19项引用ID/版本均合法；人工复核仍发现轻微语气/范围增强、一项局部引用证据不完整、证据范围宽及冗长，不能据此宣称全面语义质量通过。以上功能验收不替代系统定量评价，DER 因缺原评分器仍未验收。
 
 本节为当前状态；下文第3–9步及“未接模型/摘要”的段落记录各阶段历史边界。
 

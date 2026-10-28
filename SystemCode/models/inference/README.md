@@ -30,12 +30,17 @@ A 包已发布到[公开 Hugging Face 仓库](https://huggingface.co/Mizhiwu306/
 
 ## 环境与操作
 
-Python3.11+；已用环境为Python3.12、torch2.10.0+cu128、transformers4.57.6、safetensors0.7.0、numpy2.3.4、tokenizers0.22.2、huggingface-hub0.36.2。普通CI仅安装backend与`requirements-metadata.txt`，不安装Torch/Transformers。可先在独立venv安装backend requirements和本目录`requirements-runtime.txt`，再显式安装`requirements-cuda.txt`的官方CUDA12.8 Torch wheel。历史ASR依赖文件不改，本目录metadata依赖按实际已装版本固定；Linux等架构Hub的hf-xet转运依赖另固定，离线过程不使用它。
+Python3.11+；已用环境为Python3.12、torch2.10.0+cu128、transformers4.57.6、safetensors0.7.0、numpy2.3.4、tokenizers0.22.2、huggingface-hub0.36.2。普通CI使用Python3.11，仅安装backend与`requirements-metadata.txt`，不安装Torch/Transformers。完整HTTP模型环境使用[后端安装步骤](../../backend/README.md)：先从官方cu128索引安装torch与torchaudio 2.10.0，再安装`SystemCode/backend/requirements-models.txt`。该汇总文件包含backend、inference、speaker与TCN依赖，不把CUDA索引用于其它PyPI包。历史ASR依赖文件不改，本目录metadata依赖按实际已装版本固定；Linux等架构Hub的hf-xet转运依赖另固定，离线过程不使用它。
 
 完整模型推理仅支持CUDA:0；CPU仅做校验/metadata和无声学帧的确定性空路径，不提供CPU模型fallback。依赖/设备不符、CUDA不可用或strict loading不完整即失败。模型设置进程全局seed0/deterministic/TF32off/CUBLAS固定配置，未来同进程其它模型需要显式接受这些设置；不承诺跨GPU硬件逐值相同。
 
 ```powershell
-.venv/Scripts/python.exe SystemCode/models/inference/run.py export --output Dataset/bundles/medium-hf-v1
+.venv/Scripts/python.exe SystemCode/backend/run.py --model-services
+```
+
+全新使用者先准备[B speaker资产](../speaker/README.md)（私有GitHub Release需要仓库权限，另有固定公开HF snapshot）；C的TCN资产已随仓库提供。上面的显式启动会自动获取缺失的A包，等待health报告就绪后可停止服务并离线检查。`export`仅供持有原始选定资产的发布者离线打包，不是全新安装的第一步：
+
+```powershell
 .venv/Scripts/python.exe SystemCode/models/inference/run.py validate --bundle Dataset/bundles/medium-hf-v1
 .venv/Scripts/python.exe SystemCode/models/inference/run.py preflight --bundle Dataset/bundles/medium-hf-v1
 .venv/Scripts/python.exe SystemCode/models/inference/run.py infer --bundle Dataset/bundles/medium-hf-v1 --audio Dataset/inputs/meeting.wav --meeting-id user-meeting-001 --output Dataset/runs/inference/user-meeting-001 --deadline 1800 --save-emissions

@@ -4,7 +4,7 @@ A 未发布的本地候选保持 TranscriptResult 形状，但只写 Dataset，�
 
 负责人：B（2026-10-21 由 C 转来，见[分工表](../../Miscellaneous/TEAM_WORK_ALLOCATION.md)）。包含上传、会议列表、进度、Speaker 筛选、转写、播放器、摘要来源跳转、摘要重试和导出；模拟结果明确标为模拟。
 
-采用 Node 22、npm。首次实现提交匹配的 `package.json`、`package-lock.json`、测试与以下脚本：
+采用 Node 22.12+、npm（CI 使用 Node 22）。首次实现提交匹配的 `package.json`、`package-lock.json`、测试与以下脚本：
 
 ```bash
 npm ci
@@ -17,7 +17,7 @@ npm run build
 
 ## 本地开发
 
-技术栈：Vite 6、React 18、TypeScript（strict）、React Router 6；Vitest 3 + Testing Library（jsdom）；ESLint 9 flat config。界面文字使用英文。
+技术栈：Vite 6.4、React 18、TypeScript（strict）、React Router 6；Vitest 5 + Testing Library（jsdom）；ESLint 9 flat config。界面文字使用英文。
 
 ```bash
 cd SystemCode/frontend
@@ -78,3 +78,11 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 请求显式带当前 `transcript_revision`；当前摘要已完成时自动带 `summary_revision`，无需勾选 Include summary。摘要失败、过期或未完成时清楚提示仅下载转写，不附旧摘要。新链接使用 `readable-v1-` 前缀；若运行中的旧后端返回旧格式链接，前端不下载，并提示重启后端以启用简洁导出。
 
 `GET /export` 返回的 `download_url` 由浏览器以同源链接下载，文件名来自后端的 `Content-Disposition`。版本冲突（下载前转写或摘要已更新）提示重新加载页面；连到没有导出路由的旧后端（基础 404 `invalid_request`）时提示 "Export is not available on this server yet."。
+## 依赖维护边界
+
+2026-10-28：保持 React 18 与声明式 React Router 6，更新 Router 6.30.6、受支持的 Vite 6.4 安全分支及 Vitest 5.0.5。Vitest 5 要求 Node 22.12+；测试仍使用 jsdom，不开启 Vitest UI 或浏览器测试服务。ESLint 9.39.5 消除旧 plugin-kit 依赖告警；ESLint 9 已结束官方支持，后续升级 ESLint 10 需连同 lint 插件单独验证。
+
+`npm audit` 仍报告 React Router 的两个 moderate 公告（含 react-router-dom 依赖汇总），不能将版本匹配等同于当前应用可利用：
+
+- [SSR hydration constructor injection](https://github.com/remix-run/react-router/security/advisories/GHSA-337j-9hxr-rhxg)：公告明确声明式模式不受影响，本项目使用 BrowserRouter，无 SSR/hydration。
+- [Untrusted path external redirect](https://github.com/remix-run/react-router/security/advisories/GHSA-wrjc-x8rr-h8h6)：当前导航目标为固定站内路径，会议 ID 先经 encodeURIComponent 后拼接；不得将不可信完整路径直接传给 Link 或 navigate。官方修复版本为 Router 7.18+，本次兼容维护保留 Router 6，后续迁移另行验证。
