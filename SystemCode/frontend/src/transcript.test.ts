@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { segment, transcript } from './test/fixtures';
 import {
-  UNKNOWN_SPEAKER, activeIds, groupTurns, markTone, readingParagraphs, segmentFlags, sharedFlags, speakerInfo, visibleSegments,
+  UNKNOWN_SPEAKER, playbackTargets, activeIds, groupTurns, markTone, readingParagraphs, segmentFlags, sharedFlags, speakerInfo, visibleSegments,
 } from './transcript';
 
 describe('speakerInfo', () => {
@@ -146,5 +146,29 @@ describe('sharedFlags and markTone', () => {
       .toBe('warning');
     expect(markTone(segmentFlags(segment('x', 0, 1, 'x', { overlap: true })))).toBe('info');
     expect(markTone([])).toBeNull();
+  });
+});
+
+
+describe('playbackTargets', () => {
+  it('uses only preceding reliable source intervals without mutating text, timing or reading passages', () => {
+    const segments = [segment('first', null, null, 'Opening.'), segment('anchor', 7, 9, 'Start.'),
+      segment('failed1', null, null, 'Next.', { speaker_id: 'spk-2', overlap: true }),
+      segment('failed2', null, null, 'Unknown.', { speaker_id: null }),
+      segment('invalid', -1, 4, 'Invalid.'), segment('nan', NaN, 8, 'Bad.'),
+      segment('reversed', 11, 10, 'Reversed.'), segment('failed-time', 12, 14, 'Failed.', { alignment_status: 'failed' }),
+      segment('last', 20, 22, 'Last.')];
+    const original = structuredClone(segments);
+    const paragraphs = readingParagraphs(segments);
+    const targets = playbackTargets(segments);
+    expect(targets.has('first')).toBe(false);
+    for (const id of ['anchor', 'failed1', 'failed2', 'invalid', 'nan', 'reversed', 'failed-time']) {
+      expect(targets.get(id)).toBe(segments[1]);
+    }
+    expect(targets.get('last')).toBe(segments[8]);
+    expect(segments).toEqual(original);
+    expect(readingParagraphs(segments)).toEqual(paragraphs);
+    const filtered = visibleSegments(segments, { speakers: new Set(['spk-2']), reviewOnly: true });
+    expect(filtered.map((segment) => targets.get(segment.segment_id)?.segment_id)).toEqual(['anchor']);
   });
 });

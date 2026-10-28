@@ -4,7 +4,7 @@ import { describeError } from '../api/client';
 import type { ActionItem, Segment, SummaryItem, SummaryResult } from '../api/contracts';
 import { asApiError, type Load } from '../hooks';
 import { retryErrorMessage, isMockVersion, type SummaryState } from '../summary';
-import { isTimed } from '../transcript';
+import { isReliable, playbackTargets, type TimedSegment } from '../transcript';
 import { Badge, Banner, Button, Card, EmptyState, Spinner } from '../ui';
 
 export type SummaryProps = {
@@ -15,9 +15,9 @@ export type SummaryProps = {
   onRetry: () => Promise<void>;
 };
 
-function Items({ title, items, segments, playbackAvailable, onSource }: {
+function Items({ title, items, segments, targets, playbackAvailable, onSource }: {
   title: string; items: Array<SummaryItem | ActionItem>; segments: Map<string, Segment>;
-  playbackAvailable: boolean; onSource: (segmentId: string) => void;
+  targets: ReadonlyMap<string, TimedSegment>; playbackAvailable: boolean; onSource: (segmentId: string) => void;
 }) {
   if (items.length === 0) return null;
   return (
@@ -29,11 +29,8 @@ function Items({ title, items, segments, playbackAvailable, onSource }: {
           // Resolve all citations in this revision; citation order does not determine playback.
           const target = item.source_segment_ids.map((id) => segments.get(id))
             .filter((segment): segment is Segment => segment !== undefined)
-            .filter(isTimed)
-            .filter((segment) => segment.alignment_status === 'aligned'
-              && Number.isFinite(segment.start_sec) && Number.isFinite(segment.end_sec)
-              && segment.start_sec >= 0 && segment.end_sec > segment.start_sec)
-            .sort((a, b) => a.start_sec - b.start_sec)[0];
+            .filter((segment) => targets.has(segment.segment_id))
+            .sort((a, b) => targets.get(a.segment_id)!.start_sec - targets.get(b.segment_id)!.start_sec)[0];
           const unavailable = !playbackAvailable ? 'Recording unavailable.'
             : !target ? 'No timed source available.' : null;
           const hintId = 'summary-source-' + item.item_id;
@@ -41,7 +38,9 @@ function Items({ title, items, segments, playbackAvailable, onSource }: {
             <li key={item.item_id}>
               <p><button type="button" className="summary-text" disabled={!!unavailable}
                          aria-describedby={unavailable ? hintId : undefined}
-                         title={unavailable ?? 'Play cited recording'}
+                         title={unavailable ?? (target && !isReliable(target)
+                           ? 'Approximate playback starts at the previous passage; the cited words have no reliable timing.'
+                           : 'Play cited recording')}
                          onClick={() => target && onSource(target.segment_id)}>{item.text}</button></p>
               {unavailable && <p className="subtle" id={hintId}>{unavailable}</p>}
               {action && (action.owner || action.due_date) && (
@@ -86,8 +85,9 @@ function RetryBanner({ tone, message, action, onRetry }:
  * Key points, decisions and action items. Every item links to the transcript segments it cites;
  * the summary has no times of its own, so playback times come from the transcript.
  */
-export default function SummaryCard({ summary, transcriptRevision, segments, playbackAvailable, onSource }: {
+export default function SummaryCard({ summary, transcriptRevision, segments, targets = playbackTargets([...segments.values()]), playbackAvailable, onSource }: {
   summary: SummaryProps; transcriptRevision: number; segments: Map<string, Segment>;
+  targets?: ReadonlyMap<string, TimedSegment>;
   playbackAvailable: boolean; onSource: (segmentId: string) => void;
 }) {
   const { state, load } = summary;
@@ -126,7 +126,7 @@ export default function SummaryCard({ summary, transcriptRevision, segments, pla
   } else if (value!.key_points.length + value!.decisions.length + value!.action_items.length === 0) {
     body = <EmptyState icon={ClipboardList} title="Nothing to summarize">No key points, decisions or action items were found.</EmptyState>;
   } else {
-    const common = { segments, playbackAvailable, onSource };
+    const common = { segments, targets, playbackAvailable, onSource };
     body = (
       <>
         <Items title="Key points" items={value!.key_points} {...common} />
