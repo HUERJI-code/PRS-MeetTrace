@@ -6,7 +6,7 @@
 
 当前算法仍为已冻结 medium/v5 整段 ASR + 全局 CTC。显式 HTTP 模型模式装配真实 TCN VAD 与 B speaker/词级合并，使用持久队列和可终止 worker；普通启动保持 queued/vad。摘要未配置时保留转写并如实报告 partial_success，不生成模拟或空摘要。health 1.2.0 的 processing_ready 表示转写处理就绪，summary 单独报告。A turn/segment 候选仍仅在现有本地工作区，未被此集成选用；代码/离线测试不等于完整真实模型验收。参见[后端说明](SystemCode/backend/README.md)和[路线边界](Miscellaneous/A_PROCESSING_ROUTES.md)。
 
-真实摘要已提供独立显式 `--summary-services`、冻结非秘密配置、可终止 worker 和 full/retry 共用调用 gate；可只为已有转写运行 HTTP 摘要重试。默认关闭，启动不请求 provider，key 仅来自服务器环境且不写文件/CLI/数据库/日志。用户选定 OpenAI `gpt-6-luna`、显式 reasoning `none`；本机已通过用户 PyCharm 运行环境中的凭据完成有限真实摘要请求，agent不读取或记录凭据值。105.2秒样本的摘要生成成功且5条要点引用覆盖完整，但仍有2处轻微语义过强，不能宣称语义全面达标或完整会议质量通过；配置 ready 也不能替代质量验收。前述摘要验收时未启动 HF 任务；当前 HF 发布与获取规则见下段，仍不写最终报告。
+真实摘要已提供独立显式 `--summary-services`、冻结非秘密配置、可终止 worker 和 full/retry 共用调用 gate；可只为已有转写运行 HTTP 摘要重试。默认关闭，启动不请求 provider，key 仅来自服务器环境且不写文件/CLI/数据库/日志。用户选定 OpenAI `gpt-6-luna`、显式 reasoning `none`；本机已通过用户 PyCharm 运行环境中的凭据完成有限真实摘要请求，agent不读取或记录凭据值。105.2秒样本的摘要生成成功且5条要点引用覆盖完整，但仍有2处轻微语义过强，不能宣称语义全面达标或完整会议质量通过；配置 ready 也不能替代质量验收。前述摘要验收时未启动 HF 任务；当前 HF 发布与获取规则见下段。用户已授权基于实际集成证据撰写报告；摘要提示修复已完成完整会议真实复测与逐项来源审查；引用/版本合法且转写保持一致，但少量语气强化和轻微推断仍需人工复核，不据此宣称普遍语义质量通过。
 
 
 **2026-10-25 当前默认决定：**后续项目 ASR 使用微调后的 Whisper medium full/update 252，采用已冻结 v5 有限解码控制；独立公开入口与默认相对路径见 inference README。旧 small 配置、基线、模型包和历史结果保持冻结，仅用于明确的历史复现。B/C integration、HTTP 模型生命周期和 processing_ready=false 状态不变。
@@ -57,7 +57,7 @@
 - 最终端到端测试不提供真实说话人数或人工语音区间作为推理提示。组件参考输入实验单独标明。
 - 为提高模型准确度而写的独立实验代码、实验专属测试、逐轮报告、结果摘要和原始证据仅保留本地，不提交或推送到 GitHub。`SystemCode/experiments/` 与 `Dataset/local-research/` 为本地研究位置。
 - GitHub 保留项目运行/集成代码、必要回归测试、配置、CI、安装和接口交接说明。项目代码的实际修改仍按 PR/CI 流程提交；本地研究不单独创建实验 PR。
-- 当前不写最终报告。integration 后再依据完整本地记录汇总模型调整全过程、结果和局限，不编造提升或完成状态。
+- 用户已授权基于现有集成证据和完整本地记录撰写报告，汇总模型调整全过程、结果和局限；未执行的重测与尚未通过的质量验收须如实标注，不编造提升或完成状态。
 
 ## GitHub 协作与 CI
 
