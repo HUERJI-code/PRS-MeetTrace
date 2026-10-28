@@ -54,21 +54,21 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 
 话轮内部按现有句末标点分成短句段；没有标点时，以约 240 字符为目标，优先回退到明确话语开头（如 So、But、And、The、Um），次选避免以 the、and、or 等功能词结尾的词边界；也参考 18 秒阅读跨度或真实相邻已对齐片段至少 1.5 秒的间隔（时间规则只在已有至少 60 字符时使用，避免碎片一词一行）。这是展示策略，不是语言学断句或重新对齐，不添加标点或改变原始转写。无时间片段不视为静音。单个来源片段含多句或过长时可显示为多个切片；每个切片仍使用同一原始 ID、完整起止时间和标记，点击均从该来源原起点回听；摘要来源定位第一个切片，播放高亮覆盖该来源的全部切片。导出保持原有行为。
 
-每个发言片段悬停时显示自己的原录音起止时间（例如 `0:12.34–0:15.67`，四舍五入到百分之一秒），并保留不确定、重叠和需复核等原因；无时间时显示 `No timing available`，不推测边界。相同说明通过 `aria-description` 提供给屏幕阅读器；片段原有的键盘回听和可访问名称保持不变。其它界面时间显示仍使用原来的整秒格式。
+每个发言片段悬停时显示自己的原录音起止时间（例如 `0:12.34–0:15.67`，四舍五入到百分之一秒），并保留不确定、重叠和需复核等原因；无可靠时间时显示 `No timing available`，不推测边界；若原转写顺序中存在前一个可靠已对齐片段，点击或键盘回听从该片段起点开始，悬停明确说明 `Approximate playback starts at the previous passage`。连续失败共用同一个前置起点，筛选不改变映射；开头没有前置起点的文字仍不可回听。相同说明通过 `aria-description` 提供给屏幕阅读器；片段原有的键盘回听和可访问名称保持不变。其它界面时间显示仍使用原来的整秒格式。
 
 有转写版本后，会议页主栏显示播放器和转写，处理阶段移到侧栏；每个 `transcript_revision` 只请求一次转写，失败可重试，新版本会重置筛选与播放状态。
 
 - 说话人颜色：8 个柔和色槽（`--spk-0`…`--spk-7`，含深色模式）按 `speakers` 顺序分配，超过 8 人循环；`speaker_id` 为空的片段归入灰色 "Unknown speaker"，不猜测身份。标签只在当前录音内有效。
 - 播放器：`<audio>` 读取 `AudioRecord.audio_url`（原录音，浏览器用 Range 请求），时长取 `AudioRecord.duration_sec`。时间轴同时是按说话人着色的片段条和拖动/键盘（←/→ 5 秒、PageUp/PageDown 30 秒、Home/End）可用的进度条。
 - 转写：同一说话人的连续片段合成一个话轮，只显示一次说话人和起始时间；片段仍是播放、高亮和摘要来源的单位，ID 与数据不变。点话轮时间从第一个有时间的片段播放，点话轮中任一片段（或聚焦后按 Enter/空格）从该片段的原录音秒数播放。播放中覆盖当前时间的片段高亮（区间 `[start_sec, end_sec)`，重叠时可多段同时高亮），话轮左侧显示说话人色条；"Follow playback" 开启时自动滚动。筛选后只有在完整转写中也相邻的片段才合并，不会把相隔很远的话拼在一起。片段的滚动留白避开固定的顶栏和播放器；点摘要来源时不会被播放跟随的滚动覆盖。
-- 标记：`needs_review` 且说话人未知或 `uncertain` 时为 "Check speaker"，仅 `uncertain` 为 "Uncertain"，`overlap` 为 "Overlap"，对齐失败（无时间）为 "No timing" 且不可点击回听。`needs_review` 但以上原因都不成立时（例如 A 粗时间片段）为通用 "Needs review"，不归咎于说话人。话轮内所有片段共有的标记显示为话轮标题旁的徽章；只涉及部分片段的标记显示为这些词的虚下划线（警告琥珀色、重叠蓝色、无时间灰色，多个原因取最紧急的），原因在悬停提示和屏幕阅读器文本里，转写上方有一行说明。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加；筛选后的单片段话轮直接在徽章里显示原因。
+- 标记：`needs_review` 且说话人未知或 `uncertain` 时为 "Check speaker"，仅 `uncertain` 为 "Uncertain"，`overlap` 为 "Overlap"，无可靠时间为 "No timing"；有前置可靠片段时可近似回听。`needs_review` 但以上原因都不成立时（例如 A 粗时间片段）为通用 "Needs review"，不归咎于说话人。话轮内所有片段共有的标记显示为话轮标题旁的徽章；只涉及部分可靠对齐片段的标记显示为这些词的虚下划线（警告琥珀色、重叠蓝色，多个原因取最紧急的）；无可靠时间文字始终不显示虚下划线，其说话人/重叠原因仍可悬停查看、通过复核筛选和话轮共有徽章查看，原因在悬停提示和屏幕阅读器文本里，转写上方有一行说明。"Needs review" 筛选只显示需复核或无时间的片段，可与说话人筛选叠加；筛选后的单片段话轮直接在徽章里显示原因。
 
 ## 摘要与来源
 
 摘要卡片位于播放器上方，只在有转写后出现；`summary_status=completed` 时按 `summary_revision` 请求一次摘要，其它状态不请求。
 
 - 内容：Key points、Decisions、Action items 三节，空节不显示。Action item 的 `owner`、`due_date` 只在有值时显示，不补默认值。`model_version` 以 `mock-` 开头时显示 "Mock summary"（转写同理显示 "Mock transcript"）。
-- 来源：点击摘要正文回听（也支持 Tab 后按 Enter 或空格），保留完整 source_segment_ids，从当前转写引用中选择有效 aligned 时间最早的片段，沿用跳转播放、滚动和标记路径，被筛选隐藏时先清除筛选。不展示逐条引用时间按钮。无有效时间或引用缺失时禁用正文并提示 "No timed source available."；音频不可用时禁用并提示 "Recording unavailable."。
+- 来源：点击摘要正文回听（也支持 Tab 后按 Enter 或空格），保留完整 source_segment_ids，从当前转写引用中选择可回听起点最早的片段（无可靠时间的来源沿用前一个可靠片段的起点，仍聚焦被引用的原文字并提示近似回听），沿用跳转播放、滚动和标记路径，被筛选隐藏时先清除筛选。不展示逐条引用时间按钮。没有可用前置起点和自身可靠时间，或引用缺失时禁用正文并提示 "No timed source available."；音频不可用时禁用并提示 "Recording unavailable."。
 - 失败与过期：`failed` 显示 "Retry summary"，`stale` 或摘要绑定的 `transcript_revision` 与当前转写不同时显示 "Regenerate summary"，不再显示旧引用。重试按契约 `POST /summary/retry` 并带当前 `transcript_revision`，202 后恢复状态轮询。后端已注册该路由；未接摘要服务时返回 409 `result_not_ready`，界面显示 "Summary generation is not connected on this server yet."。连接到尚未注册该路由的旧后端时返回基础 404 `invalid_request`，界面显示 "Summary retry is not available on this server yet."，转写不受影响。
 
 ## 导出
@@ -86,3 +86,5 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 
 - [SSR hydration constructor injection](https://github.com/remix-run/react-router/security/advisories/GHSA-337j-9hxr-rhxg)：公告明确声明式模式不受影响，本项目使用 BrowserRouter，无 SSR/hydration。
 - [Untrusted path external redirect](https://github.com/remix-run/react-router/security/advisories/GHSA-wrjc-x8rr-h8h6)：当前导航目标为固定站内路径，会议 ID 先经 encodeURIComponent 后拼接；不得将不可信完整路径直接传给 Link 或 navigate。官方修复版本为 Router 7.18+，本次兼容维护保留 Router 6，后续迁移另行验证。
+
+近似回听只共享播放起点，不延长任何片段区间；原始 ID、文本、说话人、标记、时间与阅读分句均保留。播放高亮、说话人时长和时间轴色条只使用真实有效的已对齐区间，不声称未知词有精确播放区间。

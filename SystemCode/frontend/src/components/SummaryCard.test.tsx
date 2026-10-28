@@ -91,7 +91,7 @@ describe('SummaryCard', () => {
     expect(document.querySelector('audio')!.currentTime).toBe(14);
   });
 
-  it.each([{ ids: ['seg-r1-00004'] }, { ids: ['missing'] }, { ids: [] }])('disables an item without timed sources: $ids', async ({ ids }) => {
+  it.each([{ ids: ['missing'] }, { ids: [] }])('disables an item without timed sources: $ids', async ({ ids }) => {
     const value = summary('m1');
     value.key_points[0]!.source_segment_ids = ids;
     renderCard({}, value);
@@ -102,11 +102,22 @@ describe('SummaryCard', () => {
     expect(play).not.toHaveBeenCalled();
   });
 
-  it('rejects invalid or unreliable timing', () => {
+  it('never seeks invalid or unreliable timing, using only the preceding valid anchor', async () => {
     const result = transcript('m1');
     result.segments[1]!.alignment_status = 'failed';
     result.segments[2]!.start_sec = Number.NaN;
     result.segments[3]!.end_sec = 0;
+    renderCard({}, summary('m1'), result);
+    for (const button of within(card()).getAllByRole('button')) {
+      await userEvent.click(button);
+      expect(document.querySelector('audio')!.currentTime).toBe(0.5);
+    }
+    expect(play).toHaveBeenCalledTimes(3);
+  });
+
+  it('disables untimed citations when no preceding reliable source exists', () => {
+    const result = transcript('m1');
+    result.segments.forEach((segment) => { segment.alignment_status = 'failed'; });
     renderCard({}, summary('m1'), result);
     expect(within(card()).getAllByRole('button').every((button) => button.hasAttribute('disabled'))).toBe(true);
   });

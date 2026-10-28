@@ -14,6 +14,23 @@ export type TimedSegment = Segment & { start_sec: number; end_sec: number };
 export const isTimed = (segment: Segment): segment is TimedSegment =>
   segment.start_sec !== null && segment.end_sec !== null;
 
+/** Reliable source intervals only; approximate playback never changes source data. */
+export const isReliable = (segment: Segment): segment is TimedSegment =>
+  isTimed(segment) && segment.alignment_status === 'aligned'
+  && Number.isFinite(segment.start_sec) && Number.isFinite(segment.end_sec)
+  && segment.start_sec >= 0 && segment.end_sec > segment.start_sec;
+
+/** Build before filtering: untimed passages share the preceding reliable playback anchor. */
+export function playbackTargets(segments: Segment[]): Map<string, TimedSegment> {
+  const targets = new Map<string, TimedSegment>();
+  let previous: TimedSegment | undefined;
+  for (const segment of segments) {
+    if (isReliable(segment)) previous = segment;
+    if (previous) targets.set(segment.segment_id, previous);
+  }
+  return targets;
+}
+
 export type SpeakerInfo = { key: string; label: string; colorClass: string; seconds: number };
 
 /**
@@ -24,7 +41,7 @@ export function speakerInfo(transcript: TranscriptResult): SpeakerInfo[] {
   const seconds = new Map<string, number>();
   for (const segment of transcript.segments) {
     const key = speakerKey(segment);
-    const length = isTimed(segment) ? segment.end_sec - segment.start_sec : 0;
+    const length = isReliable(segment) ? segment.end_sec - segment.start_sec : 0;
     seconds.set(key, (seconds.get(key) ?? 0) + length);
   }
   const known = transcript.speakers.map((speaker, k) => ({
@@ -61,8 +78,8 @@ export function segmentFlags(segment: Segment): Flag[] {
   if (segment.overlap) {
     flags.push({ label: 'Overlap', tone: 'info', title: 'Several people speak at the same time here.' });
   }
-  if (segment.alignment_status === 'failed') {
-    flags.push({ label: 'No timing', tone: 'neutral', title: 'These words could not be aligned to the audio, so they cannot be played back.' });
+  if (!isReliable(segment)) {
+    flags.push({ label: 'No timing', tone: 'neutral', title: 'These words have no reliable timing.' });
   }
   // Review can be requested for reasons the segment fields do not name, e.g. approximate timing.
   if (segment.needs_review && flags.length === 0) {
@@ -72,7 +89,7 @@ export function segmentFlags(segment: Segment): Flag[] {
 }
 
 export const needsAttention = (segment: Segment) =>
-  segment.needs_review || segment.alignment_status === 'failed';
+  segment.needs_review || !isReliable(segment);
 
 /** An empty speaker selection shows everyone. */
 export type TranscriptFilter = { speakers: ReadonlySet<string>; reviewOnly: boolean };

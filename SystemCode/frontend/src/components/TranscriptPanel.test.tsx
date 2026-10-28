@@ -78,7 +78,7 @@ describe('TranscriptPanel', () => {
     expect(second).toHaveClass('active');
     fireEvent.keyDown(second, { key: 'Enter' });
     expect(play).toHaveBeenCalledTimes(2);
-    expect(seg('Still the same source.')).not.toHaveAttribute('tabindex');
+    expect(seg('Still the same source.')).toHaveAttribute('tabindex', '0');
     expect(seg('Still the same source.')).toHaveAttribute('title', expect.stringContaining('No timing available'));
   });
 
@@ -94,7 +94,7 @@ describe('TranscriptPanel', () => {
     expect(seg('Later phrase')).toHaveAttribute('title', expect.stringContaining('1:00.00–1:00:00.13'));
     expect(seg('Unaligned phrase')).toHaveAttribute('title', expect.stringContaining('No timing available'));
     expect(seg('Unaligned phrase')).toHaveAccessibleDescription(expect.stringContaining('No timing available'));
-    expect(seg('Unaligned phrase')).not.toHaveAttribute('tabindex');
+    expect(seg('Unaligned phrase')).toHaveAttribute('tabindex', '0');
   });
 
   it('groups consecutive segments of a speaker into one turn with whole-turn markers in the header', () => {
@@ -106,7 +106,7 @@ describe('TranscriptPanel', () => {
     expect(seg('I think we can cut the remote cost.')).not.toHaveClass('mark-info');
     expect(within(row('Agreed.')).getByText('Check speaker')).toBeInTheDocument();
     expect(within(row('Agreed.')).getByText('Unknown speaker')).toBeInTheDocument();
-    expect(within(row('um so')).getByRole('button', { name: 'No timing available' })).toBeDisabled();
+    expect(within(row('um so')).getByRole('button', { name: /Approximate playback from previous passage/ })).toBeEnabled();
     expect(screen.getByText(/Revision 1/)).toHaveTextContent('merge-overlap-v1');
   });
 
@@ -155,10 +155,11 @@ describe('TranscriptPanel', () => {
     expect(seg('Good morning, everyone.')).not.toHaveAttribute('aria-current');
   });
 
-  it('ignores clicks on segments without timing', async () => {
+  it('plays untimed words from the preceding reliable passage', async () => {
     renderPanel();
     await userEvent.click(screen.getByText('um so'));
-    expect(play).not.toHaveBeenCalled();
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('audio')!.currentTime).toBe(14);
   });
 
   it('filters by speaker and by review need', async () => {
@@ -229,4 +230,70 @@ describe('TranscriptPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+});
+
+
+it('plays consecutive failures from a filtered-out previous anchor across speaker rows without timing underlines', async () => {
+  renderPanel(transcript('m1', { segments: [
+    segment('first', null, null, 'Opening without anchor.', { speaker_id: null, needs_review: true }),
+    segment('a', 7, 9, 'Reliable anchor.'),
+    segment('b', null, null, 'Failed next.', { speaker_id: 'spk-2', needs_review: true, overlap: true }),
+    segment('c', null, null, 'Failed unknown.', { speaker_id: null, needs_review: true }),
+  ] }));
+  expect(seg('Opening without anchor.')).not.toHaveAttribute('role');
+  for (const text of ['Opening without anchor.', 'Failed next.', 'Failed unknown.']) {
+    expect(seg(text).className).not.toMatch(/mark-/);
+  }
+  expect(seg('Failed next.')).toHaveAttribute('title', expect.stringContaining('previous passage (0:07.00)'));
+  expect(seg('Failed next.')).toHaveAttribute('title', expect.stringContaining('Several people'));
+  await userEvent.click(screen.getByRole('button', { name: /Needs review/ }));
+  expect(screen.queryByText('Reliable anchor.')).not.toBeInTheDocument();
+  await userEvent.click(seg('Failed next.'));
+  expect(document.querySelector('audio')!.currentTime).toBe(7);
+  fireEvent.keyDown(seg('Failed unknown.'), { key: 'Enter' });
+  fireEvent.keyDown(seg('Failed next.'), { key: ' ' });
+  expect(play).toHaveBeenCalledTimes(3);
+  expect(seg('Failed next.')).not.toHaveClass('active');
+  expect(seg('Failed unknown.')).not.toHaveClass('active');
+  expect(rows()).toHaveLength(3);
+});
+
+it('focuses the cited untimed words while approximate summary playback uses their previous anchor', async () => {
+  const value = transcript('m1', { segments: [segment('a', 7, 9, 'Anchor.'),
+    segment('b', null, null, 'Cited unknown words.', { speaker_id: 'spk-2' })] });
+  const result = summary('m1', { key_points: [{ item_id: 'kp', text: 'Approximate source', source_segment_ids: ['b'] }],
+    decisions: [], action_items: [] });
+  const scroll = vi.fn();
+  const oldScroll = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = scroll;
+  try {
+    render(<TranscriptPanel load={{ state: 'ready', value }} record={audio('m1')} onRetry={vi.fn()}
+      summary={{ state: 'ready', load: { state: 'ready', value: result }, onReload: vi.fn(), onRetry: vi.fn() }} />);
+    await userEvent.click(within(screen.getByRole('group', { name: 'Filter by speaker' }))
+      .getByRole('button', { name: /Speaker 1/ }));
+    await userEvent.click(screen.getByText('Approximate source'));
+    expect(document.querySelector('audio')!.currentTime).toBe(7);
+    expect(seg('Cited unknown words.')).toHaveClass('focused');
+    expect(seg('Anchor.')).not.toHaveClass('focused');
+    expect(scroll.mock.instances.at(-1)).toBe(seg('Cited unknown words.'));
+    expect(screen.getByText('Approximate source')).toHaveAttribute('title', expect.stringContaining('Approximate playback'));
+  } finally { HTMLElement.prototype.scrollIntoView = oldScroll; }
+});
+
+
+it('does not repeatedly follow-scroll while time advances inside the same reliable interval', async () => {
+  const scroll = vi.fn();
+  const oldScroll = HTMLElement.prototype.scrollIntoView;
+  HTMLElement.prototype.scrollIntoView = scroll;
+  try {
+    renderPanel();
+    await userEvent.click(screen.getByRole('button', { name: 'Let us start with the budget.' }));
+    const calls = scroll.mock.calls.length;
+    const audio = document.querySelector('audio')!;
+    audio.currentTime = 5;
+    fireEvent.timeUpdate(audio);
+    audio.currentTime = 6;
+    fireEvent.timeUpdate(audio);
+    expect(scroll).toHaveBeenCalledTimes(calls);
+  } finally { HTMLElement.prototype.scrollIntoView = oldScroll; }
 });
