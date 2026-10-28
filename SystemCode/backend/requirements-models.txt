@@ -1,0 +1,7 @@
+# Full optional HTTP model runtime. Install official CUDA wheels first, as in README.
+# Keep the CUDA index out of this file so other packages resolve from PyPI.
+-r requirements.txt
+-r ../models/inference/requirements-runtime.txt
+-r ../models/speaker/requirements-runtime.txt
+-r ../models/vad/requirements-tcn.txt
+torchaudio==2.10.0

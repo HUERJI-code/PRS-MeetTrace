@@ -8,11 +8,11 @@
 
 网页已提供上传、会议列表、处理进度、按话轮显示的转写与回听、Speaker 筛选、复核标记、摘要来源跳转、摘要重试和 TXT/JSON 导出。正常上传完成音频准备后仍停在 queued/vad；普通模式的 `processing_ready=false` 表示未启用模型处理，等待不会自动生成转写。显式模拟数据可用于界面联调，必须保留 Mock 标记。
 
-2026-10-28 当前交付状态：显式 `--model-services` 已接入真实 TCN VAD、冻结 medium/v5 整段 ASR/全局 CTC 与 B speaker/词级合并；独立 `--summary-services` 已接入真实摘要和重试。OpenAI `gpt-6-luna` / reasoning `none` 已通过多个短样本功能验证。普通启动仍仅准备音频并停 queued/vad。完整会议摘要语义、广泛定量质量评价和跨环境交接仍待验收；本地 turn/segment 候选不在本次发布范围。
+2026-10-28 当前交付状态：显式 `--model-services` 已接入真实 TCN VAD、冻结 medium/v5 整段 ASR/全局 CTC 与 B speaker/词级合并；独立 `--summary-services` 已接入真实摘要和重试。新克隆在同机 Windows/Python3.12 全新 venv 中通过依赖安装、A 公开包与 B 公开预训练 snapshot 匿名下载、B 私有 Release 微调权重授权获取（需仓库权限；C随仓库）、67.84秒语音及2秒静音、导出、原音频 Range206和重启持久化查询；不等于跨平台验收。原用户后端已完成1113.845375秒 ES2011a 真实 `gpt-6-luna` / reasoning `none` 摘要，19项引用ID/版本均合法；仍有轻微语气/范围增强、一项局部证据不完整、证据宽及冗长限制，不代表全面摘要质量通过。普通启动仍仅准备音频并停 queued/vad；以上功能验收不替代系统定量评价，DER 因缺原评分器仍未验收，本地 turn/segment 候选不在本次发布范围。
 
 ## 安装与启动
 
-从仓库根目录运行。后端支持 Windows/Linux，项目基线 Python 3.11；前端使用 Node 22 和 npm。macOS 上的音频工作进程目前不受支持，不能据此平台宣称上传完整流程通过。
+从仓库根目录运行。后端支持 Windows/Linux，项目基线 Python 3.11；前端使用 Node 22.12+ 和 npm（CI 使用 Node 22）。macOS 上的音频工作进程目前不受支持，不能据此平台宣称上传完整流程通过。
 
 ```bash
 python -m venv .venv
@@ -41,7 +41,15 @@ npm run dev
 
 ## 显式真实模型与摘要模式
 
-须使用包含当前实现及固定发布配置的代码版本。按[推理说明](../SystemCode/models/inference/README.md)准备推理环境和 A 包；默认缺包时从固定[公开 Hugging Face 仓库](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)校验下载，有效本地包离线复用。B/C 资产仍须独立取得并通过各自 lock 校验。普通启动和 health 不下载模型。
+须使用包含当前实现及固定发布配置的代码版本，在已激活的独立 venv 中安装完整模型依赖：
+
+```bash
+python -m pip install torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install --only-binary=av,numpy -r SystemCode/backend/requirements-models.txt
+python -m pip check
+```
+
+需要可用 CUDA:0；CI 基线为 Python 3.11，已有本机模型验证环境为 Python 3.12。A 包在显式模型启动时，若默认目录不存在，会从固定[公开 Hugging Face 仓库](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)校验下载约4.3 GB；有效本地包离线复用。全新使用者无需执行发布者的 `export`。按 [speaker 安装说明](../SystemCode/models/speaker/README.md)取得 B 的私有 GitHub Release 微调权重（需要仓库访问权限，本次已验证授权获取）及公开 HF snapshot（可匿名下载）；C 的 `SystemCode/models/vad/candidates/tcn.npz` 已随仓库提供。所有资产通过各自 lock 校验。普通启动和 health 不下载模型。
 
 按[后端说明](../SystemCode/backend/README.md)配置依赖与模型路径；按[摘要说明](../SystemCode/backend/meettrace_backend/summary/README.md)仅在服务器环境配置 provider 与密钥。配置不会自动读取 `.env`，不要把密钥写入命令或仓库。显式启用真实模式：
 
@@ -180,6 +188,6 @@ python SystemCode/backend/run.py --port 8000 --demo-services
 
 2026-10-27 前端 lint、94 项自动测试和构建通过。B 在 Windows 上用无头 Edge 对本地走查数据做了浏览器检查（1440 px、390 px 与深色模式），覆盖上传等待、转写回听、筛选、摘要来源、摘要失败和导出；这些数据的词来自 AMI 参考文本，不等同于真实 ASR、真实摘要或 Linux 全流程验收。
 
-`npm audit` 报告 10 项漏洞（2 low、2 moderate、4 high、2 critical）；其中进入运行时的是 react-router 依赖的 3 项 high，其余在开发与测试工具链。尚未逐项确认影响和升级，由 B 跟进；本次未改动锁文件。
+2026-10-28 依赖维护后，`npm audit` 剩余 React Router 两项 moderate 公告，无 high/critical；当前为声明式 BrowserRouter、无 SSR/hydration，导航使用固定站内路径。不能把版本匹配直接等同于应用可利用，也不能宣称零风险；适用性与后续迁移边界见[前端说明](../SystemCode/frontend/README.md#依赖维护边界)。
 
 多短样本真实模型与摘要功能已验证；广泛模型评价、完整会议摘要人工质量检查、跨平台安装复现和完整录屏仍待完成，按[评估清单](../Miscellaneous/C_EVALUATION_PLAN.md)记录。
