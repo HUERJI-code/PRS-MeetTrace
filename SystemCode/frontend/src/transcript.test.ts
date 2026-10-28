@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { segment, transcript } from './test/fixtures';
 import {
-  UNKNOWN_SPEAKER, activeIds, groupTurns, markTone, segmentFlags, sharedFlags, speakerInfo, visibleSegments,
+  UNKNOWN_SPEAKER, activeIds, groupTurns, markTone, readingParagraphs, segmentFlags, sharedFlags, speakerInfo, visibleSegments,
 } from './transcript';
 
 describe('speakerInfo', () => {
@@ -78,6 +78,60 @@ describe('groupTurns', () => {
   });
   it('keeps segments apart when filtering removed what was between them', () => {
     expect(ids(groupTurns([segments[0]!, segments[4]!], order))).toEqual(['0', '4']);
+  });
+});
+
+describe('readingParagraphs', () => {
+  const texts = (segments: ReturnType<typeof segment>[]) =>
+    readingParagraphs(segments).map((p) => p.map((slice) => slice.text).join(' ').trim());
+
+  it('uses punctuation within a source while retaining its exact text and source reference', () => {
+    const source = segment('a', 0, 9, 'Dr. Smith chose the L.E.D. at 3.5 volts. It works! Next?');
+    const paragraphs = readingParagraphs([source]);
+    expect(texts([source])).toEqual(['Dr. Smith chose the L.E.D. at 3.5 volts.', 'It works!', 'Next?']);
+    expect(paragraphs.flat().map((slice) => slice.text).join('')).toBe(source.text);
+    expect(paragraphs.flat().every((slice) => slice.segment === source)).toBe(true);
+  });
+
+  it('bounds long unpunctuated source text without changing words or inventing timestamps', () => {
+    const source = segment('a', 0, 100, 'word '.repeat(190).trim());
+    const paragraphs = readingParagraphs([source]);
+    expect(paragraphs.length).toBeGreaterThan(3);
+    expect(paragraphs.every((p) => p.map((s) => s.text).join('').length <= 240)).toBe(true);
+    expect(paragraphs.flat().map((s) => s.text).join('')).toBe(source.text);
+    expect(paragraphs.flat().every((s) => s.segment.start_sec === 0 && s.segment.end_sec === 100)).toBe(true);
+  });
+
+  it('groups tiny failed fragments and limits their total reading length', () => {
+    const sources = Array.from({ length: 180 }, (_, k) => segment(`${k}`, null, null, k % 2 ? 'um' : 'design'));
+    const paragraphs = readingParagraphs(sources);
+    expect(paragraphs.length).toBeGreaterThan(1);
+    expect(paragraphs.length).toBeLessThan(10);
+    expect(paragraphs.flat().map((s) => s.segment)).toEqual(sources);
+  });
+
+  it('backs up to discourse openings instead of ending a passage on a dangling function word', () => {
+    const source = segment('a', null, null,
+      'We have been reviewing the design and the options together with the team for several days '
+      + 'Um standard parts include the buttons and the wheels and the infrared L.E.D. '
+      + 'And we also need a beeper or buzzer or other sort of noise thing for locating the remote '
+      + 'So we have some material options Um we can use rubber plastic wood or titanium '
+      + "Um I'd recommend against titanium because the case would be heavy");
+    const paragraphs = texts([source]);
+    expect(paragraphs.length).toBeGreaterThan(1);
+    expect(paragraphs.some((p) => p.includes('include the buttons'))).toBe(true);
+    expect(paragraphs.some((p) => p.includes('buzzer or other sort'))).toBe(true);
+    expect(paragraphs.every((p) => !/\b(the|and|or|because|um)$/i.test(p))).toBe(true);
+    expect(readingParagraphs([source]).flat().map((s) => s.text).join('')).toBe(source.text);
+  });
+
+  it('uses real adjacent pauses and duration but does not treat untimed speech as silence', () => {
+    const phrase = 'We have several useful components to discuss with the team today';
+    const first = segment('a', 0, 3, phrase);
+    const later = segment('b', 5, 7, 'moving on');
+    expect(readingParagraphs([first, later])).toHaveLength(2);
+    expect(readingParagraphs([first, segment('u', null, null, 'um'), later])).toHaveLength(1);
+    expect(readingParagraphs([first, segment('b', 3, 21, 'continuing')])).toHaveLength(2);
   });
 });
 

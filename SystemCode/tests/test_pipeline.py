@@ -347,6 +347,8 @@ def test_schema_v2_upgrade_and_failed_v3_rollback(prepared, monkeypatch):
     repo.save_result('transcript', transcript, expected_transcript=None, expected_summary=None)
     queued, _ = files.create_uploaded('Queued', 'queued.wav', io.BytesIO(synthetic_wav()))
     with db.transaction() as c:
+        c.execute('DROP TABLE summary_calls'); c.execute('DROP TABLE summary_tasks')
+        c.execute('DROP TABLE model_gpu_leases'); c.execute('DROP TABLE model_workers'); c.execute('DROP TABLE model_queue')
         c.execute('DROP TABLE pipeline_checkpoints'); c.execute('DROP TABLE pipeline_jobs'); c.execute('DROP TABLE demo_provenance')
         c.execute('PRAGMA user_version=2')
     path = db.path; db.close()
@@ -482,3 +484,35 @@ def test_real_cross_cwd_demo_cli_existing_server_queries_restart_and_retry(tmp_p
         assert get('/meetings/' + real_mid + '/status')['stage'] == 'vad'
         assert get('/meetings')['total'] == 5
     finally: stop(process)
+
+
+@pytest.mark.parametrize('exception_type,reason,expected', [
+    ('summary', 'summary_provider_unavailable', 'summary_provider_unavailable'),
+    ('summary', 'summary_response_incomplete', 'summary_response_incomplete'),
+    ('summary', 'summary_output_invalid_shape', 'summary_output_invalid_shape'),
+    ('summary', 'summary_output_invalid_quote', 'summary_output_invalid_quote'),
+    ('summary', 'SECRET private response transcript credential', None),
+    ('runtime', 'summary_provider_unavailable', None),
+])
+def test_full_and_summary_retry_publish_only_fixed_safe_summary_reasons(prepared, exception_type, reason, expected):
+    from meettrace_backend.summary.service import SummaryFailure
+    from meettrace_backend.pipeline.summary import SummaryPipeline
+    mid, db, repo, files, runner = prepared
+    error_type = SummaryFailure if exception_type == 'summary' else RuntimeError
+    def fail(*args):
+        raise error_type(reason)
+    services = replace(mock_services(), summary=fail)
+    pipeline = Pipeline(repo, runner, services)
+    first = pipeline.run(mid)
+    original = repo.get_result(mid, 'transcript').model_dump_json()
+    # SummaryPipeline inherits the same completion method used by the real child;
+    # claim ownership here through the demo-capable fixture's ordinary pipeline.
+    claimed = pipeline.claim_summary(mid, 1, request_key='safe-reason-retry')
+    retry = SummaryPipeline(repo, services.versions.summary, fail)
+    second = retry.finish_summary(*claimed)
+    for status in (first, second):
+        assert status.status == 'partial_success' and status.error.code == 'summary_failed'
+        assert status.error.details == ({'reason': expected} if expected else None)
+        assert 'SECRET' not in status.model_dump_json()
+    assert repo.get_result(mid, 'transcript').model_dump_json() == original
+    assert repo.get_result(mid, 'summary') is None

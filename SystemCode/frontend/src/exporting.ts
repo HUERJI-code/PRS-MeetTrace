@@ -3,8 +3,8 @@ import { describeError, type ApiError } from './api/client';
 export type ExportFormat = 'json' | 'txt';
 
 export const FORMATS: Array<{ value: ExportFormat; label: string; hint: string }> = [
-  { value: 'txt', label: 'Text', hint: 'Readable transcript with times, speakers and summary sources.' },
-  { value: 'json', label: 'JSON', hint: 'Complete structured data for other tools or archiving.' },
+  { value: 'txt', label: 'Text', hint: 'Speaker dialogue and the complete available summary.' },
+  { value: 'json', label: 'JSON', hint: 'Speaker dialogue and summary as structured content.' },
 ];
 
 export function exportErrorMessage(error: ApiError): string {

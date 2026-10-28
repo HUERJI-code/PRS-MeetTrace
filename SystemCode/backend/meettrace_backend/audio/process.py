@@ -10,7 +10,7 @@ from .decoder import AudioFailure
 from .types import PreparedAudio
 
 class WindowsJob:
-    def __init__(self,process,memory_bytes):
+    def __init__(self,process,memory_bytes,*,active_process_limit=2):
         self.handle=None
         if os.name!='nt':return
         from ctypes import wintypes
@@ -27,8 +27,11 @@ class WindowsJob:
         kernel.CloseHandle.argtypes=[wintypes.HANDLE]
         handle=kernel.CreateJobObjectW(None,None)
         if not handle:raise AudioFailure('audio_decode_failed')
-        limits=Extended();limits.BasicLimitInformation.LimitFlags=0x2000|0x100|0x8;# Windows venv redirector + real interpreter both belong to the job.
-        limits.BasicLimitInformation.ActiveProcessLimit=2;limits.ProcessMemoryLimit=memory_bytes
+        limits=Extended();limits.BasicLimitInformation.LimitFlags=0x2000|0x8;# Windows venv redirector + real interpreter both belong to the job.
+        limits.BasicLimitInformation.ActiveProcessLimit=active_process_limit
+        if memory_bytes is not None:
+            limits.BasicLimitInformation.LimitFlags|=0x100
+            limits.ProcessMemoryLimit=memory_bytes
         if not kernel.SetInformationJobObject(handle,9,ctypes.byref(limits),ctypes.sizeof(limits)) or not kernel.AssignProcessToJobObject(handle,wintypes.HANDLE(int(process._handle))):
             kernel.CloseHandle(handle);raise AudioFailure('audio_decode_failed')
         self.handle=handle;self.kernel=kernel

@@ -15,10 +15,11 @@ class HealthCapabilities(Contract):
     summary: CapabilityStatus
 
 class HealthResponse(Contract):
-    contract_version: Literal["1.1.0"] = "1.1.0"
-    result_schema_version: Literal["1.1.0"] = "1.1.0"
+    contract_version: Literal["1.2.0"] = "1.2.0"
+    result_schema_version: Literal["1.2.0"] = "1.2.0"
     service: Literal["MeetTrace"] = "MeetTrace"
     status: Literal["ok"] = "ok"
     backend: Literal["ready"] = "ready"
-    processing_ready: Literal[False] = False
+    # Transcription readiness; summary availability is reported separately.
+    processing_ready: bool = False
     capabilities: HealthCapabilities

@@ -52,6 +52,10 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 
 ## 转写与回听
 
+话轮内部按现有句末标点分成短句段；没有标点时，以约 240 字符为目标，优先回退到明确话语开头（如 So、But、And、The、Um），次选避免以 the、and、or 等功能词结尾的词边界；也参考 18 秒阅读跨度或真实相邻已对齐片段至少 1.5 秒的间隔（时间规则只在已有至少 60 字符时使用，避免碎片一词一行）。这是展示策略，不是语言学断句或重新对齐，不添加标点或改变原始转写。无时间片段不视为静音。单个来源片段含多句或过长时可显示为多个切片；每个切片仍使用同一原始 ID、完整起止时间和标记，点击均从该来源原起点回听；摘要来源定位第一个切片，播放高亮覆盖该来源的全部切片。导出保持原有行为。
+
+每个发言片段悬停时显示自己的原录音起止时间（例如 `0:12.34–0:15.67`，四舍五入到百分之一秒），并保留不确定、重叠和需复核等原因；无时间时显示 `No timing available`，不推测边界。相同说明通过 `aria-description` 提供给屏幕阅读器；片段原有的键盘回听和可访问名称保持不变。其它界面时间显示仍使用原来的整秒格式。
+
 有转写版本后，会议页主栏显示播放器和转写，处理阶段移到侧栏；每个 `transcript_revision` 只请求一次转写，失败可重试，新版本会重置筛选与播放状态。
 
 - 说话人颜色：8 个柔和色槽（`--spk-0`…`--spk-7`，含深色模式）按 `speakers` 顺序分配，超过 8 人循环；`speaker_id` 为空的片段归入灰色 "Unknown speaker"，不猜测身份。标签只在当前录音内有效。
@@ -64,11 +68,13 @@ Vite 默认只监听 `localhost`（Windows 上可能是 IPv6 `[::1]`），浏览
 摘要卡片位于播放器上方，只在有转写后出现；`summary_status=completed` 时按 `summary_revision` 请求一次摘要，其它状态不请求。
 
 - 内容：Key points、Decisions、Action items 三节，空节不显示。Action item 的 `owner`、`due_date` 只在有值时显示，不补默认值。`model_version` 以 `mock-` 开头时显示 "Mock summary"（转写同理显示 "Mock transcript"）。
-- 来源：每条的 `source_segment_ids` 显示为带说话人颜色和时间的按钮。摘要本身没有时间，时间从当前转写查询；点击后播放该片段、滚动到它并标记。被筛选隐藏的片段会先清除筛选；无时间片段只滚动标记，不播放。
+- 来源：点击摘要正文回听（也支持 Tab 后按 Enter 或空格），保留完整 source_segment_ids，从当前转写引用中选择有效 aligned 时间最早的片段，沿用跳转播放、滚动和标记路径，被筛选隐藏时先清除筛选。不展示逐条引用时间按钮。无有效时间或引用缺失时禁用正文并提示 "No timed source available."；音频不可用时禁用并提示 "Recording unavailable."。
 - 失败与过期：`failed` 显示 "Retry summary"，`stale` 或摘要绑定的 `transcript_revision` 与当前转写不同时显示 "Regenerate summary"，不再显示旧引用。重试按契约 `POST /summary/retry` 并带当前 `transcript_revision`，202 后恢复状态轮询。后端已注册该路由；未接摘要服务时返回 409 `result_not_ready`，界面显示 "Summary generation is not connected on this server yet."。连接到尚未注册该路由的旧后端时返回基础 404 `invalid_request`，界面显示 "Summary retry is not available on this server yet."，转写不受影响。
 
 ## 导出
 
-有转写后侧栏显示导出卡片（窄屏单栏时它在整份转写之后，标题旁的 "Export" 按钮直接跳过去）：选择 Text（带时间、说话人和摘要来源的可读文本）或 JSON（完整 `ExportDocument`），再点 Download。请求总是显式带当前状态中的 `transcript_revision`；只有摘要是当前已完成版本时才能勾选 "Include summary" 并带上 `summary_revision`，摘要失败、过期或未完成时选项禁用并说明原因，导出只含转写，不附旧摘要。
+有转写后侧栏显示导出卡片（窄屏单栏时它在整份转写之后，标题旁的 "Export" 按钮直接跳过去）：选择 Text 或 JSON，再点 Download。两种格式都只含说话人标签、发言文本及当前可用的完整摘要（Key points、Decisions、Action items，负责人/期限有值时保留），不含时间、引用、ID、版本或模型等技术信息。已知同一说话人的相邻片段合并，未知说话人各自保留为 Unknown speaker；不推断真实姓名。demo 下载仍明确注明 MOCK DATA。
+
+请求显式带当前 `transcript_revision`；当前摘要已完成时自动带 `summary_revision`，无需勾选 Include summary。摘要失败、过期或未完成时清楚提示仅下载转写，不附旧摘要。新链接使用 `readable-v1-` 前缀；若运行中的旧后端返回旧格式链接，前端不下载，并提示重启后端以启用简洁导出。
 
 `GET /export` 返回的 `download_url` 由浏览器以同源链接下载，文件名来自后端的 `Content-Disposition`。版本冲突（下载前转写或摘要已更新）提示重新加载页面；连到没有导出路由的旧后端（基础 404 `invalid_request`）时提示 "Export is not available on this server yet."。

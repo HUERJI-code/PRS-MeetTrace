@@ -12,20 +12,32 @@ def main(argv=None):
     parser.add_argument("--demo-services", action="store_true",
                         help="Attach MOCK summary services for HTTP summary retry of explicit demo meetings. "
                              "Requires non-default MEETTRACE_DATABASE_PATH and MEETTRACE_STORAGE_PATH.")
+    parser.add_argument("--model-services", action="store_true", default=None,
+                        help="Enable the selected real transcription services and durable isolated model worker. "
+                             "Requires local model assets and pinned dependencies; combine with --summary-services for real summaries.")
+    parser.add_argument("--summary-services", action="store_true", default=None,
+                        help="Enable real summaries from explicitly configured endpoint/model and server-only API key. "
+                             "Works independently for summary retry; provider calls occur only for requested processing.")
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     try:
         settings = RuntimeSettings.from_environment()
+        from meettrace_backend.processing.config import ModelServiceConfig
+        from meettrace_backend.summary.config import SummaryServiceConfig
+        model_config = ModelServiceConfig.from_environment(enabled=args.model_services)
+        summary_config = SummaryServiceConfig.from_environment(enabled=args.summary_services)
         services = None
         if args.demo_services:
+            if model_config.enabled or summary_config.enabled:
+                raise StartupConfigurationError('--demo-services cannot be combined with real model processing.')
             # Same refusal as the demo CLI: mock services never attach to production storage.
             if set(settings.persistence_paths()) & set(RuntimeSettings().persistence_paths()):
                 raise StartupConfigurationError("--demo-services requires separate demo database and storage paths.")
             from meettrace_backend.pipeline.demo import mock_services
             services = mock_services()
             print("MeetTrace: MOCK summary services attached for explicit demo meetings.", file=sys.stderr)
-        app = create_app(settings, summary_services=services)
+        app = create_app(settings, summary_services=services, model_config=model_config, summary_config=summary_config)
     except StartupConfigurationError as exc:
         print(f"MeetTrace startup failed: {exc}", file=sys.stderr)
         return 1

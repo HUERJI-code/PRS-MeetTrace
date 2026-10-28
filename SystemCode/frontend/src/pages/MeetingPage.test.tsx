@@ -22,6 +22,8 @@ function server(statuses: ProcessingStatus[], { ready = true, detail = true } = 
     '/status': () => json(statuses[Math.min(k++, statuses.length - 1)]),
     '/transcript': () => json(transcript('m1')),
     '/summary': () => json(summary('m1')),
+    '/export': () => json({ ...V, meeting_id: 'm1', format: 'txt', transcript_revision: 3,
+      summary_revision: null, download_url: '/api/v1/meetings/m1/exports/readable-v1-txt-t3' }),
     '/meetings/m1': () => (detail
       ? json({ ...V, audio: audio('m1'), processing: statuses[0], transcript: null, summary: null })
       : json({ code: 'result_not_ready', message: 'not ready' }, { status: 409 })),
@@ -96,12 +98,12 @@ describe('MeetingPage', () => {
     expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/transcript'))).toHaveLength(1);
   });
 
-  it('shows the completed summary with source links', async () => {
+  it('shows the completed summary with text playback', async () => {
     const fetchMock = server([status('m1', { stage: 'done', status: 'completed', summary_status: 'completed',
                                              transcript_revision: 1, summary_revision: 1 })]);
     renderPage();
     expect(await screen.findByText('Cut the remote control cost.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /source at 0:09/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cut the remote control cost.' })).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/summary'))).toHaveLength(1);
   });
 
@@ -142,12 +144,18 @@ describe('MeetingPage', () => {
   });
 
   it('offers export of the revisions on screen', async () => {
-    server([status('m1', { stage: 'summary', status: 'partial_success', summary_status: 'failed', transcript_revision: 3 })]);
+    const fetchMock = server([status('m1', { stage: 'summary', status: 'partial_success', summary_status: 'failed', transcript_revision: 3 })]);
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Export' })).toBeInTheDocument();
-    expect(screen.getByText('Transcript revision 3')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Include summary/ })).toBeDisabled();
-    expect(screen.getByText(/could not be generated/, { selector: '.check .subtle' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Include summary/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Transcript only.*could not be generated/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    await vi.waitFor(() => expect(download).toHaveBeenCalledOnce());
+    const [url] = fetchMock.mock.calls.find(([value]) => String(value).includes('/export?'))!;
+    expect(Object.fromEntries(new URL(String(url), 'http://x').searchParams)).toEqual({
+      format: 'txt', transcript_revision: '3',
+    });
   });
 
   it('jumps to the export card from the header', async () => {

@@ -1,5 +1,13 @@
 # MeetTrace 实施计划
 
+## 当前发布与剩余验收（2026-10-28）
+
+A 已发布[固定公开 Hugging Face 推理包](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)，默认路径为 `Dataset/bundles/medium-hf-v1`，由 `SystemCode/config/inference-release.json` 固定 commit、manifest 字节数与 SHA。匿名完整冷下载、资产校验、有效缓存离线复用和短音频 GPU ASR/CTC 已通过；获取规则见[推理说明](../SystemCode/models/inference/README.md)。模型大文件、实验代码和凭据不进入 GitHub。
+
+2026-10-28 当前交付状态：显式 `--model-services` 已接入真实 TCN VAD、冻结 medium/v5 整段 ASR/全局 CTC 与 B speaker/词级合并；独立 `--summary-services` 已接入真实摘要和重试。OpenAI `gpt-6-luna` / reasoning `none` 已通过多个短样本功能验证。普通启动仍仅准备音频并停 queued/vad。完整会议摘要语义、广泛定量质量评价和跨环境交接仍待验收；本地 turn/segment 候选不在本次发布范围。
+
+A 统筹干净克隆和目标设备完整流程验收；B 负责说话人/界面/用户指南，C 负责 VAD/摘要。B/C 资产交接和三人的冻结系统最终评价仍须完成。当前不写最终报告。以下旧日期记录只说明历史边界。
+
 以下分步验收保留当时边界；B/C 独立模块现已交付。A 未发布的本地 turn/segment 候选只有有限组件验证，真实链与 HTTP 集成仍待验收。 参见[处理路线、调用前提与验证边界](A_PROCESSING_ROUTES.md)。
 
 当前起点为 2026-10-14 的仓库与 CI 基础。分工保持 A Whisper、B ECAPA-TDNN、C VAD。各阶段完成标准比日期更重要，尚未冻结的数据与接口先补齐。

@@ -6,17 +6,16 @@ import { FORMATS, exportErrorMessage, startDownload, type ExportFormat } from '.
 import { Banner, Button, Card } from '../ui';
 
 /**
- * Downloads exactly the revisions on screen. The summary can be included only while it is the
- * current completed one; otherwise the export holds the transcript alone, never an older summary.
+ * Downloads the dialogue and complete current summary for the revisions on screen.
+ * Without a current completed summary, the download holds the transcript alone.
  */
 export default function ExportCard({ meetingId, transcriptRevision, summaryRevision, summaryNote }: {
   meetingId: string; transcriptRevision: number; summaryRevision: number | null; summaryNote: string;
 }) {
   const [format, setFormat] = useState<ExportFormat>('txt');
-  const [withSummary, setWithSummary] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const includeSummary = withSummary && summaryRevision !== null;
+  const includeSummary = summaryRevision !== null;
 
   const download = async () => {
     setBusy(true);
@@ -25,6 +24,10 @@ export default function ExportCard({ meetingId, transcriptRevision, summaryRevis
       const result = await api.exportMeeting(meetingId, {
         format, transcript_revision: transcriptRevision, summary_revision: includeSummary ? summaryRevision : null,
       });
+      if (!/\/exports\/readable-v1-(txt|json)-t[1-9][0-9]*(?:-s[1-9][0-9]*)?$/.test(result.download_url)) {
+        setError('Restart the backend to use the simplified download format.');
+        return;
+      }
       startDownload(result.download_url);
     } catch (raw) {
       setError(exportErrorMessage(asApiError(raw)));
@@ -45,21 +48,11 @@ export default function ExportCard({ meetingId, transcriptRevision, summaryRevis
           ))}
         </div>
         <p className="subtle">{FORMATS.find((option) => option.value === format)!.hint}</p>
-        <label className={`check${summaryRevision === null ? ' disabled' : ''}`}>
-          <input type="checkbox" checked={includeSummary} disabled={summaryRevision === null}
-                 onChange={(event) => setWithSummary(event.target.checked)} />
-          <span>
-            Include summary
-            {summaryRevision === null && <span className="subtle"> · {summaryNote}</span>}
-          </span>
-        </label>
+        <p className="subtle">{includeSummary ? 'Includes the complete current summary.' : `Transcript only · ${summaryNote}`}</p>
         <Button variant="primary" icon={Download} disabled={busy} onClick={download}>
           {busy ? 'Preparing…' : 'Download'}
         </Button>
         {error && <Banner tone="danger">{error}</Banner>}
-        <p className="subtle mono">
-          Transcript revision {transcriptRevision}{includeSummary ? ` · summary revision ${summaryRevision}` : ''}
-        </p>
       </div>
     </Card>
   );

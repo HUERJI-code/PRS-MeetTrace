@@ -1,4 +1,71 @@
-# 共用后端：内部编排与显式模拟（第7步）
+# 共用后端：音频准备、显式模型处理与持久化
+
+## 2026-10-28 当前 HTTP 集成边界
+
+普通 `run.py` 仍只准备真实音频，成功停在 `queued/vad`，不导入或加载模型。显式模型模式将冻结 medium/v5 整段 ASR + Robust 全局 CTC、C 的真实 TCN VAD 及 B 的 ECAPA speaker/词级合并装配到同一 FastAPI；不选用本地 turn/segment 候选，不改变模型、门槛、聚类参数或精度。
+
+2026-10-28 已通过本机真实 GPU/HTTP 有限功能验收：60秒语音、2秒静音及完整 ES2011a（1113.845375秒）；JSON/TXT导出200、原音频Range206、未配置摘要retry409，运行中ASR取消与排队取消均正确结束。完整会议在ASR checkpoint保存后于alignment阶段停服，重启复用完全相同的checkpoint，仅发布转写revision1；结束后无活跃queue/worker或GPU lease。完整会议的Recognition words与对齐words均与冻结整段对照完全一致。详细receipt仅保留本地；真实摘要已另行完成多个短样本功能验证；这些不构成新的质量 benchmark、完整会议摘要质量或跨平台验收。
+
+HealthResponse 和 OpenAPI 集合版本为 **1.2.0**；既有结果/配置保持 **1.0.0**。`processing_ready` 为严格布尔值，表示数据库、音频及转写模型 worker 就绪；不承诺摘要可用。`capabilities.summary` 单独报告，模型模式未配置摘要服务时为 `not_ready`（默认未启用模型时仍为 `not_implemented`），HTTP 摘要重试返回 `409 result_not_ready`。模型转写成功后保存可查询/导出的结果，状态为 `partial_success/summary`、`summary_status=failed`，current summary 保持 null；静音也不会在未配置服务时伪造空摘要。
+
+模型任务由 SQLite 持久队列领取，单个数据库至多一个活跃模型 worker；token、PID 与进程创建标识防止重复处理和 PID 重用。模型执行期间不持有数据库写事务。子进程拥有阶段 checkpoint 与完整转写 bundle 的发布权；关停前终止并等待子进程，之后才释放队列所有权。未发布转写的关停任务使用原 request key 恢复已验证阶段；已发布转写不会通过 full 重跑增加 revision。硬超时和用户取消是终止状态，失败不自动重试。
+
+`POST /api/v1/meetings/{meeting_id}/cancel` 可取消排队/运行中的模型任务（含其摘要阶段），也可取消显式真实摘要 retry。
+返回 `202 AcceptedResponse` 只说明请求已登记；通过 status 继续查询。只有 worker 确认结束后才发布取消终态；
+若已发布转写，则保留可读取/导出的结果，并以 `partial_success/summary`、`summary_status=failed` 报告摘要取消。
+终态任务或当前没有可取消模型/真实摘要 retry 返回 `409`；会议不存在返回 `404`。接口细节见[公共契约](../../Miscellaneous/API_CONTRACT.md)。
+
+失败继续使用既有 processing_failed/summary_failed；`error.details.reason` 区分 processing_cancelled、processing_timeout、processing_interrupted、summary_interrupted、summary_failed 与 summary_not_configured，不扩充1.0.0枚举。摘要未配置使用 summary_not_configured。默认部署模型包改为 `Dataset/bundles/medium-hf-v1`；它从相同已选资产重新导出，ASR权重和v5/CTC算法不变，旧包保留不覆盖。执行源兼容指纹与派生 alignment 版本随本次集成更新；旧包不能绕过该检查直接加载。
+
+模型模式需要已校验的 A 模型包、另行交付的 TCN 权重及 speaker snapshot/微调权重，并安装[inference运行依赖](../models/inference/README.md)及[speaker运行依赖](../models/speaker/requirements-runtime.txt)；普通 backend requirements 不包含这些可选模型依赖。显式模型模式在 A 包目录不存在时于后台从固定公开 Hugging Face commit 下载约4.3 GB，并核验白名单、字节数及 SHA 后原子发布；已有有效包离线优先，坏包失败且不覆盖。普通启动及 health 请求不下载；B/C 资产不自动获取，不训练或切换候选。首次可先运行 `--model-services` 等待准备，再用下列离线命令检查；准备中 health 为 not_ready。来源 pin 与失败处理见[inference说明](../models/inference/README.md)。更新代码后须重启后端。A 包已[公开发布](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)，固定 revision `d287824cdc743418f36a47d96e4025202950f644`，由 `SystemCode/config/inference-release.json` 锁定；已核验远端文件，并验证匿名完整冷下载和随后离线本地命中。短音频真实GPU ASR+CTC已通过，模型/策略hash未变；有限功能验证不代表准确率提升。须取得包含自动下载实现与固定发布配置的代码版本，旧 checkout 未必支持。已有包的检查与启动：
+
+```powershell
+.venv/Scripts/python.exe SystemCode/models/inference/run.py validate --bundle Dataset/bundles/medium-hf-v1
+.venv/Scripts/python.exe SystemCode/models/inference/run.py preflight --bundle Dataset/bundles/medium-hf-v1
+.venv/Scripts/python.exe SystemCode/backend/run.py --model-services
+```
+
+`MEETTRACE_MODEL_SERVICES=true` 也可显式开启；`--demo-services` 不能与模型模式同时使用。`MEETTRACE_MODEL_TIMEOUT_SECONDS` 默认1800秒，必须为有限正数且最多21600秒；父进程硬超时覆盖worker初始化、等待GPU lease和推理。`MEETTRACE_MODEL_BUNDLE_PATH`、`MEETTRACE_VAD_MODEL_PATH`、`MEETTRACE_SPEAKER_REPOSITORY` 可指定本地资产位置，相对路径锚仓库根；`MEETTRACE_GPU_LEASE_DIRECTORY` 必须是共享绝对路径。修改资产位置不改变冻结校验身份。
+
+显式模型线程先在后台准备缺失的 A 包（`preparing_model_bundle`），随后做轻量 metadata 检查，再在有界子进程中进行完整资产/CPU tensor校验、TCN构建和CUDA依赖探测；通过后才报告 processing_ready=true。探针不证明所有实际输入都满足CTC预算或GPU内存；首次实际模型加载仍严格校验。探针失败时HTTP基础服务保留，模型能力为not_ready、任务不执行；修复资产/环境后重启。GPU lease忙时等待消耗同一期限，不启动另一个竞争加载。独立CLI与跨部署调用必须使用相同共享目录。
+
+完整且可确认归属的 worker lease 在进程退出后按 PID/创建标识、token 和文件身份清理。硬杀可能发生在 lease 文件写完之前；空、截断或无法确认归属的锁不会被自动删除，模型能力报告 not_ready，保留现场供操作员核查所有部署已无活跃 owner 后精确处理，再重启服务。正常外部 CLI 的锁也不会被本服务抢占。
+
+## 显式真实摘要（与语音模型独立）
+
+`--summary-services` 或 `MEETTRACE_SUMMARY_SERVICES=true` 显式启用 C 的真实 grounded summary。
+只开此模式可通过原有 `POST /api/v1/meetings/{meeting_id}/summary/retry` 为已有真实转写生成摘要，不加载 VAD/ASR/CTC/speaker；
+同时开 `--model-services --summary-services` 才为新上传录音继续生成真实摘要。默认两项均关闭，不能与 `--demo-services` 混用。
+retry 请求体仍为确切当前 `transcript_revision`；未配置/未就绪409，冲突或重复活跃请求409。
+
+启用时显式设置 `MEETTRACE_SUMMARY_ENDPOINT`、`MEETTRACE_SUMMARY_MODEL`，并在受信服务器环境/安全会话注入 `MEETTRACE_SUMMARY_API_KEY`。
+不把 key 写入文件、CLI 参数、数据库、前端或日志；不自动读取 `.env`。
+OpenAI 首轮配置示例（代码没有 endpoint/model 默认值）：
+
+```powershell
+$env:MEETTRACE_SUMMARY_ENDPOINT='https://api.openai.com/v1/chat/completions'
+$env:MEETTRACE_SUMMARY_MODEL='gpt-6-luna'
+$env:MEETTRACE_SUMMARY_REASONING_EFFORT='none'
+$env:MEETTRACE_SUMMARY_ATTEMPTS='1'
+.venv/Scripts/python.exe SystemCode/backend/run.py --summary-services
+```
+
+`reasoning_effort` 只在显式配置时发送并进入版本身份；默认不发送，保留原 C provider 请求/identity。
+默认摘要预算为120秒、每块2次、每次2500总生成 tokens、每块12000 UTF-8 bytes、最多32块；
+可配置边界和 `budget_manifest()` 见[摘要说明](meettrace_backend/summary/README.md#显式-http-装配与预算)。
+2500包含 reasoning；120秒及默认最多64次请求是工程限制，不是实际费用保证。重试可能重复计费。
+
+`capabilities.summary=ready` 只说明本地配置/credential和独立 worker 可用，**不表示 provider 已连通或摘要质量通过**；启动不会发起外部请求。
+同一数据库的 full 与 retry 共用 `summary_calls` gate；等待也消耗摘要期限，完整任务同时受剩余模型 job deadline 限制。
+摘要 worker 可被取消/硬终止；退出确认后才发布失败/释放所有权。转写先原子发布；摘要失败、取消、关停或崩溃保留转写，
+不自动重放收费调用，需新的显式 retry。重启即使未开启真实摘要或模型模式，也运行被动恢复：仅在确认原 owner/child 已退出后，
+将中断摘要收敛到 `partial_success/summary`、`summary_status=failed`：独立摘要 retry 使用 `summary_interrupted`，
+full 模型 worker 在摘要阶段崩溃使用 `processing_interrupted`；已请求取消的任务使用 `processing_cancelled`。
+并清理确已死亡的调用 owner；被动恢复不创建处理任务、不启动模型或 provider 请求。
+本机已通过用户 PyCharm 运行环境注入的凭据完成有限真实摘要请求，agent不读取或记录凭据值。
+105.2秒样本使用一块转写、一次尝试、2500 tokens和120秒预算成功返回5条要点，引用覆盖完整；仍有2处轻微语义过强，不能据此宣称全部结论语义通过、完整会议或benchmark质量达标。
+
+本节为当前状态；下文第3–9步及“未接模型/摘要”的段落记录各阶段历史边界。
 
 A/B/C 独立模型服务已交付，普通 HTTP 仍停 queued/vad。A turn/segment 候选代码未发布，仅在现有本地实现工作区写 Dataset，不接 DB/HTTP。 参见[处理路线、调用前提与验证边界](../../Miscellaneous/A_PROCESSING_ROUTES.md)。
 
@@ -171,4 +238,4 @@ python SystemCode/backend/run.py --port 8000 --demo-services
 
 ## HTTP 导出
 
-`GET /api/v1/meetings/{meeting_id}/export` 校验所请求的是当前转写（及当前已完成摘要）并返回 `ExportResult`；`download_url` 指向 `/exports/{export_id}`。转换器在 `meettrace_backend/exports/`（C 负责的导出内容，A 的路由只做参数与错误映射）：`select_export` 选择版本，`load_export` 从结果历史读取指定版本、`validate_export` 配对检查后渲染 JSON `ExportDocument` 或 UTF-8 文本。export_id 只由格式和版本组成，历史只增不改，所以链接不可变且不需要导出文件或迁移。完整参数、错误与文本内容见[接口契约](../../Miscellaneous/API_CONTRACT.md)末节。
+`GET /api/v1/meetings/{meeting_id}/export` 校验所请求的是当前转写（及当前已完成摘要）并返回 `ExportResult`；`download_url` 指向 `/exports/{export_id}`。转换器在 `meettrace_backend/exports/`（C 负责的导出内容，A 的路由只做参数与错误映射）：`select_export` 选择版本，`load_export` 从结果历史读取指定版本、`validate_export` 配对检查后渲染 JSON `ExportDocument` 或 UTF-8 文本。新导出链接以 `readable-v1-` 标记内容布局版本，再包含格式及结果版本；TXT/JSON 只含说话人发言和完整选定摘要，不含时间、ID、来源、模型或版本元数据，demo 仍明确注明 MOCK DATA。旧无前缀链接继续使用原始渲染以保留历史字节。在线结果和内部 ExportDocument 校验保持完整，19 个公共 schema/config/样例不变；新内容结构仅由下载路由的内部 OpenAPI 描述。历史只增不改，链接不可变且不需要导出文件或迁移。完整参数、错误与文本内容见[接口契约](../../Miscellaneous/API_CONTRACT.md)末节。

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/client';
 import type { TranscriptResult } from '../api/contracts';
-import { audio, segment, transcript } from '../test/fixtures';
+import { audio, segment, summary, transcript } from '../test/fixtures';
 import TranscriptPanel from './TranscriptPanel';
 
 let play: ReturnType<typeof vi.fn>;
@@ -31,6 +31,72 @@ const row = (text: string) => screen.getByText(text).closest('li')!;
 const seg = (text: string) => screen.getByText(text).closest('.seg')!;
 
 describe('TranscriptPanel', () => {
+  it('focuses the first display slice of a cited source after clearing a hiding filter', async () => {
+    const scroll = vi.fn();
+    const oldScroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      const value = transcript('m1', { segments: [
+        segment('a', 12, 18, 'First sentence. Second sentence!'),
+        segment('b', 20, 23, 'Another speaker', { speaker_id: 'spk-2' }),
+      ] });
+      const result = summary('m1', { key_points: [{ item_id: 'kp', text: 'Read source', source_segment_ids: ['a'] }],
+        decisions: [], action_items: [] });
+      render(<TranscriptPanel load={{ state: 'ready', value }} record={audio('m1')} onRetry={vi.fn()}
+        summary={{ state: 'ready', load: { state: 'ready', value: result }, onReload: vi.fn(), onRetry: vi.fn() }} />);
+      await userEvent.click(within(screen.getByRole('group', { name: 'Filter by speaker' }))
+        .getByRole('button', { name: /Speaker 2/ }));
+      expect(screen.queryByText('First sentence.')).not.toBeInTheDocument();
+      await userEvent.click(screen.getByText('Read source'));
+      const first = seg('First sentence.');
+      expect(first).toHaveClass('focused');
+      expect(seg('Second sentence!')).toHaveClass('focused');
+      expect(scroll.mock.instances).toContain(first);
+      expect(scroll.mock.instances).not.toContain(seg('Second sentence!'));
+      expect(document.querySelector('audio')!.currentTime).toBe(12);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = oldScroll;
+    }
+  });
+
+  it('shows separate reading passages within one turn while preserving source playback and timing', async () => {
+    renderPanel(transcript('m1', { segments: [
+      segment('a', 12.34, 19.67, 'First sentence. Second sentence!', { needs_review: true }),
+      segment('b', null, null, 'No alignment. Still the same source.'),
+    ] }));
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]!.querySelectorAll('.transcript-passage')).toHaveLength(4);
+    const first = seg('First sentence.');
+    const second = seg('Second sentence!');
+    expect(first).toHaveAttribute('data-segment-id', 'a');
+    expect(second).toHaveAttribute('data-segment-id', 'a');
+    expect(first.getAttribute('title')).toBe(second.getAttribute('title'));
+    expect(second).toHaveAttribute('title', expect.stringContaining('0:12.34–0:19.67'));
+    await userEvent.click(second);
+    expect(document.querySelector('audio')!.currentTime).toBe(12.34);
+    expect(first).toHaveClass('active');
+    expect(second).toHaveClass('active');
+    fireEvent.keyDown(second, { key: 'Enter' });
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(seg('Still the same source.')).not.toHaveAttribute('tabindex');
+    expect(seg('Still the same source.')).toHaveAttribute('title', expect.stringContaining('No timing available'));
+  });
+
+  it('describes each segment with its own precise timing and preserves review reasons', () => {
+    renderPanel(transcript('m1', { segments: [
+      segment('a', 12.34, 15.67, 'First phrase', { overlap: true }),
+      segment('b', 59.999, 3600.125, 'Later phrase', { overlap: true, needs_review: true }),
+      segment('c', null, null, 'Unaligned phrase'),
+    ] }));
+    expect(row('First phrase')).toBe(row('Later phrase'));
+    expect(seg('First phrase')).toHaveAttribute('title', '0:12.34–0:15.67 Several people speak at the same time here.');
+    expect(seg('First phrase')).toHaveAccessibleDescription('0:12.34–0:15.67 Several people speak at the same time here.');
+    expect(seg('Later phrase')).toHaveAttribute('title', expect.stringContaining('1:00.00–1:00:00.13'));
+    expect(seg('Unaligned phrase')).toHaveAttribute('title', expect.stringContaining('No timing available'));
+    expect(seg('Unaligned phrase')).toHaveAccessibleDescription(expect.stringContaining('No timing available'));
+    expect(seg('Unaligned phrase')).not.toHaveAttribute('tabindex');
+  });
+
   it('groups consecutive segments of a speaker into one turn with whole-turn markers in the header', () => {
     renderPanel();
     expect(rows()).toHaveLength(4);

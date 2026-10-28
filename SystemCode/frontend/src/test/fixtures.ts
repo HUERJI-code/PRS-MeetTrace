@@ -14,10 +14,10 @@ export function item(n: number, patch: Partial<ProcessingStatus> = {}): MeetingL
   return { ...V, meeting_id: `m${n}`, title: `Meeting ${n}`, processing: status(`m${n}`, patch) };
 }
 
-/** Health 1.1.0 freezes processing_ready=false; `true` models a future contract once models are connected. */
-export function health(ready: boolean): Omit<HealthResponse, 'processing_ready'> & { processing_ready: boolean } {
+/** Health 1.2.0 reports transcription readiness separately from summary availability. */
+export function health(ready: boolean): HealthResponse {
   const cap = { state: 'ready' as const, detail: 'ok' };
-  return { contract_version: '1.1.0', result_schema_version: '1.1.0', service: 'MeetTrace', status: 'ok',
+  return { contract_version: '1.2.0', result_schema_version: '1.2.0', service: 'MeetTrace', status: 'ok',
            backend: 'ready', processing_ready: ready,
            capabilities: { database: cap, audio: cap, vad: cap, asr: cap, speaker: cap, summary: cap } };
 }

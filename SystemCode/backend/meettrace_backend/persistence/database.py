@@ -5,7 +5,7 @@ import sqlite3
 import re
 import threading
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 5
 
 class PersistenceError(RuntimeError):
     pass
@@ -46,6 +46,15 @@ MIGRATIONS = {1:(
     "CREATE TABLE pipeline_jobs (job_id TEXT PRIMARY KEY, meeting_id TEXT NOT NULL REFERENCES meetings(meeting_id), request_key TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('full','summary')), state TEXT NOT NULL CHECK(state IN ('processing','paused','failed','completed')), token TEXT, owner_pid INTEGER, owner_stamp TEXT, input_hash TEXT NOT NULL, versions_json TEXT NOT NULL, expected_transcript INTEGER, expected_summary INTEGER, target_revision INTEGER NOT NULL, stage TEXT NOT NULL, UNIQUE(meeting_id,request_key,mode))",
     "CREATE UNIQUE INDEX one_pipeline_owner ON pipeline_jobs(meeting_id) WHERE state='processing'",
     "CREATE TABLE pipeline_checkpoints (job_id TEXT NOT NULL REFERENCES pipeline_jobs(job_id), stage TEXT NOT NULL, payload_json TEXT NOT NULL, PRIMARY KEY(job_id,stage))",
+),4:(
+    "CREATE TABLE model_queue (meeting_id TEXT PRIMARY KEY REFERENCES meetings(meeting_id), request_key TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('queued','running','completed','failed','cancelled')), token TEXT, owner_pid INTEGER, owner_stamp TEXT, child_pid INTEGER, child_stamp TEXT, launch_allowed INTEGER NOT NULL DEFAULT 0 CHECK(launch_allowed IN (0,1)), cancel_requested INTEGER NOT NULL DEFAULT 0 CHECK(cancel_requested IN (0,1)))",
+    "CREATE UNIQUE INDEX one_model_worker ON model_queue(state) WHERE state='running'",
+    "CREATE TABLE model_workers (token TEXT PRIMARY KEY, pid INTEGER, stamp TEXT, owner_pid INTEGER NOT NULL, owner_stamp TEXT NOT NULL, started_unix REAL NOT NULL, launch_allowed INTEGER NOT NULL DEFAULT 0 CHECK(launch_allowed IN (0,1)))",
+    "CREATE TABLE model_gpu_leases (queue_token TEXT PRIMARY KEY REFERENCES model_workers(token), pid INTEGER NOT NULL, stamp TEXT NOT NULL, lease_token TEXT NOT NULL, device INTEGER NOT NULL, inode INTEGER NOT NULL)",
+),5:(
+    "CREATE TABLE summary_tasks (task_id TEXT PRIMARY KEY, meeting_id TEXT NOT NULL REFERENCES meetings(meeting_id), job_id TEXT UNIQUE REFERENCES pipeline_jobs(job_id), token TEXT, state TEXT NOT NULL CHECK(state IN ('starting','running','completed','failed','cancelled')), owner_pid INTEGER NOT NULL, owner_stamp TEXT NOT NULL, child_pid INTEGER, child_stamp TEXT, launch_allowed INTEGER NOT NULL DEFAULT 0 CHECK(launch_allowed IN (0,1)), cancel_requested INTEGER NOT NULL DEFAULT 0 CHECK(cancel_requested IN (0,1)), slot INTEGER NOT NULL DEFAULT 1 CHECK(slot=1))",
+    "CREATE UNIQUE INDEX one_summary_retry ON summary_tasks(slot) WHERE state IN ('starting','running')",
+    "CREATE TABLE summary_calls (slot INTEGER PRIMARY KEY CHECK(slot=1), token TEXT NOT NULL, meeting_id TEXT NOT NULL REFERENCES meetings(meeting_id), owner_pid INTEGER NOT NULL, owner_stamp TEXT NOT NULL)",
 )}
 
 class Database:

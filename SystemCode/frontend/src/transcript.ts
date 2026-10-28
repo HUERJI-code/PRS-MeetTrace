@@ -83,8 +83,78 @@ export function visibleSegments(segments: Segment[], filter: TranscriptFilter): 
     && (!filter.reviewOnly || needsAttention(segment)));
 }
 
-/** Consecutive segments of one speaker, shown as a single paragraph. */
+/** Consecutive segments of one speaker; reading paragraphs are a separate display concern. */
 export type Turn = { key: string; segments: Segment[] };
+
+/** A display slice retains its complete source segment, including its original timing. */
+export type ReadingSlice = { segment: Segment; text: string };
+
+const READING_LIMIT = 240;
+const ABBREVIATION = /(?:\b(?:mr|mrs|ms|dr|prof|sr|jr|vs|etc|e\.g|i\.e)|\b[A-Z]|(?:\b[A-Za-z]\.)+[A-Za-z])\.$/i;
+
+function endsSentence(text: string): boolean {
+  const end = text.trimEnd().replace(/["'”’)}\]]+$/, '');
+  return /[!?]$/.test(end) || (end.endsWith('.') && !ABBREVIATION.test(end));
+}
+
+/**
+ * Readable short passages, not inferred linguistic sentences or new alignment units. Existing
+ * punctuation takes precedence; unpunctuated speech is bounded by length and available timing.
+ * Splitting within a source segment never estimates a sub-slice playback time.
+ */
+export function readingParagraphs(segments: Segment[]): ReadingSlice[][] {
+  // Whitespace stays attached to its source token, so concatenating slices recovers exact text.
+  const atoms = segments.flatMap((segment) =>
+    (segment.text.match(/\S+\s*|\s+/g) ?? ['']).map((text) => ({ segment, text })));
+  const paragraphs: ReadingSlice[][] = [];
+  const opening = /^(?:So|But|And|The|Um|Uh|We|We'll|I'd|It|This|That|Now|However)$/;
+  const dangling = /\b(?:a|an|the|and|or|but|because|of|to|for|with|in|on|at|from|by|if|as|that|our|their|some|other|um|uh|er|ah)$/i;
+  let begin = 0;
+  while (begin < atoms.length) {
+    let length = 0;
+    let natural = -1;
+    let safe = -1;
+    let firstTime: number | null = null;
+    let end = begin;
+    for (; end < atoms.length; end += 1) {
+      const atom = atoms[end]!;
+      const prior = atoms[end - 1];
+      const sourceStart = end === begin || prior?.segment !== atom.segment;
+      const timed = isTimed(atom.segment);
+      const previousWord = prior?.text.trim() ?? '';
+      const word = atom.text.trim();
+      if (end > begin) {
+        if (endsSentence(previousWord)) break;
+        // Only explicit discourse starters, never arbitrary capitals such as I, iPod or L.E.D.
+        if (length >= 80 && opening.test(word) && !dangling.test(previousWord)) natural = end;
+        if (length >= 160 && !dangling.test(previousWord)) safe = end;
+        const pause = sourceStart && prior && prior.segment !== atom.segment
+          && isTimed(prior.segment) && isTimed(atom.segment) && atom.segment.start_sec - prior.segment.end_sec >= 1.5;
+        const duration = sourceStart && isTimed(atom.segment) && firstTime !== null && atom.segment.end_sec - firstTime >= 18;
+        if (length >= 60 && (pause || duration)) {
+          // A timed boundary can fall inside an unfinished phrase; prefer an earlier natural opening.
+          end = natural > begin ? natural : !dangling.test(previousWord) ? end : safe > begin ? safe : end;
+          break;
+        }
+        if (length + atom.text.length > READING_LIMIT) {
+          end = natural > begin ? natural : safe > begin ? safe : end;
+          break;
+        }
+      }
+      if (timed && firstTime === null) firstTime = atom.segment.start_sec;
+      length += atom.text.length + (sourceStart && end > begin ? 1 : 0);
+    }
+    const paragraph: ReadingSlice[] = [];
+    for (const atom of atoms.slice(begin, end)) {
+      const last = paragraph[paragraph.length - 1];
+      if (last?.segment === atom.segment) last.text += atom.text;
+      else paragraph.push({ ...atom });
+    }
+    paragraphs.push(paragraph);
+    begin = end;
+  }
+  return paragraphs;
+}
 
 /**
  * Groups visible segments into speaker turns. Segments join a turn only when they are also adjacent

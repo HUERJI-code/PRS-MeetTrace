@@ -1,27 +1,30 @@
 # A 处理路线与运行交接
 
-更新：2026-10-25。本文是使用与集成说明，不是实验报告或最终报告。
+更新：2026-10-28。本文是使用与集成说明，不是实验报告或最终报告。
+
+当前补充：冻结整段 ASR/全局 CTC 路线已可通过 `SystemCode/backend/run.py --model-services` 显式接入本地HTTP，使用真实TCN VAD和B speaker/词级合并；普通启动仍只准备音频，摘要未配置。本机真实GPU有限功能验收已覆盖完整ES2011a（1113.845375秒）、60秒语音、2秒静音、导出/Range、运行中及排队取消、ASR checkpoint保存后停服/重启恢复。完整会议的识别words和对齐words与冻结整段对照完全一致，恢复只发布revision1，结束后无活跃queue/worker或lease；详细receipt仅保留本地。真实摘要已另行完成多短样本功能验证；这些不构成质量 benchmark、完整会议摘要质量或跨平台验收。A本地turn/segment候选的代码、路线与验证边界未变；下文2026-10-25候选记录保留为历史。
 
 ## 当前默认与本地候选
 
 | 路线 | 入口与行为 | 输出/边界 |
 | --- | --- | --- |
 | 已发布默认/对照 | `SystemCode/models/inference/run.py`：整段音频按 30 秒外窗 ASR，再做 Robust-Libri 全局 CTC | Recognition、WordTimeline 和诊断；CLI 不自动调用 B/C、数据库或摘要 |
-| 原内部 Pipeline | `vad → asr → alignment → speaker → transcript → summary` | B 用 WordTimeline 做词级归属与合并；需显式装配真实服务 |
+| 显式 HTTP 模型 Pipeline | `SystemCode/backend/run.py --model-services`：`vad → asr → alignment → speaker → transcript` | B 用 WordTimeline 做词级归属与合并；持久队列/可终止worker；未配置摘要时保留转写并报告partial_success |
 | A 本地 turn/segment 候选 | `SystemCode/backend/run_turns.py`：预测语音/说话人驱动裁片，A 直接构建既有 TranscriptResult | 仅写 ignored Dataset；不生成 WordTimeline、不调用 B word merge、不写 DB/current_results |
 | 普通 HTTP | 上传后真实解码/标准化 | 仍停 `queued/vad`，`processing_ready=false` |
 
-**候选代码仅在 A 现有本地实现工作区/本地分支 `codex/a-turn-segment-adapter` 中存在，没有远程实现分支。**本次仅发布 Markdown。普通 GitHub 克隆不包含 `run_turns.py`、`turns` 的六个 Python 文件或 `test_a_turn_adapter.py`，无法直接运行候选命令。[turns README](../SystemCode/backend/meettrace_backend/turns/README.md) 是本地实现交接，不表示运行代码已发布。
+**候选代码仅在 A 现有本地实现工作区/本地分支 `codex/a-turn-segment-adapter` 中存在，没有远程实现分支。**本地候选 Python 实现及专属测试不在本次发布范围。普通 GitHub 克隆不包含 `run_turns.py`、`turns` 的 Python 实现或 `test_a_turn_adapter.py`，无法直接运行候选命令。[turns README](../SystemCode/backend/meettrace_backend/turns/README.md) 是本地实现交接，不表示运行代码已发布。
 
-两条 A 路线使用同一 Whisper medium full/update 252、冻结 v5 有限解码控制和 `Dataset/bundles/medium-default-v2`，权重 SHA256 为 `e0596a7b6a1f4271eb4faf40032faf31e5e80407a3ed39a1986096176352b6e4`。候选未切换默认模型或修改 B/C 接口；旧整段/CTC 流保留作对照，旧 small 资料保持历史身份。默认环境与包说明见[推理 README](../SystemCode/models/inference/README.md)。
+两条 A 路线使用同一 Whisper medium full/update 252、冻结 v5 有限解码控制，权重 SHA256 为 `e0596a7b6a1f4271eb4faf40032faf31e5e80407a3ed39a1986096176352b6e4`。当前整段 CLI/HTTP 默认使用 `Dataset/bundles/medium-hf-v1`，固定公开来源及自动获取规则见[推理说明](../SystemCode/models/inference/README.md)；旧包保留用于对应历史版本，不能绕过源兼容检查。下文候选命令的旧v2包对应其原本地实现/执行源，不代表候选被本次HTTP接线或重新验收。候选未切换默认模型或修改 B/C 接口，旧 small 资料保持历史身份。默认环境与包说明见[推理 README](../SystemCode/models/inference/README.md)。
 
 ## 调用与资产前提
 
-先准备已有冻结推理环境、medium v2 包和合规 **16 kHz mono PCM16 WAV**；独立 CLI 不替代上传音频准备。选定 medium/Robust 权重与完整 bundle 均不随 Git 获取。A 可单独共享已验证 bundle，接收方仍须 validate/preflight；`export` 只在具备 A 本地选定权重及其训练/选择 provenance 文件时可用，不能在普通克隆上凭空生成模型包。已发布默认入口在具有相应本地资产的工作区运行：
+先准备冻结推理环境、与执行源匹配的medium部署包和合规 **16 kHz mono PCM16 WAV**；独立 CLI 不替代上传音频准备。选定 medium/Robust 权重与完整 bundle 均不随 Git 获取。A 可单独共享已验证 bundle，接收方仍须 validate/preflight；`export` 只在具备 A 本地选定权重及其训练/选择 provenance 文件时可用，不能在普通克隆上凭空生成模型包。当前整段默认入口在具有相应本地资产的工作区运行，HTTP另需B/C选定资产及依赖，详见[后端说明](../SystemCode/backend/README.md)：
 
 ```powershell
-.venv/Scripts/python.exe -B SystemCode/models/inference/run.py preflight --bundle Dataset/bundles/medium-default-v2
-.venv/Scripts/python.exe -B SystemCode/models/inference/run.py infer --bundle Dataset/bundles/medium-default-v2 --audio Dataset/inputs/meeting.wav --meeting-id user-meeting-001 --output Dataset/runs/inference/user-meeting-001-control
+.venv/Scripts/python.exe -B SystemCode/models/inference/run.py preflight --bundle Dataset/bundles/medium-hf-v1
+.venv/Scripts/python.exe -B SystemCode/models/inference/run.py infer --bundle Dataset/bundles/medium-hf-v1 --audio Dataset/inputs/meeting.wav --meeting-id user-meeting-001 --output Dataset/runs/inference/user-meeting-001-control
+.venv/Scripts/python.exe -B SystemCode/backend/run.py --model-services
 ```
 
 **以下仅限 A 已有本地实现工作区（本地分支 `codex/a-turn-segment-adapter`，无远程实现分支）的仓库根目录：**
@@ -49,14 +52,14 @@
 
 checkpoint 绑定执行源、音频、模型、预测和策略，仅允许 `--resume` 恢复自身未完成的同一 run；成功不可覆盖/恢复。输入、策略或模型变化需要新 run 和转写 revision。最终 `run-summary.json` 才证明成功；本地恢复不替代原 Pipeline 的数据库恢复，锁/失败细节见 [turns README](../SystemCode/backend/meettrace_backend/turns/README.md)。
 
-B speaker/词级合并、C VAD/摘要独立模块已交付，C 交付随 `8f83e22` 合入 main。实际资产、真实服务装配、HTTP 任务领取与生命周期、持久化/恢复、readiness、粗时间 UI 语义与完整用户流程仍待集成。两条独立 CLI 都不是完整 Web 端到端系统。
+B speaker/词级合并、C VAD/摘要独立模块已交付，C 交付随 `8f83e22` 合入 main。整段路线现已完成本地HTTP装配及上述有限功能验收；候选的HTTP接入、粗时间UI语义和LLM仍不在此次交付范围。两条独立CLI自身不包含Web生命周期。
 
 ## 验证范围与未测事项
 
-下列为已有本地 QA；本次不重跑声学模型或新增准确率实验，文档/链接检查及已发布代码的 CI 回归单独执行，不覆盖未发布候选：
+下列为2026-10-25候选交接时已有本地QA，未因本次整段HTTP验收而扩充；它不覆盖未发布候选的真实B/C全链：
 
 - 本地整套回归 763 passed、2 个平台 skip，已含最初 12 个 A 用例；补充后 A 专项 14 passed。两者重叠，不能相加声称 765 项整套回归。
 - 独立 400 个合成区间案例检查 3,246,080 个语音样本的覆盖与归属；不证明真实模型预测正确。
 - 两个固定真实音频 30 秒 GPU decoder-only 案例与封存 primary/trace/control 完全一致，并验证单次加载/关闭和 lease 清理；没有运行真实 VAD/B 全链，不能证明 WER 改善。
 
-证据保留 ignored `Dataset/local-research/a-turn-segment-v1`；不发布原始结果、截图、研究脚本或大表。本次 A 本机验收环境仍缺上述七份 B/C 资产，因此真实 B/C 链、新 WER/DER、时间质量、收费摘要与端到端流程均未测。此次仅文档 PR 的 CI 验证已发布旧代码/文档，不会验证尚未发布的候选实现或其本地测试。
+候选历史证据保留 ignored `Dataset/local-research/a-turn-segment-v1`；不发布原始结果、截图、研究脚本或大表。当时环境缺上述七份B/C资产，候选的真实B/C链、新WER/DER、时间质量及收费摘要均未测。该历史文档PR的CI不覆盖未发布候选。本次整段HTTP有限功能验收的本地receipt与这些候选记录分开保存，不把它算作候选通过。

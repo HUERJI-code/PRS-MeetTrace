@@ -5,15 +5,16 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 from meettrace_data.io import DataError
-from meettrace_inference import defaults, cli, service, runtime, policy
+from meettrace_inference import defaults, cli, service, runtime, policy, acquisition
 from meettrace_inference.config import Config
 from meettrace_inference.decode_control import character_periodic, whole_candidate_safety, schedule
 from test_inference_candidate import context, pcm
 
 
-def test_medium_default_is_relative_and_missing_fails_without_fallback(tmp_path,monkeypatch):
+def test_medium_default_is_relative_and_missing_release_fails_closed(tmp_path,monkeypatch):
     monkeypatch.setattr(defaults,'REPOSITORY',tmp_path)
-    expected=tmp_path/'Dataset/bundles/medium-default-v2'
+    monkeypatch.setattr(acquisition,'RELEASE',tmp_path/'unconfigured-release.json')
+    expected=tmp_path/'Dataset/bundles/medium-hf-v1'
     assert defaults.default_bundle()==expected
     with pytest.raises((DataError,FileNotFoundError)):
         service.Assembly(context=context())

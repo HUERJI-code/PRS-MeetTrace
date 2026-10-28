@@ -18,7 +18,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 const result = (query: URLSearchParams) => ({
   ...V, meeting_id: 'm1', format: query.get('format'), transcript_revision: Number(query.get('transcript_revision')),
   summary_revision: query.has('summary_revision') ? Number(query.get('summary_revision')) : null,
-  download_url: `/api/v1/meetings/m1/exports/${query.get('format')}-t${query.get('transcript_revision')}`
+  download_url: `/api/v1/meetings/m1/exports/readable-v1-${query.get('format')}-t${query.get('transcript_revision')}`
     + (query.has('summary_revision') ? `-s${query.get('summary_revision')}` : ''),
 });
 
@@ -39,29 +39,25 @@ describe('ExportCard', () => {
     const fetchMock = server();
     renderCard();
     expect(screen.getByRole('button', { name: 'Text' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('checkbox', { name: /Include summary/ })).toBeChecked();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Download' }));
     expect(query(fetchMock)).toEqual({ format: 'txt', transcript_revision: '2', summary_revision: '1' });
-    expect(clicked).toEqual(['/api/v1/meetings/m1/exports/txt-t2-s1']);
+    expect(clicked).toEqual(['/api/v1/meetings/m1/exports/readable-v1-txt-t2-s1']);
   });
 
-  it('exports JSON without the summary when unchecked', async () => {
+  it('exports JSON with the complete current summary', async () => {
     const fetchMock = server();
     renderCard();
     await userEvent.click(screen.getByRole('button', { name: 'JSON' }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /Include summary/ }));
-    expect(screen.getByText('Transcript revision 2')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Download' }));
-    expect(query(fetchMock)).toEqual({ format: 'json', transcript_revision: '2' });
-    expect(clicked).toEqual(['/api/v1/meetings/m1/exports/json-t2']);
+    expect(query(fetchMock)).toEqual({ format: 'json', transcript_revision: '2', summary_revision: '1' });
+    expect(clicked).toEqual(['/api/v1/meetings/m1/exports/readable-v1-json-t2-s1']);
   });
 
   it('cannot include a summary that is not current, and says why', async () => {
     const fetchMock = server();
     renderCard(null);
-    const box = screen.getByRole('checkbox', { name: /Include summary/ });
-    expect(box).toBeDisabled();
-    expect(box).not.toBeChecked();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByText(/the summary is out of date/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Download' }));
     expect(query(fetchMock)).toEqual({ format: 'txt', transcript_revision: '2' });
@@ -82,4 +78,13 @@ describe('ExportCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Download' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Export is not available on this server yet.');
   });
+});
+
+it('does not download legacy metadata from an older running backend', async () => {
+  route({ '/export': () => json({ ...V, meeting_id: 'm1', format: 'txt', transcript_revision: 2,
+    summary_revision: 1, download_url: '/api/v1/meetings/m1/exports/txt-t2-s1' }) });
+  renderCard();
+  await userEvent.click(screen.getByRole('button', { name: 'Download' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Restart the backend');
+  expect(clicked).toEqual([]);
 });

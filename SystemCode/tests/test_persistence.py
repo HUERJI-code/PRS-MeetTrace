@@ -57,6 +57,8 @@ def test_v1_upgrade_preserves_audio_files_and_result_history(tmp_path):
     record,audio=meeting(repo,store);transcript=save_transcript(repo);summary=save_summary(repo)
     # Recreate the exact old v1 schema around persisted v1 content, then migrate it.
     with db.transaction() as c:
+        c.execute('DROP TABLE summary_calls');c.execute('DROP TABLE summary_tasks')
+        c.execute('DROP TABLE model_gpu_leases');c.execute('DROP TABLE model_workers');c.execute('DROP TABLE model_queue')
         c.execute('DROP TABLE pipeline_checkpoints');c.execute('DROP TABLE pipeline_jobs');c.execute('DROP TABLE demo_provenance')
         c.execute('DROP TABLE normalized_audio');c.execute('DROP TABLE audio_jobs');c.execute('PRAGMA user_version=1')
     db.close();upgraded=Database(path)

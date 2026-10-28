@@ -41,11 +41,17 @@ def error_response(request, status_code, code, message, headers=None):
     return JSONResponse(error.model_dump(mode="json"), status_code=status_code, headers=headers)
 
 
-def create_app(settings: RuntimeSettings | None = None, *, summary_services=None, _upload_limits: UploadLimits | None = None, _audio_enabled: bool = True, _audio_timeout: float = 120.0) -> FastAPI:
+def create_app(settings: RuntimeSettings | None = None, *, summary_services=None, model_config=None, summary_config=None, _upload_limits: UploadLimits | None = None, _audio_enabled: bool = True, _audio_timeout: float = 120.0) -> FastAPI:
     """summary_services: explicit pipeline Services for HTTP summary retry; None in normal serving."""
     runtime = settings if settings is not None else RuntimeSettings.from_environment()
     config = runtime.public_config()  # fail explicitly before serving or allocating resources
     database_path, storage_path = runtime.persistence_paths()
+    from .processing.config import ModelServiceConfig
+    from .summary.config import SummaryServiceConfig
+    processing = model_config if model_config is not None else ModelServiceConfig.from_environment()
+    summaries = summary_config if summary_config is not None else SummaryServiceConfig.from_environment()
+    if (processing.enabled or summaries.enabled) and summary_services is not None:
+        raise StartupConfigurationError('Real model processing cannot be combined with separate demo services.')
 
     @asynccontextmanager
     async def lifespan(app):
@@ -63,6 +69,8 @@ def create_app(settings: RuntimeSettings | None = None, *, summary_services=None
         app.state.files = files
         runner=None
         retries=None
+        models=None
+        summary_recovery=None
         try:
             try:
                 runner=AudioRunner(repository,files,app.state.request_logger,timeout=_audio_timeout) if _audio_enabled else None
@@ -70,25 +78,43 @@ def create_app(settings: RuntimeSettings | None = None, *, summary_services=None
                 if runner is not None:runner.start()
             except Exception:
                 raise StartupConfigurationError('Audio preparation startup failed; check decoder and workspace.') from None
-            retries=SummaryRetries(repository,runner,summary_services)
+            if summaries.enabled:
+                from .summary.retries import RealSummaryRetries
+                retries=RealSummaryRetries(repository,summaries)
+            else:
+                from .summary.retries import SummaryRecovery
+                summary_recovery=SummaryRecovery(repository)
+                retries=SummaryRetries(repository,runner,summary_services)
             app.state.summary_retries=retries
+            if processing.enabled:
+                from .processing.runner import ModelRunner
+                models=ModelRunner(repository,files,app.state.request_logger,processing,**({'summary_config':summaries} if summaries.enabled else {}))
+                app.state.model_runner=models
+                models.start()
             yield
         finally:
             try:
-                # Stop summary work first: it reads normalized audio through the runner.
-                if retries is not None:retries.close()
+                # Stop model and summary subprocesses before closing persistence.
+                if models is not None:models.close()
             finally:
                 try:
-                    if runner is not None:runner.close()
-                finally:database.close()
+                    if retries is not None:retries.close()
+                finally:
+                    try:
+                        if summary_recovery is not None:summary_recovery.close()
+                    finally:
+                        try:
+                            if runner is not None:runner.close()
+                        finally:database.close()
 
-    app = FoundationApp(title="MeetTrace", version="1.1.0", debug=False, lifespan=lifespan,
-                        description="Meeting upload and saved-result queries are available. Audio preparation is asynchronous; model stages are not implemented.",
+    app = FoundationApp(title="MeetTrace", version="1.2.0", debug=False, lifespan=lifespan,
+                        description="Meeting upload and saved-result queries with asynchronous audio preparation and opt-in isolated model processing.",
                         docs_url="/docs", redoc_url=None, openapi_url="/openapi.json", responses=ERROR_RESPONSES)
     app.state.upload_limits = _upload_limits if _upload_limits is not None else UploadLimits(file_bytes=config.audio.max_upload_bytes)
     app.add_exception_handler(ApiError,api_error_handler)
     app.state.audio_runner = None
     app.state.summary_retries = None
+    app.state.model_runner = None
     app.state.database = None
     app.state.public_config = config
     app.state.runtime_settings = runtime
@@ -121,8 +147,22 @@ def create_app(settings: RuntimeSettings | None = None, *, summary_services=None
         db_status = CapabilityStatus(state="ready" if database_ready else "not_ready", detail="SQLite is available." if database_ready else "SQLite is not available.")
         audio_ready=app.state.audio_runner is not None and app.state.audio_runner.available and app.state.audio_runner.thread is not None and app.state.audio_runner.thread.is_alive()
         audio_status=CapabilityStatus(state="ready" if audio_ready else "not_ready",detail="Audio decoder and preparation runner are available." if audio_ready else "Audio decoder or preparation runner is unavailable.")
-        return HealthResponse(capabilities=HealthCapabilities(database=db_status, audio=audio_status, vad=missing,
-                                                               asr=missing, speaker=missing, summary=missing))
+        models=app.state.model_runner
+        ready=bool(models is not None and models.available and models.thread is not None and models.thread.is_alive())
+        def model_status(name):
+            if models is None:return missing
+            enabled=ready and models.readiness.get(name+'_ready',False)
+            return CapabilityStatus(state='ready' if enabled else 'not_ready',detail=models.readiness['detail'])
+        if summaries.enabled:
+            from .summary.runtime import inspect_summary_readiness
+            summary_ready=inspect_summary_readiness(summaries)
+            summary_ready['ready']=bool(summary_ready['ready'] and app.state.summary_retries is not None and app.state.summary_retries.available and database_ready)
+            summary_status=CapabilityStatus(state='ready' if summary_ready['ready'] else 'not_ready',detail=summary_ready['detail'])
+        else:
+            summary_status=CapabilityStatus(state='not_ready',detail='A real summary provider is not configured.') if models is not None else missing
+        return HealthResponse(processing_ready=bool(ready and database_ready and audio_ready),
+                              capabilities=HealthCapabilities(database=db_status, audio=audio_status, vad=model_status('vad'),
+                                                               asr=model_status('asr'), speaker=model_status('speaker'), summary=summary_status))
 
     app.include_router(router)
     app.include_router(meetings_router(config.api_prefix))

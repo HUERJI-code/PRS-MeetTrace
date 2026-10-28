@@ -1,6 +1,7 @@
 """Meeting HTTP routes: upload, saved-result queries, audio, summary-only retry and export."""
 from functools import partial
 import re
+from pydantic import BaseModel, ConfigDict
 from fastapi import APIRouter, Request
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import Response, StreamingResponse
@@ -8,7 +9,7 @@ from meettrace_contracts import (AcceptedResponse, MeetingListResponse, MeetingD
                                  TranscriptResult, SummaryResult, ErrorResponse, ListRequest,
                                  SummaryRetryRequest, ExportRequest, ExportResult, ExportDocument)
 from .api_errors import ApiError
-from .persistence import Missing, Corrupt
+from .persistence import Missing, Corrupt, Conflict
 from .persistence.repository import identifier
 from .uploads import parsed_upload
 from .exports import load_export, select_export
@@ -21,9 +22,37 @@ REVISION_TEXT=re.compile(r'[1-9][0-9]{0,17}')  # canonical positive integer with
 EXPORT_QUERY={'parameters':[{'name':'format','in':'query','required':True,'schema':{'type':'string','enum':['json','txt']}},
     {'name':'transcript_revision','in':'query','required':True,'schema':{'type':'integer','minimum':1}},
     {'name':'summary_revision','in':'query','required':False,'schema':{'type':'integer','minimum':1},'description':'Omit to export the transcript only.'}]}
-EXPORT_DOWNLOAD={200:{'model':ExportDocument,'description':'JSON ExportDocument or readable text with the same revisions, content and segment IDs.',
+class ReadableContent(BaseModel):
+    """Download-only models; online and frozen public contracts remain unchanged."""
+    model_config = ConfigDict(extra='forbid')
+
+
+class ReadableTurn(ReadableContent):
+    speaker: str
+    text: str
+
+
+class ReadableAction(ReadableContent):
+    text: str
+    owner: str | None = None
+    due_date: str | None = None
+
+
+class ReadableSummary(ReadableContent):
+    key_points: list[str]
+    decisions: list[str]
+    action_items: list[ReadableAction]
+
+
+class ReadableExportDocument(ReadableContent):
+    transcript: list[ReadableTurn]
+    summary: ReadableSummary | None
+    notice: str | None = None
+
+
+EXPORT_DOWNLOAD={200:{'model':ExportDocument | ReadableExportDocument,'description':'readable-v1 links contain dialogue and complete selected summary only. Legacy links retain their original full ExportDocument or text.',
     'content':{'text/plain':{'schema':{'type':'string'}}},
-    'headers':{'Content-Disposition':{'schema':{'type':'string'},'description':'attachment; filename="meettrace-<meeting_id>-<export_id>.<format>"'}}}}
+    'headers':{'Content-Disposition':{'schema':{'type':'string'},'description':'attachment; filename="meettrace-readable.<format>" for readable-v1; legacy filename="meettrace-<meeting_id>-<export_id>.<format>"'}}}}
 
 def export_request(request):
     values=query_values(request,('format','transcript_revision','summary_revision'))
@@ -149,6 +178,29 @@ def meetings_router(prefix):
         status,result=lookup(request.app.state.repository.http_result,meeting_id,'transcript')
         if result is None:raise ApiError(422,'processing_failed') if status.status=='failed' else ApiError(409,'result_not_ready')
         return result
+
+    @router.post('/{meeting_id}/cancel',status_code=202,response_model=AcceptedResponse)
+    async def cancel_processing(request:Request,meeting_id:str):
+        meeting_key(request,meeting_id)
+        # This action has no body; reject unexpected inputs with a bounded read.
+        async for chunk in request.stream():
+            if chunk:raise ApiError(422,'invalid_request')
+        await run_in_threadpool(lookup,request.app.state.repository.get_status,meeting_id)
+        retries=request.app.state.summary_retries
+        if retries is not None and hasattr(retries,'cancel'):
+            try:
+                status=await run_in_threadpool(lookup,retries.cancel,meeting_id)
+            except Conflict:
+                raise ApiError(409,'version_conflict') from None
+            if status is not None:
+                return AcceptedResponse(meeting_id=meeting_id,status=status,status_url=f'{prefix}/meetings/{meeting_id}/status')
+        models=request.app.state.model_runner
+        if models is None:raise ApiError(409,'result_not_ready')
+        try:
+            status=await run_in_threadpool(lookup,models.queue.cancel,meeting_id)
+        except Conflict:
+            raise ApiError(409,'version_conflict') from None
+        return AcceptedResponse(meeting_id=meeting_id,status=status,status_url=f'{prefix}/meetings/{meeting_id}/status')
 
     @router.get('/{meeting_id}/summary',response_model=SummaryResult)
     def summary(request:Request,meeting_id:str):
