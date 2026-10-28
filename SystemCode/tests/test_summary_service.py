@@ -410,3 +410,27 @@ def test_original_fragment_id_inside_valid_unit_is_not_itself_a_selectable_unit(
     value = item('seg1',owner=None,due_date=None)
     with pytest.raises(SummaryFailure,match='summary_output_invalid_refs'):
         GroundedSummaryService(Completion(lambda _:output(value)))(t,1,context())
+
+
+def test_concise_topic_can_combine_units_without_losing_source_coverage():
+    t = transcript(['We could explore', 'a textured shell.',
+                    'The target price', 'is twenty credits.'])
+    before = t.model_dump_json()
+    def respond(data):
+        assert [unit['segment_id'] for unit in data['segments']] == ['seg0', 'seg2']
+        return json.dumps(dict(key_points=[dict(
+            text='A textured shell was proposed; the target price is twenty credits.',
+            source_segment_ids=['seg0', 'seg2'], owner=None, due_date=None)],
+            decisions=[], action_items=[]))
+    result = GroundedSummaryService(Completion(respond))(t, 1, context())
+    assert len(result.key_points) == 1
+    assert result.key_points[0].source_segment_ids == ['seg0', 'seg1', 'seg2', 'seg3']
+    assert t.model_dump_json() == before
+    validate_summary(t, result)
+
+
+def test_prompt_change_invalidates_service_identity(monkeypatch):
+    from meettrace_backend.summary import service
+    original = GroundedSummaryService(Completion()).version
+    monkeypatch.setattr(service, 'SYSTEM', service.SYSTEM + '\nAdditional policy revision.')
+    assert GroundedSummaryService(Completion()).version != original

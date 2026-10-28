@@ -67,6 +67,37 @@ words or infer a more specific cause, consequence or commitment from context or
 plausibility. A topic change, lack of discussion or ambiguous remark is not evidence
 of adoption, rejection or abandonment. If a detail needs such an inference, omit
 that detail while retaining the supported topic or concern.
+Each item's cited units must support its exact wording on their own, including
+whether an event was planned, attempted or completed. A plan to run an activity
+does not establish that it happened; cite execution evidence or describe the plan.
+Preserve subject scope: one speaker, some participants and everyone are different.
+An ambiguous 'we' does not establish the whole group's view or responsibility.
+When the referent is unclear, omit the subject instead of replacing 'we' with
+'the group', 'the team', 'participants' or 'everyone'. Prefer a subject-free topic
+description and retain the stated modality. For example, cited 'We could test a
+lighter casing' supports 'Testing a lighter casing was suggested', not 'The team
+will test a lighter casing'. Cited 'So we'll be looking at packaging' with an
+unclear 'we' supports 'Planned follow-up: looking at packaging', not 'The group
+committed to packaging work'. These are wording examples, never meeting facts.
+Preserve modality and strength: can/may expresses possibility, should a suggestion,
+and will a commitment. Never upgrade possibility or a proposal to a commitment.
+Apply these rules inside text even when owner is null. Put optional suggestions in
+key_points, not action_items; actions require an explicit agreed task or commitment.
+Select salient meeting content rather than narrating each exchange. Prioritize
+goals, constraints, substantive proposals, unresolved issues and explicit follow-up.
+Usually write zero to three concise key points for this chunk; this is a target,
+not a quota or a reason to drop distinct important content. Combine related facts
+under one topic only when their combined citations support every clause, staying
+within the 12-unit citation limit. Omit low-value small talk, repeated examples and
+uninterpretable fragments unless essential to an outcome. Do not copy a corrupted
+agenda phrase merely to report that it was unclear: omit a
+nonessential unreadable phrase and summarize only the intelligible substantive
+content. For example, 'agenda: launch review, discuss glorp' supports 'The agenda
+included a launch review'; it does not require quoting 'discuss glorp'.
+Do not repeat an action
+as a key point unless the key point adds distinct context. Do not fill every chunk
+with an item. Before returning, check event status, subject scope, modality,
+salience and citation coverage for every clause; shorten or omit unsupported detail.
 owner and due_date must be JSON null unless explicitly stated in the cited unit text;
 any non-null value must appear exactly in that text. Always use null for both fields
 in key_points and decisions. Speaker labels are anonymous, not real names.
