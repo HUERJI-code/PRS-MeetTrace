@@ -3,11 +3,11 @@ import { MessageSquareText, RotateCw, SearchX } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { describeError } from '../api/client';
 import type { AudioRecord, Segment, TranscriptResult } from '../api/contracts';
-import { formatTime } from '../format';
+import { formatSegmentTime, formatTime } from '../format';
 import { usePlayer, type Load } from '../hooks';
 import { isMockVersion } from '../summary';
 import {
-  activeIds, groupTurns, isTimed, markTone, needsAttention, segmentFlags, sharedFlags, speakerInfo, speakerKey,
+  activeIds, groupTurns, isTimed, markTone, needsAttention, readingParagraphs, segmentFlags, sharedFlags, speakerInfo, speakerKey,
   visibleSegments, type SpeakerInfo, type TimedSegment, type Turn,
 } from '../transcript';
 import { Badge, Banner, Button, Card, EmptyState, Spinner } from '../ui';
@@ -52,11 +52,12 @@ function Filters({ speakers, selected, onToggle, onClear, reviewCount, reviewOnl
  * One segment inside a turn. Timed segments play from their start; flags that do not cover the whole
  * turn are shown as an underline on these words, with the reason in the tooltip and for screen readers.
  */
-function SegmentText({ segment, hidden, active, focused, onPlay }: {
-  segment: Segment; hidden: ReadonlySet<string>; active: boolean; focused: boolean;
+function SegmentText({ segment, text, hidden, active, focused, onPlay }: {
+  segment: Segment; text: string; hidden: ReadonlySet<string>; active: boolean; focused: boolean;
   onPlay: (segment: TimedSegment) => void;
 }) {
-  const own = segmentFlags(segment).filter((flag) => !hidden.has(flag.label));
+  const flags = segmentFlags(segment);
+  const own = flags.filter((flag) => !hidden.has(flag.label));
   const tone = markTone(own);
   const play = () => {
     // Keep text selectable: a drag that selects words must not jump the playback.
@@ -68,13 +69,17 @@ function SegmentText({ segment, hidden, active, focused, onPlay }: {
     onPlay(segment);
   };
   const timed = isTimed(segment);
+  const timing = timed
+    ? `${formatSegmentTime(segment.start_sec)}–${formatSegmentTime(segment.end_sec)}`
+    : 'No timing available';
+  const description = [timing, ...flags.map((flag) => flag.title)].join(' ');
   return (
     <span className={['seg', tone && `mark-${tone}`, active && 'active', focused && 'focused', !timed && 'untimed']
                        .filter(Boolean).join(' ')}
           data-segment-id={segment.segment_id} aria-current={active || undefined}
           role={timed ? 'button' : undefined} tabIndex={timed ? 0 : undefined}
-          title={own.map((flag) => flag.title).join(' ') || undefined} onClick={play} onKeyDown={onKeyDown}>
-      {segment.text}
+          title={description} aria-description={description} onClick={play} onKeyDown={onKeyDown}>
+      {text}
       {own.length > 0 && <span className="sr-only"> ({own.map((flag) => flag.label).join(', ')})</span>}
     </span>
   );
@@ -88,6 +93,7 @@ function TurnRow({ turn, speaker, active, focusId, onPlay }: {
   const shared = sharedFlags(turn.segments);
   const hidden = new Set(shared.map((flag) => flag.label));
   const ids = turn.segments.map((segment) => segment.segment_id);
+  const paragraphs = useMemo(() => readingParagraphs(turn.segments), [turn.segments]);
   return (
     <li className={['segment', speaker.colorClass, ids.some((id) => active.has(id)) && 'active',
                     ids.includes(focusId ?? '') && 'focused'].filter(Boolean).join(' ')}>
@@ -100,15 +106,17 @@ function TurnRow({ turn, speaker, active, focusId, onPlay }: {
           <span className="speaker"><span className="swatch" aria-hidden />{speaker.label}</span>
           {shared.map((flag) => <Badge key={flag.label} tone={flag.tone} title={flag.title}>{flag.label}</Badge>)}
         </div>
-        <p>
-          {turn.segments.map((segment, k) => (
-            <Fragment key={segment.segment_id}>
-              {k > 0 && ' '}
-              <SegmentText segment={segment} hidden={hidden} active={active.has(segment.segment_id)}
-                           focused={segment.segment_id === focusId} onPlay={onPlay} />
-            </Fragment>
-          ))}
-        </p>
+        {paragraphs.map((paragraph, paragraphIndex) => (
+          <p className="transcript-passage" key={paragraphIndex}>
+            {paragraph.map(({ segment, text }, k) => (
+              <Fragment key={`${segment.segment_id}-${k}`}>
+                {k > 0 && ' '}
+                <SegmentText segment={segment} text={text} hidden={hidden} active={active.has(segment.segment_id)}
+                             focused={segment.segment_id === focusId} onPlay={onPlay} />
+              </Fragment>
+            ))}
+          </p>
+        ))}
       </div>
     </li>
   );
@@ -183,7 +191,7 @@ function TranscriptBody({ transcript, record, summary }:
     <div className="stack">
       {summary && summary.state !== 'none' && (
         <SummaryCard summary={summary} transcriptRevision={transcript.transcript_revision} segments={byId}
-                     speakers={byKey} onSource={showSource} />
+                     playbackAvailable={!!record?.audio_url && !player.failed} onSource={showSource} />
       )}
       <AudioPlayer player={player} src={record?.audio_url ?? null} duration={duration} spans={spans} />
       <Card flush title="Transcript"

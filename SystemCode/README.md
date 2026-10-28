@@ -1,8 +1,8 @@
 # MeetTrace 系统代码
 
-已发布默认是整段 ASR/CTC；A turn/segment 候选仅有本地实现，本次仅发布说明，普通克隆不含候选运行代码。 参见[处理路线、调用前提与验证边界](../Miscellaneous/A_PROCESSING_ROUTES.md)。
+当前算法默认是冻结 medium/v5 整段 ASR + 全局 CTC。显式 `run.py --model-services` 已接入真实 TCN VAD、B speaker/词级合并和持久HTTP worker，本机通过一场完整会议、短语音、静音及取消/重启恢复的真实GPU有限功能验收；普通启动仍停queued/vad，摘要未配置。此验收不代表质量benchmark、LLM或跨平台通过。A turn/segment 候选仍仅有原本地实现，未被本次集成选用。参见[后端启动](backend/README.md)和[路线边界](../Miscellaneous/A_PROCESSING_ROUTES.md)。
 
-本目录为 A/B/C 共同开发入口。已实现的服务与模型入口分别提供运行命令、依赖和回归测试；完整 HTTP 模型流程仍待 integration。
+本目录为 A/B/C 共同开发入口。已实现的服务与模型入口分别提供运行命令、依赖和回归测试；详细功能验收receipt保留本地，完整模型质量评估与摘要集成仍需另行完成。
 
 | 目录 | 用途 | 负责人 |
 | --- | --- | --- |

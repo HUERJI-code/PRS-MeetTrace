@@ -3210,14 +3210,14 @@
     "additionalProperties": false,
     "properties": {
       "contract_version": {
-        "const": "1.1.0",
-        "default": "1.1.0",
+        "const": "1.2.0",
+        "default": "1.2.0",
         "title": "Contract Version",
         "type": "string"
       },
       "result_schema_version": {
-        "const": "1.1.0",
-        "default": "1.1.0",
+        "const": "1.2.0",
+        "default": "1.2.0",
         "title": "Result Schema Version",
         "type": "string"
       },
@@ -3240,7 +3240,6 @@
         "type": "string"
       },
       "processing_ready": {
-        "const": false,
         "default": false,
         "title": "Processing Ready",
         "type": "boolean"

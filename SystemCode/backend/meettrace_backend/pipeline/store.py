@@ -162,7 +162,7 @@ class Store:
                 summary_status='completed', transcript_revision=transcript.transcript_revision, summary_revision=result.summary_revision))
             c.execute("UPDATE pipeline_jobs SET state='completed',stage='done',token=NULL,owner_pid=NULL,owner_stamp=NULL WHERE job_id=?", (owned['job_id'],))
 
-    def finish_failure(self, job, token, *, cancelled=False):
+    def finish_failure(self, job, token, *, cancelled=False, code=None):
         with self.db.transaction() as c:
             owned = self.owns(c, job, token)
             status = self.repo._status(c, owned['meeting_id']).model_dump()
@@ -172,7 +172,8 @@ class Store:
             else:
                 status.update(status='partial_success' if summary else 'failed',
                     error=ErrorResponse(code='summary_failed' if summary else 'processing_failed',
-                        message='Summary generation failed.' if summary else 'Processing stage failed.').model_dump())
+                        details={'reason':code} if code else None,
+                        message='Summary service is not configured.' if code == 'summary_not_configured' else ('Summary generation failed.' if summary else 'Processing stage failed.')).model_dump())
                 if summary:
                     status.update(summary_status='failed', summary_revision=None)
             self.repo._save_status(c, ProcessingStatus.model_validate(status))

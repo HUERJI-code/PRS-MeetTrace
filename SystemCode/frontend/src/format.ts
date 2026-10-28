@@ -18,3 +18,9 @@ export function formatTime(seconds: number): string {
   const s = String(total % 60).padStart(2, '0');
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
+
+/** Precise segment boundaries; round before formatting so minute/hour carries stay correct. */
+export function formatSegmentTime(seconds: number): string {
+  const hundredths = Math.max(0, Math.round(seconds * 100));
+  return `${formatTime(Math.floor(hundredths / 100))}.${String(hundredths % 100).padStart(2, '0')}`;
+}

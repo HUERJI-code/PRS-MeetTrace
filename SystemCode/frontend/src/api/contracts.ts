@@ -107,12 +107,12 @@ export interface HealthCapabilities {
 }
 
 export interface HealthResponse {
-  contract_version: "1.1.0";
-  result_schema_version: "1.1.0";
+  contract_version: "1.2.0";
+  result_schema_version: "1.2.0";
   service: "MeetTrace";
   status: "ok";
   backend: "ready";
-  processing_ready: false;
+  processing_ready: boolean;
   capabilities: HealthCapabilities;
 }
 

@@ -1,4 +1,20 @@
-# MeetTrace 公共接口契约：既有结果v1.0.0 + 新增health v1.1.0
+# MeetTrace 公共接口契约：既有结果 v1.0.0 + 独立 health v1.2.0
+
+## 2026-10-28 当前模型模式
+
+显式 HTTP 模型模式将真实 TCN VAD、冻结 medium/v5 整段 ASR + Robust 全局 CTC 和 B speaker/词级合并接入同一后端。默认启动仍只做音频准备，停在 queued/vad。此入口不启用 A 本地 turn/segment 候选，不包含 LLM 接入或完整真实模型质量验收。
+
+HealthResponse 的两个版本字段及 OpenAPI `info.version` 为 **1.2.0**，`processing_ready` 为严格布尔值：数据库、音频准备和转写 worker 都就绪才为 true。`capabilities.summary` 独立报告；转写就绪不代表摘要可用。默认无模型时 processing_ready=false；模型模式未配置摘要服务时 summary=not_ready，默认未启用模型时为not_implemented。既有1.0.0结果/配置及模拟样例结构保持不变。
+
+未配置摘要服务时，真实或静音转写均保存后进入 `partial_success/summary`、`summary_status=failed`、`summary_revision=null`，current summary 为 null；GET transcript、原录音和转写导出可用。GET summary 返回502 summary_failed，POST summary/retry 返回409 result_not_ready。不得用空 SummaryResult 或模拟内容冒充已配置服务。
+
+| 新路由 | 请求与响应 |
+| --- | --- |
+| POST /api/v1/meetings/{meeting_id}/cancel | 路径 ID，无 query。可取消模型任务返回202 AcceptedResponse，表示取消请求已登记；继续查询 status。会议不存在404 meeting_not_found；终态或无可取消模型任务409 result_not_ready/version_conflict；非法ID/query为422 invalid_request。 |
+
+取消请求不会提前把仍运行的 worker 报为已终止。owner 确认子进程结束后发布终态；无已保存转写时为 failed 与 processing_failed，有转写时为 partial_success/summary 与 summary_failed。既有 error.code 枚举不扩充，具体原因位于 error.details.reason（processing_cancelled、processing_timeout、processing_interrupted 或 summary_not_configured）；摘要禁用使用 summary_not_configured。已发布的转写和历史结果保留。关停前终止 worker、等待资源释放，再关闭数据库；未发布转写的任务可在重启后用相同输入、服务版本和 request key 恢复 checkpoint。取消或硬超时不会自动生成新请求重试，已发布转写不会被 full 重放产生新版本。
+
+下文第2–9步的未接模型/health1.1.0描述保留为历史契约记录；当前行为以本节和[后端说明](../SystemCode/backend/README.md)为准。
 
 2026-10-14：A 第1步冻结。第1步对象/会议接口保持1.0.0设计契约；第2步已实现基础HTTP服务，health/docs/OpenAPI及第4步上传/常用查询实际可用。SQLite/内部文件与版本存储已实现；第4步上传/查询已实现；第5步真实音频解码/标准化runner已实现；第7步内部编排和显式模拟CLI/摘要单独retry已实现，HTTP摘要retry已注册（见文末），HTTP JSON/TXT导出已实现（见文末），真实模型仍未实现。B/C 可直接使用公共 DTO、JSON Schema 和模拟样例进行独立开发。
 
@@ -74,7 +90,7 @@ status：queued、processing、completed、partial_success、failed。stage：up
 | GET /meetings/{meeting_id}/summary | 当前版本；不支持历史 revision query | 200 SummaryResult；静音也是200空数组 | 404 meeting_not_found；409 result_not_ready/version_conflict（旧摘要）；502 summary_failed |
 | POST /meetings/{meeting_id}/summary/retry | application/json SummaryRetryRequest，transcript_revision 必需 | 202 AcceptedResponse；仅摘要任务，不运行音频模型；支持失败/过期摘要重试，不重复创建会议 | 404 meeting_not_found；409 result_not_ready/version_conflict（版本变化、任务已运行或摘要已完成）；422 invalid_request |
 | GET /meetings/{meeting_id}/export | query ExportRequest：format=json/txt、transcript_revision 必需、summary_revision 可空 | 200 ExportResult，含同源 download_url；summary_revision 缺省只导出转写，不隐式附加摘要 | 404 meeting_not_found；409 result_not_ready/version_conflict；422 invalid_request |
-| GET /meetings/{meeting_id}/exports/{export_id} | 上一步返回的不可变导出下载 URL | 200 application/json 或 text/plain; charset=utf-8；Content-Disposition: attachment；JSON 为 ExportDocument，文本包含相同版本/内容/引用标识 | 404 meeting_not_found（会议或导出不存在） |
+| GET /meetings/{meeting_id}/exports/{export_id} | 上一步返回的不可变导出下载 URL | 200 application/json 或 text/plain; charset=utf-8；Content-Disposition: attachment；readable-v1 链接为精简内容文档/文本；旧链接保持 ExportDocument/原文本 | 404 meeting_not_found（会议或导出不存在） |
 
 摘要重试没有 body 缺省版本，导出请求中的版本也不能缺省；避免用户点击时转写恰好被替换。并发检查与任务锁由后续存储层实现。URL 是同源相对路径，不允许凭空的外部音频或下载地址。原录音 MIME 建议 WAV audio/wav、FLAC audio/flac、MP3 audio/mpeg、M4A audio/mp4；实际媒体元数据权威，播放器 Range 不重置时间轴。
 
@@ -132,8 +148,10 @@ GET audio提供original，MIME由validated AudioRecord决定，单Range closed/o
 
 ## HTTP 导出
 
-`GET /meetings/{meeting_id}/export` 与 `GET /meetings/{meeting_id}/exports/{export_id}` 已注册，复用既有 ExportRequest/ExportResult/ExportDocument，19 个公共 schema/config/样例不变，无数据库迁移。
+`GET /meetings/{meeting_id}/export` 与 `GET /meetings/{meeting_id}/exports/{export_id}` 已注册，选择接口复用既有 ExportRequest/ExportResult，内部仍用完整 ExportDocument 校验。下载新增内部内容投影，19 个公共 schema/config/样例不变，无数据库迁移。
 
 - 选择：query 只允许 `format`（json/txt）、`transcript_revision`（必需）和可选 `summary_revision`，各最多一次；版本必须是规范十进制正整数（`01`、`1.0`、空值、`null` 等 422 invalid_request）。`transcript_revision` 必须是当前转写；给出 `summary_revision` 时必须是当前已完成摘要。无转写或摘要尚未生成/失败为 409 result_not_ready；转写版本不是当前、摘要过期或版本不符为 409 version_conflict。缺省 `summary_revision` 只导出转写。
-- 不可变下载：`export_id` 由格式和版本构成（如 `json-t2-s1`、`txt-t2`，仅规范形式）。结果历史按版本只增不改，下载时按这些版本从历史渲染，同一 URL 字节恒定，后续新转写不使已发出的链接失效；不生成或存储导出文件。摘要与转写版本不配对（validate_export 失败）、版本不存在或形式不规范均 404 meeting_not_found。
-- 内容：JSON 为 `ExportDocument`（含 `is_demo`）；TXT 为 UTF-8 文本，含标题、会议 ID、录音时长、转写与摘要版本及 model_version、原录音秒时间（h:mm:ss.cc）、Speaker 标签、segment_id、复核/重叠/无时间标记，以及要点/决议/行动项与来源 segment_id。demo 录音首行注明 MOCK DATA；未知负责人/期限不填写。`Content-Disposition: attachment`，文件名只由会议 ID 和 export_id 构成。
+- 不可变下载：新 `export_id` 使用内容布局前缀，如 `readable-v1-json-t2-s1`、`readable-v1-txt-t2`，避免旧格式缓存复用。旧 `json-t2-s1`、`txt-t2` 链接仍按原始布局渲染；同一版本历史只增不改、同一链接字节不变，不生成或存储导出文件。摘要与转写版本不配对（validate_export 失败）、版本不存在或形式不规范均 404 meeting_not_found。
+- 新下载内容：TXT 为 UTF-8 的说话人发言和摘要三节。JSON 为 `{transcript: [{speaker, text}], summary: {key_points: [text], decisions: [text], action_items: [{text, owner?, due_date?}]} }`；无选定摘要时 `summary` 为 null。已知同一说话人相邻片段合并，未知说话人各自保持 Unknown speaker。没有时间、音频资料、ID、revision、schema/model、quality、标记或来源引用；摘要本身有值的负责人/期限保留。demo 仍以 TXT 顶部说明或 JSON `notice` 明确 MOCK DATA，真实文档没有该说明。文件名为 `meettrace-readable.txt/json`。
+- 网页始终附带当前已完成摘要，不再提供 Include summary；无当前摘要时明确显示仅转写。旧运行中的后端若返回旧布局链接，网页提示重启后端并拒绝下载，避免把全量元数据误当精简下载。
+- 旧链接兼容：无前缀 JSON 仍为完整 ExportDocument，旧 TXT 仍含标题、会议 ID、录音时长、版本/model、时间、segment_id、标记和来源，原 filename 保持不变。在线转写/摘要查询不受下载投影影响，回听与来源审查仍使用完整数据。

@@ -19,7 +19,7 @@ from meettrace_backend import create_app
 from meettrace_backend.observability import SafeServerFilter, SanitizedRequestFailure
 from meettrace_backend.settings import DEFAULT_CONFIG, RuntimeSettings, StartupConfigurationError
 from meettrace_contracts import ErrorResponse
-from meettrace_contracts.health import HealthResponse
+from meettrace_contracts.health import CapabilityStatus, HealthCapabilities, HealthResponse
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,14 +41,14 @@ def test_health_only_claims_foundation_available(client):
     assert health.capabilities.database.state == 'ready'
     assert health.capabilities.audio.state == 'ready'
     assert {value.state for name,value in vars(health.capabilities).items() if name not in ('database','audio')} == {'not_implemented'}
-    assert health.contract_version == '1.1.0'
+    assert health.contract_version == '1.2.0'
 
 
 def test_docs_and_actual_openapi(client):
     assert client.get('/docs').status_code == 200
     schema = client.get('/openapi.json').json()
-    assert set(schema['paths']) == {'/api/v1/health','/api/v1/meetings','/api/v1/meetings/{meeting_id}','/api/v1/meetings/{meeting_id}/status','/api/v1/meetings/{meeting_id}/transcript','/api/v1/meetings/{meeting_id}/summary','/api/v1/meetings/{meeting_id}/summary/retry','/api/v1/meetings/{meeting_id}/export','/api/v1/meetings/{meeting_id}/exports/{export_id}','/api/v1/meetings/{meeting_id}/audio'}
-    assert schema['info']['version'] == '1.1.0'
+    assert set(schema['paths']) == {'/api/v1/health','/api/v1/meetings','/api/v1/meetings/{meeting_id}','/api/v1/meetings/{meeting_id}/status','/api/v1/meetings/{meeting_id}/transcript','/api/v1/meetings/{meeting_id}/summary','/api/v1/meetings/{meeting_id}/summary/retry','/api/v1/meetings/{meeting_id}/export','/api/v1/meetings/{meeting_id}/exports/{export_id}','/api/v1/meetings/{meeting_id}/audio','/api/v1/meetings/{meeting_id}/cancel'}
+    assert schema['info']['version'] == '1.2.0'
     responses = schema['paths']['/api/v1/health']['get']['responses']
     assert responses['200']['content']['application/json']['schema']['$ref'].endswith('HealthResponse')
     for status in ('404','405','422','500'):
@@ -233,9 +233,21 @@ def test_unreadable_configuration_fails(tmp_path):
 
 
 def test_health_schema_rejects_boolean_integer_alias():
-    health = HealthResponse.model_validate_json(TestClient(create_app(RuntimeSettings())).get('/api/v1/health').content)
+    missing = CapabilityStatus(state='not_implemented', detail='Unavailable.')
+    health = HealthResponse(capabilities=HealthCapabilities(**{name: missing for name in
+        ('database', 'audio', 'vad', 'asr', 'speaker', 'summary')}))
     p = health.model_dump();p['processing_ready']=0
     with pytest.raises(ValidationError): HealthResponse.model_validate(p)
+
+
+def test_health_schema_accepts_transcription_ready_without_summary():
+    missing = CapabilityStatus(state='not_implemented', detail='Unavailable.')
+    health = HealthResponse(capabilities=HealthCapabilities(**{name: missing for name in
+        ('database', 'audio', 'vad', 'asr', 'speaker', 'summary')}))
+    p = health.model_dump();p['processing_ready'] = True
+    parsed = HealthResponse.model_validate(p)
+    assert parsed.processing_ready is True
+    assert parsed.capabilities.summary.state == 'not_implemented'
 
 
 def isolated_environment():

@@ -1,5 +1,13 @@
 # MeetTrace 三人分工与接口对接表
 
+2026-10-28 当前交付状态：显式 `--model-services` 已接入真实 TCN VAD、冻结 medium/v5 整段 ASR/全局 CTC 与 B speaker/词级合并；独立 `--summary-services` 已接入真实摘要和重试。OpenAI `gpt-6-luna` / reasoning `none` 已通过多个短样本功能验证。普通启动仍仅准备音频并停 queued/vad。完整会议摘要语义、广泛定量质量评价和跨环境交接仍待验收；本地 turn/segment 候选不在本次发布范围。
+
+以下带旧日期或分步编号的未接入/未完成描述记录当时边界；当前行为以本段、[后端说明](../SystemCode/backend/README.md)和[推理说明](../SystemCode/models/inference/README.md)为准。
+
+摘要集成补充：A 已为 C 来源校验服务接入独立 `--summary-services`、冻结非秘密配置、可终止摘要 worker 和 full/retry 共用 gate；默认关闭，支持已有转写的摘要-only HTTP 模式。用户选定 OpenAI `gpt-6-luna`/reasoning `none` 用于首轮验证，key 仅从服务器环境读取；未配置本机 key、未发真实 provider 请求。当前只完成离线验证，不改变 C 的摘要质量/证据人工核查职责，也不据此写最终报告。
+
+2026-10-28 集成状态补充：A 已将冻结 medium/v5 整段 ASR + 全局 CTC、C 的真实 TCN VAD 与 B speaker/词级合并接入显式 HTTP 模型模式、持久队列及可终止 worker。普通启动仍只准备音频；摘要未配置时保留转写并报告 partial_success。health 1.2.0 分别报告转写与摘要能力；本机真实GPU/HTTP有限功能验收已覆盖一场完整会议、短语音、静音及取消/重启恢复；模型质量benchmark、LLM与跨平台验收仍待完成。职责不变，不启用 A 本地 turn/segment 候选。下文旧日期的待集成文字保留为历史进度，当前入口见[后端说明](../SystemCode/backend/README.md)。
+
 路线交接不改变责任：A 负责本地 turn/segment 候选和整体集成；B 保留 speaker、旧词级合并、前端/导出；C 保留 VAD/摘要。候选代码未发布，真实全链未验收。 参见[处理路线、调用前提与验证边界](A_PROCESSING_ROUTES.md)。
 
 
@@ -246,6 +254,6 @@ PRS 课程要求团队交付可运行系统、数据集材料、最终报告、�
 第8步新增独立Whisper small预训练基线与Recognition适配，见ASR模块README；服务未注册进HTTP生命周期，真实全流程仍待后续任务。19个公共schema/config形状保持不变。
 
 
-## 当前交接与提交规则
+## 早期交接记录与提交规则（历史状态以页首更新为准）
 
 A 的独立模型包、ASR/AlignmentService 与 CLI 使用见[推理说明](../SystemCode/models/inference/README.md)。B 的说话人与合并服务、前端、导出和摘要重试接口已实现（见 [B 工作总结](B_WORK_SUMMARY.md)）；C 继续按公共契约实现 VAD 与摘要服务，HTTP 生命周期及端到端 integration 尚未完成。准确度实验代码、专属测试、逐轮报告和结果保留本地；当前不写最终报告，integration 后统一汇总模型调整全过程。

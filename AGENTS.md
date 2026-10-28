@@ -1,15 +1,21 @@
 # MeetTrace 项目与 Agent 协作规范
 
-当前默认仍为已发布 medium/v5 整段 ASR + 全局 CTC；A turn/segment 候选仅在 A 现有本地实现工作区，代码未发布。不得把文档发布当作候选代码交付或完整 HTTP 验收。 参见[处理路线、调用前提与验证边界](Miscellaneous/A_PROCESSING_ROUTES.md)。
+2026-10-28 当前交付状态：显式 `--model-services` 已接入真实 TCN VAD、冻结 medium/v5 整段 ASR/全局 CTC 与 B speaker/词级合并；独立 `--summary-services` 已接入真实摘要和重试。OpenAI `gpt-6-luna` / reasoning `none` 已通过多个短样本功能验证。普通启动仍仅准备音频并停 queued/vad。完整会议摘要语义、广泛定量质量评价和跨环境交接仍待验收；本地 turn/segment 候选不在本次发布范围。
+
+以下带旧日期或分步编号的未接入/未完成描述记录当时边界；当前行为以本段、[后端说明](SystemCode/backend/README.md)和[推理说明](SystemCode/models/inference/README.md)为准。
+
+当前算法仍为已冻结 medium/v5 整段 ASR + 全局 CTC。显式 HTTP 模型模式装配真实 TCN VAD 与 B speaker/词级合并，使用持久队列和可终止 worker；普通启动保持 queued/vad。摘要未配置时保留转写并如实报告 partial_success，不生成模拟或空摘要。health 1.2.0 的 processing_ready 表示转写处理就绪，summary 单独报告。A turn/segment 候选仍仅在现有本地工作区，未被此集成选用；代码/离线测试不等于完整真实模型验收。参见[后端说明](SystemCode/backend/README.md)和[路线边界](Miscellaneous/A_PROCESSING_ROUTES.md)。
+
+真实摘要已提供独立显式 `--summary-services`、冻结非秘密配置、可终止 worker 和 full/retry 共用调用 gate；可只为已有转写运行 HTTP 摘要重试。默认关闭，启动不请求 provider，key 仅来自服务器环境且不写文件/CLI/数据库/日志。用户选定 OpenAI `gpt-6-luna`、显式 reasoning `none`；本机已通过用户 PyCharm 运行环境中的凭据完成有限真实摘要请求，agent不读取或记录凭据值。105.2秒样本的摘要生成成功且5条要点引用覆盖完整，但仍有2处轻微语义过强，不能宣称语义全面达标或完整会议质量通过；配置 ready 也不能替代质量验收。前述摘要验收时未启动 HF 任务；当前 HF 发布与获取规则见下段，仍不写最终报告。
 
 
 **2026-10-25 当前默认决定：**后续项目 ASR 使用微调后的 Whisper medium full/update 252，采用已冻结 v5 有限解码控制；独立公开入口与默认相对路径见 inference README。旧 small 配置、基线、模型包和历史结果保持冻结，仅用于明确的历史复现。B/C integration、HTTP 模型生命周期和 processing_ready=false 状态不变。
 
-更新日期：2026-10-25。适用范围：本仓库及三名成员使用的 coding agent。
+更新日期：2026-10-28。适用范围：本仓库及三名成员使用的 coding agent。下文第3–9步的未接HTTP描述为历史实现边界；当前入口以本文首段和后端说明为准。
 
 ## 项目基线与任务范围
 
-- 项目为 MeetTrace，处理上传的英文会议录音。公共契约、FastAPI、SQLite/文件/版本存储、上传查询、音频准备及内部编排已实现；Whisper ASR/CTC 对齐和独立模型包推理可用。B/C 真实服务与 HTTP 模型生命周期仍待 integration，health.processing_ready=false。
+- 项目为 MeetTrace，处理上传的英文会议录音。公共契约、FastAPI、SQLite/文件/版本存储、上传查询、音频准备及内部编排已实现；显式模型模式提供真实服务装配与 HTTP worker 生命周期。默认不启用模型；本机真实GPU/HTTP有限功能验收已覆盖一场完整会议、短语音、静音及取消/重启恢复，完整模型与摘要质量评估仍待完成。
 - 每次开始先读取本文、[项目范围](Miscellaneous/PROJECT_SCOPE.md)、[分工表](Miscellaneous/TEAM_WORK_ALLOCATION.md)和本次模块 README；查看分支及已有修改，保留其他人的工作。
 - 只实现当前授权任务。仓库初始化不包含启动训练、下载完整数据集、调用收费摘要服务或部署系统。
 - 角色能从任务确定时直接采用。已有授权内的实现、必要验证和修复持续完成，不重复要求确认。
@@ -74,6 +80,10 @@
 
 本机已安装 Postman CLI，可用于 API 工程。实际 API 建立后可按授权任务增加 collection 和环境模板；只提交脱敏值，不将实际凭据放入 collection。当前 CI 测试真实health及基础HTTP行为，不假设会议业务接口已经存在。
 
+
+## 固定公开模型获取
+
+当前默认 A 包为 `Dataset/bundles/medium-hf-v1`；旧 `medium-http-v1` 保留。来源固定在 `SystemCode/config/inference-release.json` 的公开 repo/40位commit与manifest字节数/SHA。已有有效包优先离线；仅目标目录不存在时，显式HTTP模型后台准备、Assembly及CLI infer下载约4.3GB完整A包并逐项验证、原子发布。坏包不覆盖；普通启动与health不下载，validate/preflight只校验已有包。B/C资产仍独立交付。更改代码后须重启后端；发布成功以真实repo/commit与验证证据为准，不伪造上传状态。
 
 ## 独立推理交接
 

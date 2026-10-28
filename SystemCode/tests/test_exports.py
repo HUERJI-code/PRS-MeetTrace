@@ -67,19 +67,19 @@ def test_json_export_is_an_immutable_validated_document(client, app):
     assert response.status_code == 200
     result = ExportResult.model_validate_json(response.content)
     assert (result.transcript_revision, result.summary_revision, result.format) == (1, 1, 'json')
-    assert result.download_url == f'/api/v1/meetings/{mid}/exports/json-t1-s1'
-    download = client.get(result.download_url)
+    assert result.download_url == f'/api/v1/meetings/{mid}/exports/readable-v1-json-t1-s1'
+    download = client.get(result.download_url.replace('readable-v1-', ''))
     assert download.status_code == 200 and download.headers['content-type'] == 'application/json'
     assert download.headers['content-disposition'] == f'attachment; filename="meettrace-{mid}-json-t1-s1.json"'
     document = ExportDocument.model_validate_json(download.content)
     assert document.is_demo and document.summary is not None
     assert document.transcript == app.state.repository.get_result(mid, 'transcript')
-    assert client.get(result.download_url).content == download.content
+    assert client.get(result.download_url.replace('readable-v1-', '')).content == download.content
 
 
 def test_text_export_keeps_revisions_content_and_segment_ids(client, app):
     mid = meeting(client, app)
-    url = export(client, mid, 'format=txt&transcript_revision=1&summary_revision=1').json()['download_url']
+    url = f'/api/v1/meetings/{mid}/exports/txt-t1-s1'
     download = client.get(url)
     assert download.headers['content-type'] == 'text/plain; charset=utf-8'
     text = download.text
@@ -101,11 +101,14 @@ def test_text_export_keeps_revisions_content_and_segment_ids(client, app):
 def test_transcript_only_export_never_attaches_a_summary(client, app):
     mid = meeting(client, app)
     result = export(client, mid, 'format=txt&transcript_revision=1').json()
-    assert result['summary_revision'] is None and result['download_url'].endswith('/exports/txt-t1')
+    assert result['summary_revision'] is None and result['download_url'].endswith('/exports/readable-v1-txt-t1')
     text = client.get(result['download_url']).text
-    assert 'Summary: not included' in text and '== Key points ==' not in text
+    assert '== Key points ==' not in text and 'Transcript revision' not in text
     document = client.get(f'/api/v1/meetings/{mid}/exports/json-t1').json()
     assert document['summary'] is None and document['summary_revision'] is None
+    readable = export(client, mid, 'format=json&transcript_revision=1').json()
+    content = client.get(readable['download_url']).json()
+    assert content['summary'] is None and 'summary_revision' not in content
 
 
 def test_failed_summary_exports_transcript_only(client, app):
@@ -117,7 +120,7 @@ def test_failed_summary_exports_transcript_only(client, app):
 
 def test_new_transcript_conflicts_but_issued_links_stay_valid(client, app):
     mid = meeting(client, app)
-    before = client.get(export(client, mid, 'format=txt&transcript_revision=1&summary_revision=1').json()['download_url'])
+    before = client.get(f'/api/v1/meetings/{mid}/exports/txt-t1-s1')
     replace_transcript(app, mid)
     response = export(client, mid, 'format=txt&transcript_revision=1')
     assert response.status_code == 409 and code(response) == 'version_conflict'
@@ -157,7 +160,8 @@ def test_export_query_is_strict(client, app, query):
     assert response.status_code == 422 and code(response) == 'invalid_request'
 
 
-@pytest.mark.parametrize('export_id', ['json-t01', 'json-t1-s0', 'xml-t1', 'json-t9', 'json-t1-s9', 'json_t1', 'JSON-t1'])
+@pytest.mark.parametrize('export_id', ['json-t01', 'json-t1-s0', 'xml-t1', 'json-t9', 'json-t1-s9', 'json_t1', 'JSON-t1',
+                                     'readable-v1-json-t01', 'readable-v2-json-t1', 'readable-v1-readable-v1-json-t1'])
 def test_unknown_or_non_canonical_downloads_are_not_found(client, app, export_id):
     mid = meeting(client, app)
     response = client.get(f'/api/v1/meetings/{mid}/exports/{export_id}')
@@ -208,7 +212,7 @@ def test_openapi_documents_both_export_routes(client):
              if p['in'] == 'query'}
     assert query == {'format': True, 'transcript_revision': True, 'summary_revision': False}
     download = paths['/api/v1/meetings/{meeting_id}/exports/{export_id}']['get']['responses']['200']
-    assert download['content']['application/json']['schema']['$ref'].endswith('ExportDocument')
+    assert 'anyOf' in download['content']['application/json']['schema']
     assert 'text/plain' in download['content'] and 'Content-Disposition' in download['headers']
 
 
@@ -217,3 +221,60 @@ def test_repository_root_has_no_export_files(client, app, tmp_path):
     before = sorted(Path(tmp_path).rglob('*'))
     client.get(export(client, mid, 'format=json&transcript_revision=1').json()['download_url'])
     assert sorted(Path(tmp_path).rglob('*')) == before
+
+
+@pytest.mark.parametrize('format', ['json', 'txt'])
+def test_readable_download_has_only_dialogue_and_complete_summary(client, app, format):
+    mid = meeting(client, app)
+    result = export(client, mid, f'format={format}&transcript_revision=1&summary_revision=1').json()
+    assert '/exports/readable-v1-' in result['download_url']
+    response = client.get(result['download_url'])
+    assert response.status_code == 200
+    assert response.headers['content-disposition'] == f'attachment; filename="meettrace-readable.{format}"'
+    assert 'MOCK DATA' in response.text
+    for forbidden in ('start_sec', 'end_sec', 'segment_id', 'source_segment_ids', 'model_version',
+                      'schema_version', 'transcript_revision', 'summary_revision', 'Sources:', 'Times are'):
+        assert forbidden not in response.text
+    summary = app.state.repository.get_result(mid, 'summary')
+    for item in summary.key_points + summary.decisions + summary.action_items:
+        assert item.text in response.text
+    if format == 'json':
+        content = response.json()
+        assert set(content) == {'transcript', 'summary', 'notice'}
+        assert all(set(turn) == {'speaker', 'text'} for turn in content['transcript'])
+        assert set(content['summary']) == {'key_points', 'decisions', 'action_items'}
+        from pydantic import TypeAdapter
+        from meettrace_backend.meetings import ReadableExportDocument
+        assert isinstance(TypeAdapter(ExportDocument | ReadableExportDocument).validate_python(content),
+                          ReadableExportDocument)
+        schema = client.get('/openapi.json').json()['paths'][
+            '/api/v1/meetings/{meeting_id}/exports/{export_id}']['get']['responses']['200'][
+                'content']['application/json']['schema']
+        assert '$ref' not in schema
+        assert {item['$ref'] for item in schema['anyOf']} == {
+            '#/components/schemas/ExportDocument', '#/components/schemas/ReadableExportDocument'}
+    replace_transcript(app, mid)
+    assert client.get(result['download_url']).content == response.content
+
+
+def test_readable_projection_groups_only_adjacent_known_speakers():
+    from types import SimpleNamespace as NS
+    from meettrace_backend.exports.render import readable_document, render_readable
+    segments = [NS(speaker_id=speaker, text=text) for speaker, text in
+                [('a', 'First'), ('a', 'second'), (None, 'Unknown one'), (None, 'Unknown two'),
+                 ('a', 'Third'), ('b', 'Fourth'), ('a', 'Fifth')]]
+    summary = NS(key_points=[NS(text='Point')], decisions=[NS(text='Decision')],
+                 action_items=[NS(text='Act', owner='Speaker A', due_date='Friday'),
+                               NS(text='Other', owner=None, due_date=None)])
+    document = NS(is_demo=False, transcript=NS(speakers=[NS(speaker_id='a', label='Speaker A'),
+                  NS(speaker_id='b', label='Speaker B')], segments=segments), summary=summary)
+    content = readable_document(document)
+    assert set(content) == {'transcript', 'summary'}
+    assert [turn['text'] for turn in content['transcript']] == [
+        'First second', 'Unknown one', 'Unknown two', 'Third', 'Fourth', 'Fifth']
+    assert [turn['speaker'] for turn in content['transcript']][1:3] == ['Unknown speaker'] * 2
+    assert content['summary']['action_items'] == [
+        {'text': 'Act', 'owner': 'Speaker A', 'due_date': 'Friday'}, {'text': 'Other'}]
+    assert 'Owner: Speaker A · Due: Friday' in render_readable(document, 'txt').decode()
+    document.summary = None
+    assert readable_document(document)['summary'] is None

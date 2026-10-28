@@ -1,5 +1,15 @@
 # 第7步：内部编排与显式模拟对接
 
+## 2026-10-28 当前生命周期补充
+
+显式 HTTP 模型模式已将此编排接入持久模型队列和可终止子进程。装配使用真实 TCN VAD、冻结 medium/v5 整段 ASR、Robust 全局 CTC 与 B speaker/词级合并；默认普通启动仍只完成音频准备。服务配置和启动见[后端说明](../../README.md)，不采用 A 本地 turn/segment 候选。
+
+原同步调用默认仍为120秒协作 deadline；HTTP worker 使用显式受限 deadline，并由父进程执行硬超时、关停与取消。队列 owner 与子进程 pipeline owner 分开记录，子进程结束后才释放领取权。使用稳定 request key 恢复同输入/版本的 checkpoint；已原子发布的转写不重复执行前阶段或增加 revision。结果继续通过短事务、owner 与 current revision CAS 防止旧进程覆盖新结果。
+
+`Services.summary=None` 是明确的禁用状态。完整转写发布后进入 `partial_success/summary`，没有 current summary，也不为静音生成空摘要；摘要 retry 在无服务时返回409。health 1.2.0 的 processing_ready 仅表示转写处理可用，summary 能力独立报告。GPU lease 只协调使用同一部署目录的调用；worker 硬杀后的清理必须核对确切 owner，不能删除其他活跃调用的锁。本机真实GPU/HTTP有限功能验收已通过，范围见后端说明；模型质量benchmark、LLM与跨平台验收仍单独进行。
+
+以下第7步说明保留历史边界；其中“无后台模型队列”和“普通 HTTP 不运行模型”仅适用于当时实现及当前默认无模型启动。
+
 本页保留原 WordTimeline 编排顺序与契约。A 未发布的本地 turn/segment 候选由 A 直接构建粗时间转写，绕过词时间/B word merge，未接本编排或 HTTP。 参见[处理路线、调用前提与验证边界](../../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
 
 本目录实现可复用服务契约、同步编排、短事务阶段/checkpoint、原录音版本与摘要单独重试。本目录负责编排，不承载模型算法或权重；A/B/C 独立服务与导出已在各模块交付，但未装配进普通 HTTP 模型生命周期。正常 HTTP 上传继续真实音频准备后停在 `queued/vad`、`is_demo=false`；应用 lifespan 不启动模型任务。health 的 `processing_ready=false` 和模型 `not_implemented` 保持真实含义。

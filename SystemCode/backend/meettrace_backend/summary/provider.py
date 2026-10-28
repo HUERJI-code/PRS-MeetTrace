@@ -8,8 +8,12 @@ import httpx
 from .service import GroundedSummaryService, SummaryFailure
 
 
+REASONING_EFFORTS = ('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max')
+
+
 class ChatCompletion:
-    def __init__(self, *, endpoint, model, api_key, attempts=2, max_completion_tokens=2500, transport=None):
+    def __init__(self, *, endpoint, model, api_key, attempts=2, max_completion_tokens=2500,
+                 reasoning_effort=None, transport=None):
         url = urlsplit(endpoint)
         if url.scheme != 'https' or not url.hostname or url.username or url.password or url.query or url.fragment:
             raise ValueError('Summary endpoint must be an explicit HTTPS URL without credentials/query')
@@ -21,14 +25,23 @@ class ChatCompletion:
             raise ValueError('Invalid provider attempt budget')
         if type(max_completion_tokens) is not int or not 128 <= max_completion_tokens <= 8000:
             raise ValueError('Invalid completion token budget')
+        if reasoning_effort is not None and reasoning_effort not in REASONING_EFFORTS:
+            raise ValueError('Invalid reasoning effort')
         self.endpoint, self.model, self._api_key = endpoint, model, api_key
         self.attempts, self.max_completion_tokens = attempts, max_completion_tokens
+        self.reasoning_effort = reasoning_effort
         self.transport = transport
-        self.identity = hashlib.sha256(json.dumps([endpoint, model, attempts, max_completion_tokens]).encode()).hexdigest()
+        identity = [endpoint, model, attempts, max_completion_tokens]
+        # Omitting effort preserves the original payload and provider identity.
+        if reasoning_effort is not None:
+            identity.append({'reasoning_effort': reasoning_effort})
+        self.identity = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
 
     def __call__(self, messages, context):
         payload = {'model': self.model, 'messages': messages, 'response_format': {'type': 'json_object'},
                    'max_completion_tokens': self.max_completion_tokens}
+        if self.reasoning_effort is not None:
+            payload['reasoning_effort'] = self.reasoning_effort
         for attempt in range(self.attempts):
             context.check()
             timeout = min(15.0, context.deadline - time.monotonic())
@@ -75,5 +88,6 @@ class ChatCompletion:
 def build_from_env():
     """Call explicitly at app setup; never enables paid calls by import alone."""
     completion = ChatCompletion(endpoint=os.environ.get('MEETTRACE_SUMMARY_ENDPOINT', ''),
-        model=os.environ.get('MEETTRACE_SUMMARY_MODEL', ''), api_key=os.environ.get('MEETTRACE_SUMMARY_API_KEY', ''))
+        model=os.environ.get('MEETTRACE_SUMMARY_MODEL', ''), api_key=os.environ.get('MEETTRACE_SUMMARY_API_KEY', ''),
+        reasoning_effort=os.environ.get('MEETTRACE_SUMMARY_REASONING_EFFORT'))
     return GroundedSummaryService(completion)

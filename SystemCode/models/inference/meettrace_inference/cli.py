@@ -1,4 +1,4 @@
-"""Explicit export/CPU preflight/portable CUDA inference; no implicit download."""
+"""Explicit export/CPU preflight/portable CUDA inference with pinned acquisition."""
 import argparse
 import hashlib
 import io

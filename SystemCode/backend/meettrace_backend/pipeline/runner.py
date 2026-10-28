@@ -8,14 +8,21 @@ from meettrace_contracts import (SpeechIntervals, WordTimeline, SpeakerTimeline,
     TranscriptResult, SummaryResult, Revision, unique, validate_summary)
 from ..persistence.database import Conflict
 from ..persistence.repository import identifier
+from ..summary.service import safe_failure_reason
 from .contracts import Recording, Recognition, Context, Cancelled, Versions
 from .store import Store
 
 
+class SummaryTimedOut(RuntimeError):
+    """An independent summary budget expired after transcription was saved."""
+
+
 class Pipeline:
-    def __init__(self, repository, audio_runner, services, *, timeout=120.0, stop=None):
-        if type(timeout) not in (int, float) or not 0 < timeout <= 120:
-            raise ValueError('Pipeline deadline must be within 120 seconds.')
+    def __init__(self, repository, audio_runner, services, *, timeout=120.0, stop=None, max_timeout=120.0):
+        if type(max_timeout) not in (int, float) or not 0 < max_timeout <= 21600:
+            raise ValueError('Pipeline maximum deadline must be within 21600 seconds.')
+        if type(timeout) not in (int, float) or not 0 < timeout <= max_timeout:
+            raise ValueError('Pipeline deadline exceeds the configured bound.')
         self.repo = repository
         self.audio = audio_runner
         self.services = services
@@ -126,6 +133,9 @@ class Pipeline:
             self.store.publish_transcript(job, token, vad, words, speakers, transcript)
             self.store.stage(job, token, 'summary')
             self._event(job, 'summary', 'started')
+            if self.services.summary is None:
+                self.store.finish_failure(job, token, code='summary_not_configured')
+                return self.repo.get_status(meeting_id)
             revision = self.store.next_summary(job, token)
             summary = SummaryResult(meeting_id=meeting_id, transcript_revision=target, summary_revision=revision,
                 model_version=self.versions.summary, key_points=[], decisions=[], action_items=[]) if silent else self.services.summary(self._copy(transcript), revision, context)
@@ -133,6 +143,9 @@ class Pipeline:
             context.check()
             self.store.publish_summary(job, token, summary)
             self._event(job, 'summary', 'completed')
+        except SummaryTimedOut:
+            self.store.finish_failure(job, token, code='processing_timeout')
+            self._event(job, 'summary', 'failed')
         except Cancelled:
             self.store.finish_failure(job, token, cancelled=True)
             self._event(job, 'done', 'cancelled')
@@ -143,9 +156,9 @@ class Pipeline:
             except Conflict:
                 pass
             raise Conflict('Processing ownership or result revision changed.') from None
-        except Exception:
+        except Exception as exc:
             try:
-                self.store.finish_failure(job, token)
+                self.store.finish_failure(job, token, code=safe_failure_reason(exc))
             except Conflict:
                 raise Conflict('Processing ownership or result revision changed.') from None
             self._event(job, 'done', 'failed')
@@ -219,6 +232,9 @@ class Pipeline:
             context.check()
             self.store.publish_summary(job, token, summary)
             self._event(job, 'summary', 'completed')
+        except SummaryTimedOut:
+            self.store.finish_failure(job, token, code='processing_timeout')
+            self._event(job, 'summary', 'failed')
         except Cancelled:
             self.store.finish_failure(job, token, cancelled=True)
             self._event(job, 'summary', 'cancelled')
@@ -228,9 +244,9 @@ class Pipeline:
             except Conflict:
                 pass
             raise Conflict('Processing ownership or result revision changed.') from None
-        except Exception:
+        except Exception as exc:
             try:
-                self.store.finish_failure(job, token)
+                self.store.finish_failure(job, token, code=safe_failure_reason(exc))
             except Conflict:
                 raise Conflict('Processing ownership or result revision changed.') from None
             self._event(job, 'summary', 'failed')

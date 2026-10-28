@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { ClipboardList, RotateCw, Sparkles } from 'lucide-react';
 import { describeError } from '../api/client';
 import type { ActionItem, Segment, SummaryItem, SummaryResult } from '../api/contracts';
-import { formatTime } from '../format';
 import { asApiError, type Load } from '../hooks';
 import { retryErrorMessage, isMockVersion, type SummaryState } from '../summary';
-import { isTimed, speakerKey, type SpeakerInfo } from '../transcript';
+import { isTimed } from '../transcript';
 import { Badge, Banner, Button, Card, EmptyState, Spinner } from '../ui';
 
 export type SummaryProps = {
@@ -16,23 +15,9 @@ export type SummaryProps = {
   onRetry: () => Promise<void>;
 };
 
-function SourceChip({ segment, speaker, onSource }:
-  { segment: Segment; speaker: SpeakerInfo | undefined; onSource: (segmentId: string) => void }) {
-  const label = speaker?.label ?? 'Unknown speaker';
-  const time = isTimed(segment) ? formatTime(segment.start_sec) : null;
-  return (
-    <button type="button" className={`chip chip-sm ${speaker?.colorClass ?? 'spk-unknown'}`}
-            aria-label={time ? `Play source at ${time}, ${label}` : `Show source, ${label}, no timing`}
-            title={segment.text} onClick={() => onSource(segment.segment_id)}>
-      <span className="swatch" aria-hidden />
-      {time ?? 'No timing'}
-    </button>
-  );
-}
-
-function Items({ title, items, segments, speakers, onSource }: {
+function Items({ title, items, segments, playbackAvailable, onSource }: {
   title: string; items: Array<SummaryItem | ActionItem>; segments: Map<string, Segment>;
-  speakers: Map<string, SpeakerInfo>; onSource: (segmentId: string) => void;
+  playbackAvailable: boolean; onSource: (segmentId: string) => void;
 }) {
   if (items.length === 0) return null;
   return (
@@ -41,23 +26,30 @@ function Items({ title, items, segments, speakers, onSource }: {
       <ul className="summary-list">
         {items.map((item) => {
           const action = 'owner' in item ? item : null;
+          // Resolve all citations in this revision; citation order does not determine playback.
+          const target = item.source_segment_ids.map((id) => segments.get(id))
+            .filter((segment): segment is Segment => segment !== undefined)
+            .filter(isTimed)
+            .filter((segment) => segment.alignment_status === 'aligned'
+              && Number.isFinite(segment.start_sec) && Number.isFinite(segment.end_sec)
+              && segment.start_sec >= 0 && segment.end_sec > segment.start_sec)
+            .sort((a, b) => a.start_sec - b.start_sec)[0];
+          const unavailable = !playbackAvailable ? 'Recording unavailable.'
+            : !target ? 'No timed source available.' : null;
+          const hintId = 'summary-source-' + item.item_id;
           return (
             <li key={item.item_id}>
-              <p>{item.text}</p>
+              <p><button type="button" className="summary-text" disabled={!!unavailable}
+                         aria-describedby={unavailable ? hintId : undefined}
+                         title={unavailable ?? 'Play cited recording'}
+                         onClick={() => target && onSource(target.segment_id)}>{item.text}</button></p>
+              {unavailable && <p className="subtle" id={hintId}>{unavailable}</p>}
               {action && (action.owner || action.due_date) && (
                 <p className="subtle">
                   {[action.owner && `Owner: ${action.owner}`, action.due_date && `Due: ${action.due_date}`]
                     .filter(Boolean).join(' · ')}
                 </p>
               )}
-              <div className="sources" role="group" aria-label="Sources">
-                {item.source_segment_ids.map((id) => {
-                  const segment = segments.get(id);
-                  // Validation guarantees the citation exists in this revision; skip defensively if not.
-                  return segment && <SourceChip key={id} segment={segment} speaker={speakers.get(speakerKey(segment))}
-                                                onSource={onSource} />;
-                })}
-              </div>
             </li>
           );
         })}
@@ -94,9 +86,9 @@ function RetryBanner({ tone, message, action, onRetry }:
  * Key points, decisions and action items. Every item links to the transcript segments it cites;
  * the summary has no times of its own, so playback times come from the transcript.
  */
-export default function SummaryCard({ summary, transcriptRevision, segments, speakers, onSource }: {
+export default function SummaryCard({ summary, transcriptRevision, segments, playbackAvailable, onSource }: {
   summary: SummaryProps; transcriptRevision: number; segments: Map<string, Segment>;
-  speakers: Map<string, SpeakerInfo>; onSource: (segmentId: string) => void;
+  playbackAvailable: boolean; onSource: (segmentId: string) => void;
 }) {
   const { state, load } = summary;
   const value = state === 'ready' && load?.state === 'ready' ? load.value : null;
@@ -134,7 +126,7 @@ export default function SummaryCard({ summary, transcriptRevision, segments, spe
   } else if (value!.key_points.length + value!.decisions.length + value!.action_items.length === 0) {
     body = <EmptyState icon={ClipboardList} title="Nothing to summarize">No key points, decisions or action items were found.</EmptyState>;
   } else {
-    const common = { segments, speakers, onSource };
+    const common = { segments, playbackAvailable, onSource };
     body = (
       <>
         <Items title="Key points" items={value!.key_points} {...common} />
