@@ -1,6 +1,6 @@
 # 项目报告与展示
 
-最终报告：[Group 7 MeetTrace Final Report](PRS-Group7-MeetTrace-Final-Report.docx)（英文，28页，证据截止2026-10-28）。报告包含系统设计、模型调整过程、集成评估、局限和安装说明。
+最终报告：[Group 7 MeetTrace Final Report](PRS-Group7-MeetTrace-Final-Report.docx)（英文，26页，证据截止2026-10-28；文字修订于2026-10-29）。报告包含使用的工具与技术、系统设计与模型、系统性能、发现与讨论，并保留模型调整过程和评估局限。附录包括安装与用户指南、课程技术映射；提案附录已移除。
 
 报告结构见[报告大纲](REPORT_OUTLINE.md)，安装与用户指南见 [INSTALLATION_AND_USER_GUIDE.md](INSTALLATION_AND_USER_GUIDE.md)，技术覆盖见 [COURSE_MAPPING.md](COURSE_MAPPING.md)。
 
