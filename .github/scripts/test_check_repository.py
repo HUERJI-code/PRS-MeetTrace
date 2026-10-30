@@ -73,7 +73,7 @@ class RepositoryChecksTest(unittest.TestCase):
         self.assertTrue(any('missing the agreed structure' in error for error in self.inspect()[0]))
 
     def test_broken_links_fail_but_fenced_examples_and_urls_do_not(self):
-        self.write('README.md', '[rules](AGENTS.md)\n[web](https://example.com)\n```md\n[example](missing.md)\n```\n')
+        self.write('README.md', '[system](SystemCode/README.md)\n[web](https://example.com)\n```md\n[example](missing.md)\n```\n')
         self.assertEqual(self.inspect()[0], [])
         self.write('README.md', '[missing](missing.md)\n')
         self.assertTrue(any('Broken local' in error for error in self.inspect()[0]))

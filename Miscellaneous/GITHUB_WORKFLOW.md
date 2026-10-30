@@ -4,7 +4,7 @@ Updated: 2026-10-14. The user confirmed continued use of the MRP automatic merge
 
 ## Routine development workflow
 
-1. Clone the private repository and read [AGENTS.md](../AGENTS.md). Preserve existing local changes.
+1. Clone the private repository and read the [README](../README.md) and relevant module guide. Preserve existing local changes.
 2. Create a short-lived feature branch from latest main; implement changes, relevant tests and documentation.
 3. Push the branch and create an English PR targeting main. Keep unfinished work Draft.
 4. The latest PR commit triggers MeetTrace CI; fix failures and push a new commit to rerun.

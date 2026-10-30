@@ -28,7 +28,7 @@ DATASET_PUBLIC_FILES = frozenset({
 })
 PROVENANCE = 'Dataset/sample/provenance.json'
 SAMPLE_ARTIFACTS = DATASET_PUBLIC_FILES - {'Dataset/README.md', PROVENANCE}
-REQUIRED_FILES = ('README.md', 'AGENTS.md', 'SystemCode/README.md',
+REQUIRED_FILES = ('README.md', 'SystemCode/README.md',
     'ProjectReport/README.md', 'Video/README.md', 'Miscellaneous/README.md',
     'members.txt', 'SystemCode/config/project.example.json', *sorted(DATASET_PUBLIC_FILES))
 SAMPLE_AUDIO = 'Dataset/raw/audio/ES2002a.Array1-01.sample.wav'
