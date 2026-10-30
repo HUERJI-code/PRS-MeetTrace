@@ -36,7 +36,7 @@ See [ci.yml](../.github/workflows/ci.yml), using Python 3.11, Node 22, npm and U
 | Frontend checks | `npm ci`, `npm run lint`, `npm run test:ci`, `npm run build` | When frontend code or package.json appears |
 | CI | Aggregate actually required checks; failures, cancellations and unexpected skips cannot pass | Every run |
 
-At initialization, Python/frontend application directories contain only READMEs, so their jobs are skipped. CI script tests still run; skipped application jobs do not mean model/application tests passed. The first implementation must include real tests.
+The delivered application includes both Python and frontend code, so both application jobs run.
 
 Python implementation requires `SystemCode/backend/requirements-ci.txt` and tests in `SystemCode/tests/`; zero collected pytest tests fail. The frontend requires package metadata, an npm lockfile, working lint/test:ci/build and test files. Do not fabricate passes with echo, ignored exit codes or zero-test allowances. Ordinary CI does not download AMI, train large models, call paid real APIs or deploy.
 
@@ -69,6 +69,6 @@ The former covers stale CI/head, failed reruns, reviews, stale branches, control
 
 The CI workflow has only `contents: read`. The automatic merge job has `contents: write`, `pull-requests: read` and `actions: write`; write permission supports verified merging and triggering main checks. The repository allows only pinned SHAs for official checkout, setup-python and setup-node Actions; maintain the allowlist when upgrading workflows.
 
-The repository remains private. [GitHub private repository branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches) depends on the account plan; see [repository settings](REPOSITORY_SETTINGS.md) for verified remote status. Where supported, require PRs, successful `CI`, an up-to-date branch and resolved discussions, with zero required human approvals. Without support, workflow agreements cannot enforce restrictions against members pushing directly to main.
+The repository remains private. [GitHub private repository branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches) depends on the account plan; see [repository settings](GITHUB_WORKFLOW.md) for verified remote status. Where supported, require PRs, successful `CI`, an up-to-date branch and resolved discussions, with zero required human approvals. Without support, workflow agreements cannot enforce restrictions against members pushing directly to main.
 
 Use standard Linux runners, 2–10 minute job timeouts and cancellation of older runs on the same PR; do not store large build artifacts or enable paid runners. Account Actions usage is shared across members' projects; this task does not change billing or budgets.

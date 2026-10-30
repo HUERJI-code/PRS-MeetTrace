@@ -1,6 +1,6 @@
-# Shared AMI development subset for A step 6
+# Shared AMI data preparation
 
-A/B/C use the [frozen manifest](ami.selected.json), splitting complete meeting series before cropping. This step downloaded, decoded and validated 16 recordings and their linked transcription annotations. It did not train models, prepare model-specific crops, download models or run inference. This development subset is not a complete AMI benchmark or a model-performance result.
+This module acquires, decodes and validates the [frozen 16-meeting manifest](ami.selected.json), splitting complete meeting series before cropping. For all model data roles, the expanded ASR set and the public sample, see the [Dataset guide](../../Dataset/README.md).
 
 ## Selection, sources and license
 
@@ -49,7 +49,7 @@ python SystemCode/data/run.py validate
 From any working directory, use `python <repo>/SystemCode/data/run.py ...`; default paths resolve from the repository. Only download accesses the network; prepare/validate require complete local sources. `--dataset-root Dataset/another-run` must be repository-relative and within ignored Dataset. Absolute paths, `..`, symlinks and Windows junctions/reparse points are rejected. `--manifest <path>` accepts another reviewed manifest, with relative paths also anchored to the repository, while enforcing the same four complete series, partitions and channel. CI uses original small fixtures with the same manifest shape without changing the selection policy. Failure returns nonzero; Ctrl+C/SIGTERM cancellation returns 130. Network connect/read cancellation can wait for the 30-second socket timeout.
 
 ```text
-Dataset/                            Entire directory ignored by Git
+Dataset/                            Only README.md and the named sample files are tracked
   raw/
     ami_public_manual_1.6.2.zip      Complete manual package with fixed hash
     <meeting>.source.json           Complete-download observations
@@ -82,6 +82,6 @@ audio_inputs = data.inference_inputs("test") # Audio only, with PCM/provenance v
 crop = data.crop("ES2002a", 10.0, 12.0)      # Original timeline; inherits train split and series.
 ```
 
-The reader binds the canonical manifest SHA256 and standard meeting paths, rejecting stale indexes, misplaced audio, modified durations or incorrect reference provenance. Reading one meeting does not rescan the corpus; use validate for complete checks. All ASR/VAD/speaker crops inherit the split through `crop_identity()` / `SharedDataset.crop()`; there is no independent random crop-splitting interface. Train prepares task-specific labels, dev selects parameters and test is for final scoring. This step provides shared references, indexes and time mapping only. It did not generate Whisper pairs, non-overlapping speaker-training crops or frame-level VAD labels, nor implement models, the complete pipeline or paid APIs.
+The reader binds the canonical manifest SHA256 and standard meeting paths, rejecting stale indexes, misplaced audio, modified durations or incorrect reference provenance. Reading one meeting does not rescan the corpus; use validate for complete checks. All ASR/VAD/speaker crops inherit the split through `crop_identity()` / `SharedDataset.crop()`; there is no independent random crop-splitting interface. Train prepares task-specific labels, dev selects parameters and test is for final scoring. This module provides shared references, indexes and time mapping. Model-specific sample generation is described in the Dataset and model guides.
 
-`test_shared_ami_data.py` generates original small XML and pulse-PCM fixtures. It covers offline prepare/resume/validate for 16 meetings, real CLI calls across working directories, NXT/source anomalies, split/physical-participant leakage, downloads/ZIP/cache/cancellation/collisions, misplaced indexes/durations and Windows junctions. CI downloads neither AMI nor models. The 19 public schemas retain their shapes; existing HTTP/storage/audio tests and 47 infrastructure checks continue to run. Remote results are recorded in the step's PR.
+`test_shared_ami_data.py` generates original small XML and pulse-PCM fixtures. It covers offline prepare/resume/validate for 16 meetings, real CLI calls across working directories, NXT/source anomalies, split/physical-participant leakage, downloads/ZIP/cache/cancellation/collisions, misplaced indexes/durations and Windows junctions. CI downloads neither AMI nor models. Application and repository checks run through CI.

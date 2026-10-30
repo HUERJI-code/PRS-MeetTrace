@@ -1,0 +1,862 @@
+{
+  "meeting_id": "ES2002a",
+  "series_id": "ES2002",
+  "split": "train",
+  "audio": "meeting.wav",
+  "timeline": "clip_relative_seconds",
+  "duration_sec": 25.0,
+  "source_offset_sec": 77.3,
+  "transcript": "Hi I'm David and I'm supposed to be an industrial designer Okay And I'm Andrew and I'm uh our marketing Um expert I'm Craig and I'm User Interface Great Okay Um so we're designing a new remote control and um Oh I have to record who's here actually So that's David Andrew and Craig isn't it",
+  "words": [
+    {
+      "id": "ES2002a.A.words0",
+      "speaker": "A",
+      "text": "Hi",
+      "start_sec": 0.14,
+      "end_sec": 0.44,
+      "source_start_sec": 77.44,
+      "source_end_sec": 77.74,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words0",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words2",
+      "speaker": "A",
+      "text": "I'm",
+      "start_sec": 0.44,
+      "end_sec": 0.86,
+      "source_start_sec": 77.74,
+      "source_end_sec": 78.16,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words2",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words3",
+      "speaker": "A",
+      "text": "David",
+      "start_sec": 0.86,
+      "end_sec": 1.3,
+      "source_start_sec": 78.16,
+      "source_end_sec": 78.6,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words3",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words4",
+      "speaker": "A",
+      "text": "and",
+      "start_sec": 1.3,
+      "end_sec": 1.55,
+      "source_start_sec": 78.6,
+      "source_end_sec": 78.85,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words4",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words5",
+      "speaker": "A",
+      "text": "I'm",
+      "start_sec": 1.55,
+      "end_sec": 1.86,
+      "source_start_sec": 78.85,
+      "source_end_sec": 79.16,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words5",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words6",
+      "speaker": "A",
+      "text": "supposed",
+      "start_sec": 1.86,
+      "end_sec": 2.23,
+      "source_start_sec": 79.16,
+      "source_end_sec": 79.53,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words6",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words7",
+      "speaker": "A",
+      "text": "to",
+      "start_sec": 2.23,
+      "end_sec": 2.3,
+      "source_start_sec": 79.53,
+      "source_end_sec": 79.6,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words7",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words8",
+      "speaker": "A",
+      "text": "be",
+      "start_sec": 2.3,
+      "end_sec": 2.44,
+      "source_start_sec": 79.6,
+      "source_end_sec": 79.74,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words8",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words9",
+      "speaker": "A",
+      "text": "an",
+      "start_sec": 2.44,
+      "end_sec": 2.53,
+      "source_start_sec": 79.74,
+      "source_end_sec": 79.83,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words9",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words10",
+      "speaker": "A",
+      "text": "industrial",
+      "start_sec": 2.53,
+      "end_sec": 2.91,
+      "source_start_sec": 79.83,
+      "source_end_sec": 80.21,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words10",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.A.words11",
+      "speaker": "A",
+      "text": "designer",
+      "start_sec": 2.91,
+      "end_sec": 3.57,
+      "source_start_sec": 80.21,
+      "source_end_sec": 80.87,
+      "provenance": {
+        "file": "words/ES2002a.A.words.xml",
+        "nxt_id": "ES2002a.A.words11",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words72",
+      "speaker": "B",
+      "text": "Okay",
+      "start_sec": 3.51,
+      "end_sec": 3.96,
+      "source_start_sec": 80.81,
+      "source_end_sec": 81.26,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words72",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words4",
+      "speaker": "D",
+      "text": "And",
+      "start_sec": 4.78,
+      "end_sec": 4.95,
+      "source_start_sec": 82.08,
+      "source_end_sec": 82.25,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words4",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words5",
+      "speaker": "D",
+      "text": "I'm",
+      "start_sec": 4.95,
+      "end_sec": 5.13,
+      "source_start_sec": 82.25,
+      "source_end_sec": 82.43,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words5",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words6",
+      "speaker": "D",
+      "text": "Andrew",
+      "start_sec": 5.13,
+      "end_sec": 5.57,
+      "source_start_sec": 82.43,
+      "source_end_sec": 82.87,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words6",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words7",
+      "speaker": "D",
+      "text": "and",
+      "start_sec": 5.57,
+      "end_sec": 5.72,
+      "source_start_sec": 82.87,
+      "source_end_sec": 83.02,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words7",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words8",
+      "speaker": "D",
+      "text": "I'm",
+      "start_sec": 5.72,
+      "end_sec": 6.05,
+      "source_start_sec": 83.02,
+      "source_end_sec": 83.35,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words8",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words9",
+      "speaker": "D",
+      "text": "uh",
+      "start_sec": 6.05,
+      "end_sec": 6.47,
+      "source_start_sec": 83.35,
+      "source_end_sec": 83.77,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words9",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words10",
+      "speaker": "D",
+      "text": "our",
+      "start_sec": 6.47,
+      "end_sec": 6.58,
+      "source_start_sec": 83.77,
+      "source_end_sec": 83.88,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words10",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words11",
+      "speaker": "D",
+      "text": "marketing",
+      "start_sec": 6.58,
+      "end_sec": 7.16,
+      "source_start_sec": 83.88,
+      "source_end_sec": 84.46,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words11",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.C.words0",
+      "speaker": "C",
+      "text": "Um",
+      "start_sec": 8.69,
+      "end_sec": 9.87,
+      "source_start_sec": 85.99,
+      "source_end_sec": 87.17,
+      "provenance": {
+        "file": "words/ES2002a.C.words.xml",
+        "nxt_id": "ES2002a.C.words0",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.D.words12",
+      "speaker": "D",
+      "text": "expert",
+      "start_sec": 8.77,
+      "end_sec": 9.2,
+      "source_start_sec": 86.07,
+      "source_end_sec": 86.5,
+      "provenance": {
+        "file": "words/ES2002a.D.words.xml",
+        "nxt_id": "ES2002a.D.words12",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.C.words1",
+      "speaker": "C",
+      "text": "I'm",
+      "start_sec": 9.87,
+      "end_sec": 10.06,
+      "source_start_sec": 87.17,
+      "source_end_sec": 87.36,
+      "provenance": {
+        "file": "words/ES2002a.C.words.xml",
+        "nxt_id": "ES2002a.C.words1",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.C.words2",
+      "speaker": "C",
+      "text": "Craig",
+      "start_sec": 10.06,
+      "end_sec": 10.36,
+      "source_start_sec": 87.36,
+      "source_end_sec": 87.66,
+      "provenance": {
+        "file": "words/ES2002a.C.words.xml",
+        "nxt_id": "ES2002a.C.words2",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.C.words3",
+      "speaker": "C",
+      "text": "and",
+      "start_sec": 10.36,
+      "end_sec": 10.47,
+      "source_start_sec": 87.66,
+      "source_end_sec": 87.77,
+      "provenance": {
+        "file": "words/ES2002a.C.words.xml",
+        "nxt_id": "ES2002a.C.words3",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.C.words4",
+      "speaker": "C",
+      "text": "I'm",
+      "start_sec": 10.47,
+      "end_sec": 10.65,
+      "source_start_sec": 87.77,
+      "source_end_sec": 87.95,
+      "provenance": {
+        "file": "words/ES2002a.C.words.xml",
+        "nxt_id": "ES2002a.C.words4",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.C.words5",
+      "speaker": "C",
+      "text": "User",
+      "start_sec": 10.65,
+      "end_sec": 10.88,
+      "source_start_sec": 87.95,
+      "source_end_sec": 88.18,
+      "provenance": {
+        "file": "words/ES2002a.C.words.xml",
+        "nxt_id": "ES2002a.C.words5",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.C.words6",
+      "speaker": "C",
+      "text": "Interface",
+      "start_sec": 10.88,
+      "end_sec": 11.41,
+      "source_start_sec": 88.18,
+      "source_end_sec": 88.71,
+      "provenance": {
+        "file": "words/ES2002a.C.words.xml",
+        "nxt_id": "ES2002a.C.words6",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words74",
+      "speaker": "B",
+      "text": "Great",
+      "start_sec": 12.0,
+      "end_sec": 12.71,
+      "source_start_sec": 89.3,
+      "source_end_sec": 90.01,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words74",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words76",
+      "speaker": "B",
+      "text": "Okay",
+      "start_sec": 12.71,
+      "end_sec": 15.18,
+      "source_start_sec": 90.01,
+      "source_end_sec": 92.48,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words76",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words79",
+      "speaker": "B",
+      "text": "Um",
+      "start_sec": 15.18,
+      "end_sec": 15.49,
+      "source_start_sec": 92.48,
+      "source_end_sec": 92.79,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words79",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words80",
+      "speaker": "B",
+      "text": "so",
+      "start_sec": 15.49,
+      "end_sec": 15.65,
+      "source_start_sec": 92.79,
+      "source_end_sec": 92.95,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words80",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words81",
+      "speaker": "B",
+      "text": "we're",
+      "start_sec": 15.65,
+      "end_sec": 15.76,
+      "source_start_sec": 92.95,
+      "source_end_sec": 93.06,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words81",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words82",
+      "speaker": "B",
+      "text": "designing",
+      "start_sec": 15.76,
+      "end_sec": 16.18,
+      "source_start_sec": 93.06,
+      "source_end_sec": 93.48,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words82",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words83",
+      "speaker": "B",
+      "text": "a",
+      "start_sec": 16.18,
+      "end_sec": 16.22,
+      "source_start_sec": 93.48,
+      "source_end_sec": 93.52,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words83",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words84",
+      "speaker": "B",
+      "text": "new",
+      "start_sec": 16.22,
+      "end_sec": 16.46,
+      "source_start_sec": 93.52,
+      "source_end_sec": 93.76,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words84",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words85",
+      "speaker": "B",
+      "text": "remote",
+      "start_sec": 16.46,
+      "end_sec": 16.67,
+      "source_start_sec": 93.76,
+      "source_end_sec": 93.97,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words85",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words86",
+      "speaker": "B",
+      "text": "control",
+      "start_sec": 16.67,
+      "end_sec": 17.66,
+      "source_start_sec": 93.97,
+      "source_end_sec": 94.96,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words86",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words87",
+      "speaker": "B",
+      "text": "and",
+      "start_sec": 17.66,
+      "end_sec": 18.1,
+      "source_start_sec": 94.96,
+      "source_end_sec": 95.4,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words87",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words88",
+      "speaker": "B",
+      "text": "um",
+      "start_sec": 18.1,
+      "end_sec": 19.04,
+      "source_start_sec": 95.4,
+      "source_end_sec": 96.34,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words88",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words90",
+      "speaker": "B",
+      "text": "Oh",
+      "start_sec": 19.04,
+      "end_sec": 19.41,
+      "source_start_sec": 96.34,
+      "source_end_sec": 96.71,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words90",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words91",
+      "speaker": "B",
+      "text": "I",
+      "start_sec": 19.41,
+      "end_sec": 19.47,
+      "source_start_sec": 96.71,
+      "source_end_sec": 96.77,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words91",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words92",
+      "speaker": "B",
+      "text": "have",
+      "start_sec": 19.47,
+      "end_sec": 19.6,
+      "source_start_sec": 96.77,
+      "source_end_sec": 96.9,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words92",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words93",
+      "speaker": "B",
+      "text": "to",
+      "start_sec": 19.6,
+      "end_sec": 19.74,
+      "source_start_sec": 96.9,
+      "source_end_sec": 97.04,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words93",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words94",
+      "speaker": "B",
+      "text": "record",
+      "start_sec": 19.74,
+      "end_sec": 20.1,
+      "source_start_sec": 97.04,
+      "source_end_sec": 97.4,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words94",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words95",
+      "speaker": "B",
+      "text": "who's",
+      "start_sec": 20.1,
+      "end_sec": 20.25,
+      "source_start_sec": 97.4,
+      "source_end_sec": 97.55,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words95",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words96",
+      "speaker": "B",
+      "text": "here",
+      "start_sec": 20.25,
+      "end_sec": 20.52,
+      "source_start_sec": 97.55,
+      "source_end_sec": 97.82,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words96",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words97",
+      "speaker": "B",
+      "text": "actually",
+      "start_sec": 20.52,
+      "end_sec": 21.27,
+      "source_start_sec": 97.82,
+      "source_end_sec": 98.57,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words97",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words99",
+      "speaker": "B",
+      "text": "So",
+      "start_sec": 21.27,
+      "end_sec": 21.53,
+      "source_start_sec": 98.57,
+      "source_end_sec": 98.83,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words99",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words100",
+      "speaker": "B",
+      "text": "that's",
+      "start_sec": 21.53,
+      "end_sec": 22.88,
+      "source_start_sec": 98.83,
+      "source_end_sec": 100.18,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words100",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words101",
+      "speaker": "B",
+      "text": "David",
+      "start_sec": 22.88,
+      "end_sec": 23.2,
+      "source_start_sec": 100.18,
+      "source_end_sec": 100.5,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words101",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words103",
+      "speaker": "B",
+      "text": "Andrew",
+      "start_sec": 23.2,
+      "end_sec": 23.52,
+      "source_start_sec": 100.5,
+      "source_end_sec": 100.82,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words103",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words104",
+      "speaker": "B",
+      "text": "and",
+      "start_sec": 23.52,
+      "end_sec": 23.67,
+      "source_start_sec": 100.82,
+      "source_end_sec": 100.97,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words104",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words105",
+      "speaker": "B",
+      "text": "Craig",
+      "start_sec": 23.67,
+      "end_sec": 24.04,
+      "source_start_sec": 100.97,
+      "source_end_sec": 101.34,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words105",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words107",
+      "speaker": "B",
+      "text": "isn't",
+      "start_sec": 24.04,
+      "end_sec": 24.21,
+      "source_start_sec": 101.34,
+      "source_end_sec": 101.51,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words107",
+        "timing": "upstream_forced_alignment"
+      }
+    },
+    {
+      "id": "ES2002a.B.words108",
+      "speaker": "B",
+      "text": "it",
+      "start_sec": 24.21,
+      "end_sec": 24.46,
+      "source_start_sec": 101.51,
+      "source_end_sec": 101.76,
+      "provenance": {
+        "file": "words/ES2002a.B.words.xml",
+        "nxt_id": "ES2002a.B.words108",
+        "timing": "upstream_forced_alignment"
+      }
+    }
+  ],
+  "speaker_reference_intervals": [
+    {
+      "speaker": "A",
+      "start_sec": 0.108,
+      "end_sec": 3.655,
+      "source_segment_id": "ES2002a.sync.4",
+      "source_start_sec": 77.408,
+      "source_end_sec": 80.955,
+      "clipped": false
+    },
+    {
+      "speaker": "B",
+      "start_sec": 0.0,
+      "end_sec": 0.156,
+      "source_segment_id": "ES2002a.sync.74",
+      "source_start_sec": 55.415,
+      "source_end_sec": 77.456,
+      "clipped": true
+    },
+    {
+      "speaker": "B",
+      "start_sec": 3.436,
+      "end_sec": 3.996,
+      "source_segment_id": "ES2002a.sync.76",
+      "source_start_sec": 80.736,
+      "source_end_sec": 81.296,
+      "clipped": false
+    },
+    {
+      "speaker": "B",
+      "start_sec": 11.98,
+      "end_sec": 24.983,
+      "source_segment_id": "ES2002a.sync.78",
+      "source_start_sec": 89.28,
+      "source_end_sec": 102.283,
+      "clipped": false
+    },
+    {
+      "speaker": "C",
+      "start_sec": 8.209,
+      "end_sec": 11.682,
+      "source_segment_id": "ES2002a.sync.288",
+      "source_start_sec": 85.509,
+      "source_end_sec": 88.982,
+      "clipped": false
+    },
+    {
+      "speaker": "D",
+      "start_sec": 4.275,
+      "end_sec": 7.276,
+      "source_segment_id": "ES2002a.sync.330",
+      "source_start_sec": 81.575,
+      "source_end_sec": 84.576,
+      "clipped": false
+    },
+    {
+      "speaker": "D",
+      "start_sec": 8.748,
+      "end_sec": 9.612,
+      "source_segment_id": "ES2002a.sync.332",
+      "source_start_sec": 86.048,
+      "source_end_sec": 86.912,
+      "clipped": false
+    }
+  ],
+  "reference_policy": "Original AMI lexical words fully contained in clip, sorted by start time then agent/ID; text unchanged; punctuation/nonlexical events omitted. No lexical word crosses either boundary. Lexical transcriber segments intersected with clip retain overlap. Word timings originate in upstream forced alignment, not manual precision. No predicted labels."
+}

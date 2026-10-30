@@ -1,8 +1,8 @@
-# A stage 9: standalone word-level alignment
+# Word-level alignment runtime and baseline
 
-This page's word-level CTC serves the released default/control and original Pipeline. A's unpublished local candidate does not call Robust by default; coarse turn/crop aligned does not mean successful word-level acoustic alignment. See [processing routes, invocation prerequisites and validation boundaries](../../../Miscellaneous/A_PROCESSING_ROUTES.md).
+The released route uses Robust-Libri global CTC through the [inference module](../inference/README.md). This module supplies the shared alignment implementation and the original Wav2Vec2 baseline commands described below.
 
-This is A's fixed pretrained alignment dependency, not a fourth team-trained model. `meettrace_alignment.runtime.CtcAlignmentService` implements stage 7 `AlignmentService`, accepting only standard audio, predicted `SpeechIntervals`, `Recognition`, target revision and cooperative Context. It ignores speech crops and globally aligns the complete recognized word sequence with CTC, preserving original `word_id/text/order/model_version` with independent `alignment_version`; failed words have both times null/failed. No HTTP model lifecycle integration; health.processing_ready=false.
+This is a fixed pretrained alignment dependency, not a fourth team-trained model. `meettrace_alignment.runtime.CtcAlignmentService` implements `AlignmentService`, accepting standard audio, predicted `SpeechIntervals`, `Recognition`, target revision and cooperative Context. It ignores speech crops and globally aligns the complete recognized word sequence with CTC, preserving original `word_id/text/order/model_version` with independent `alignment_version`; failed words have both times null/failed. Real HTTP integration is described in the [backend guide](../../backend/README.md).
 
 ## Fixed model and environment
 

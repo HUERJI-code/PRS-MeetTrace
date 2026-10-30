@@ -7,7 +7,7 @@ With `--model-services`, a missing local Whisper medium/alignment bundle downloa
 A `failed` message means the server needs attention: check connectivity, model assets and runtime dependencies, then restart the backend and reload the page. A `disabled` message means the backend was started without model services. The automatic download covers A's bundle; follow the speaker instructions for B's assets. After pulling this update, restart the backend to load `/api/v1/model-status`.
 
 
-Model entry points comprise the released default CLI and A's local turn/segment candidate. The candidate can only run in A's existing local implementation workspace; ordinary clones do not contain that code. Dataset output does not automatically appear on the website. See [processing routes, prerequisites and validation limits](../Miscellaneous/A_PROCESSING_ROUTES.md).
+Model entry points comprise the released default CLI and A's local turn/segment candidate. The candidate can only run in A's existing local implementation workspace; ordinary clones do not contain that code. Dataset output does not automatically appear on the website. See [released inference route](../SystemCode/models/inference/README.md).
 
 Updated: 2026-10-28. Maintainer: B (transferred from C on 2026-10-27; B also owns the website and export). This guide describes the current development version and does not establish complete system acceptance.
 
@@ -197,4 +197,4 @@ On 2026-10-27 frontend lint, 94 automated tests and build passed. B checked loca
 
 After dependency maintenance on 2026-10-28, `npm audit` retained two moderate React Router advisories and no high/critical findings. The app uses declarative BrowserRouter without SSR/hydration and fixed internal navigation paths. A matching version does not directly establish exploitability, nor can zero risk be claimed. See the [frontend guide](../SystemCode/frontend/README.md#dependency-maintenance-boundaries) for applicability and later migration limits.
 
-Real model and summary functionality has been checked on multiple short samples. Broad model evaluation, full-meeting human summary quality review, cross-platform installation reproduction and complete screen recording remain unfinished; record them using the [evaluation checklist](../Miscellaneous/C_EVALUATION_PLAN.md).
+Real model and summary functionality has been checked on multiple short samples. Broad model evaluation, full-meeting human summary quality review, cross-platform installation reproduction and complete screen recording remain unfinished; record them using the [evaluation checklist](../SystemCode/backend/meettrace_backend/summary/README.md).

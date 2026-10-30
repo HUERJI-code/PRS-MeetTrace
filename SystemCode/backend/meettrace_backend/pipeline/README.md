@@ -1,18 +1,8 @@
-# Step 7: internal orchestration and explicit mock integration
+# Processing orchestration and explicit mock integration
 
-## Current lifecycle update, 2026-10-28
+The pipeline defines six service interfaces, short transactions, checkpoints, versioned transcript publication and summary-only retry. The [backend](../../README.md) connects it to real TCN VAD, medium/v5 ASR, Robust-Libri alignment, ECAPA/clustering, transcript merging and configured summaries. Ordinary startup without model services stops after audio preparation.
 
-Explicit HTTP model mode connects this orchestration to a persistent model queue and terminable subprocesses. Assembly uses real TCN VAD, frozen medium/v5 whole-audio ASR, Robust global CTC and B speaker/word-level merge. Ordinary default startup still only prepares audio. See the [backend guide](../../README.md) for service configuration/startup; A's local turn/segment candidate is not selected.
-
-The original synchronous call still defaults to a 120-second cooperative deadline. HTTP workers use an explicit bounded deadline, with hard timeout, shutdown and cancellation enforced by the parent. Queue owners and child pipeline owners are recorded separately; claims are released only after child exit. Stable request keys restore checkpoints with matching inputs/versions. Atomically published transcripts never rerun earlier stages or increment revision. Short transactions, owners and current-revision CAS continue to prevent old processes from overwriting new results.
-
-`Services.summary=None` explicitly disables summaries. After complete transcript publication, status becomes `partial_success/summary`, with no current summary or fabricated empty summary for silence; retry without a service returns 409. Health 1.2.0 processing_ready indicates transcription availability only; summary capability is separate. GPU leases coordinate only calls using the same deployment directory; cleanup after hard worker termination must check the exact owner without deleting another active call's lock. Limited local real-GPU/HTTP functional acceptance passed within the scope in the backend guide; model quality benchmarks, LLM and cross-platform acceptance remain separate.
-
-The following Step 7 description retains historical boundaries. “No background model queue” and “ordinary HTTP does not run models” apply to that implementation and today's default startup without models.
-
-This page retains the original WordTimeline order and contracts. A's unpublished local turn/segment candidate directly constructs coarse-timing transcripts, bypassing word timing/B word merge, and is not connected to this orchestration or HTTP. See [processing routes, prerequisites and validation limits](../../../../Miscellaneous/A_PROCESSING_ROUTES.md).
-
-This directory implements reusable service contracts, synchronous orchestration, short-transaction stages/checkpoints, original-recording versions and summary-only retry. It owns orchestration rather than model algorithms/weights. A/B/C standalone services and export have been delivered in their modules but are not assembled into the ordinary HTTP model lifecycle. Normal HTTP uploads still prepare real audio, stop at `queued/vad` with `is_demo=false`, and start no model tasks in app lifespan. Health `processing_ready=false` and model `not_implemented` retain their literal meaning.
+The synchronous pipeline uses a 120-second cooperative default; HTTP workers apply their configured parent-enforced deadline, cancellation and shutdown. Input/service identities bind checkpoints, and owners/current-revision checks prevent stale writes. A published transcript survives later summary failure. `Services.summary=None` produces `partial_success/summary`; retry without a summary service returns 409.
 
 ## Explicit mock execution
 

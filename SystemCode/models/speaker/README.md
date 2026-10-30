@@ -1,6 +1,5 @@
 # ECAPA-TDNN speaker model
 
-B's original speaker and WordTimeline merge interfaces remain unchanged. A's unpublished local candidate reuses speaker, with A building coarse turn transcripts directly without B word-level merging; its real full chain remains untested. See [processing routes, invocation prerequisites and validation boundaries](../../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
 Owner: B. Extract ECAPA embeddings from sliding windows inside C's predicted speech intervals, estimate speaker count with cosine average-link hierarchical clustering (AHC), generate anonymous `SpeakerTimeline`, then pass it to transcript merging. The system estimates count independently; inference receives no true counts, AMI references or headset channels.
 
@@ -14,7 +13,7 @@ Owner: B. Extract ECAPA embeddings from sliding windows inside C's predicted spe
 | `SystemCode/backend/meettrace_backend/transcript/` | `TranscriptMergeService` for word-level speaker attribution/segmentation (implements `TranscriptService`) |
 | `SystemCode/tests/test_diarization.py`, `test_transcript_merge.py` | Offline CI tests: synthetic tones/spectral fake embedder and synthetic word/speaker timelines, checked against orchestration merging rules without models/AMI |
 
-See [B work summary](../../../Miscellaneous/B_WORK_SUMMARY.md) for overall progress, integration and future optimization. Sample preparation, fine-tuning, DER evaluation scripts and per-run records remain local under project rules (`SystemCode/experiments/`, `Dataset/local-research/speaker/`), with separate inclusion in the final course package.
+See [B work summary](README.md) for overall progress, integration and future optimization. Sample preparation, fine-tuning, DER evaluation scripts and per-run records remain local under project rules (`SystemCode/experiments/`, `Dataset/local-research/speaker/`), with separate inclusion in the final course package.
 
 ## Models and acquisition
 
