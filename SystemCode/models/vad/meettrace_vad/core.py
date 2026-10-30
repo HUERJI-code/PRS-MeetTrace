@@ -64,7 +64,14 @@ def predict(dbfs, threshold):
     return values >= threshold
 
 
-def intervals_from_frames(labels, total):
+def matches_duration(total, duration):
+    """Normalized length agrees with the original-rate duration up to resampling rounding."""
+    return abs(total / RATE - duration) <= 0.5 / RATE + 1e-12
+
+
+def intervals_from_frames(labels, total, duration=None):
+    # The rounded 16 kHz length may end up to half a sample after the
+    # original-rate duration; public times never exceed that duration.
     values = np.asarray(labels)
     if values.dtype != bool or values.ndim != 1 or len(values) != (total + FRAME_SAMPLES - 1) // FRAME_SAMPLES:
         raise ValueError('Frame labels do not match sample count')
@@ -73,8 +80,9 @@ def intervals_from_frames(labels, total):
         if active and start is None:
             start = index
         elif not active and start is not None:
+            end = min(index * FRAME_SAMPLES, total) / RATE
             result.append({'start_sec': start * FRAME_SAMPLES / RATE,
-                           'end_sec': min(index * FRAME_SAMPLES, total) / RATE})
+                           'end_sec': end if duration is None else min(end, duration)})
             start = None
     return result
 

@@ -51,6 +51,20 @@ def test_internal_short_filter_silence_and_exact_boundary(tmp_path, service, mon
     assert [(i.start_sec, i.end_sec) for i in result.intervals] == [(.5, 1.0)]
 
 
+@pytest.mark.parametrize('original', [44099, 44101])
+def test_resampled_length_within_half_sample_keeps_original_duration(tmp_path, service, monkeypatch, original):
+    # 44.1 kHz uploads keep the original-rate duration; the rounded 16 kHz
+    # length (16000 samples here) ends just after or just before it.
+    rec = recording(tmp_path, np.ones(16000, dtype=np.int16))
+    rec = rec.model_copy(update={'duration_sec': original / 44100})
+    monkeypatch.setattr(service.base, 'predict_frames', lambda values, zero, ctx: np.ones(len(values), bool))
+    result = service(rec, context())
+    assert result.duration_sec == rec.duration_sec
+    assert [(i.start_sec, i.end_sec) for i in result.intervals] == [(0.0, min(1.0, rec.duration_sec))]
+    with pytest.raises(ValueError, match='duration'):
+        service(rec.model_copy(update={'duration_sec': 16001 / 16000}), context())
+
+
 def test_cancel_timeout_and_cancel_after_model(tmp_path, service, monkeypatch):
     rec = recording(tmp_path, [1]*16000)
     stop = threading.Event(); stop.set()
