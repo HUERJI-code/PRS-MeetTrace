@@ -1,11 +1,11 @@
-# PRS 技术覆盖
+# PRS technique coverage
 
-课程要求项目开发、集成并展示四组中的至少三组，见[原文第 9 页](../Miscellaneous/requirements/PRS-Practice-Module-7.0-FT.pdf)。
+The course requires developing, integrating and demonstrating at least three of four technique groups; see [page 9 of the briefing](../Miscellaneous/requirements/PRS-Practice-Module-7.0-FT.pdf).
 
-| 技术组 | MeetTrace 计划实现 | 证据责任 |
+| Technique group | Planned MeetTrace implementation | Evidence responsibility |
 | --- | --- | --- |
-| 监督学习与无监督学习场景 | 三个模型训练/微调；说话人嵌入聚类 | A/B/C 的训练与测试记录，B 的聚类实验 |
-| 机器学习与深度学习 | Whisper、ECAPA-TDNN 和轻量 VAD | 各自模型、基线、指标和失败案例 |
-| 智能感知与意义理解 | 语音区间、转写和说话人分析；会议内容与行动项理解 | 完整系统与摘要证据人工评估 |
+| Supervised and unsupervised learning scenarios | Training/fine-tuning three models; speaker embedding clustering | A/B/C training and test records; B clustering experiments |
+| Machine learning and deep learning | Whisper, ECAPA-TDNN and lightweight VAD | Each model, baseline, metrics and failure cases |
+| Intelligent perception and meaning understanding | Speech intervals, transcription and speaker analysis; meeting content and action item understanding | Complete system and human evaluation of summary evidence |
 
-监督与无监督属于同一组。混合学习/集成方法不另行计入当前覆盖；最终报告以实际功能和实验支撑计划中的三组。
+Supervised and unsupervised learning belong to the same group. Hybrid learning/ensemble methods do not count as a separate group in current coverage. The final report must support the three planned groups with actual functionality and experiments.

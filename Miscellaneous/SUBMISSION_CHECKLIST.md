@@ -1,23 +1,23 @@
-# PRS 最终提交检查
+# PRS final submission checklist
 
-按[课程要求](requirements/PRS-Practice-Module-7.0-FT.pdf)第 8、9、15、16 页准备，截止日期为 2026-10-31。
+Prepare according to pages 8, 9, 15 and 16 of the [course requirements](requirements/PRS-Practice-Module-7.0-FT.pdf). Deadline: 2026-10-31.
 
-## 团队材料
+## Team materials
 
-- [x] 可运行的模式识别系统、安装和操作说明已在有限目标环境验证：Windows/Python3.12 同机 fresh clone/venv；跨平台及真实 GUI 录屏未验证。
-- [ ] 实际使用的数据集、来源、许可、划分与获取/准备说明；根据课程要求核对数据材料的提交方式。
-- [ ] 三个模型的训练/微调、推理、配置、模型文件或获取说明及公平评估；完整公平评价与 DER 验收材料仍未齐备。
-- [x] A 选定完整推理包已公开发布 Hugging Face，固定版本冷下载、校验与离线缓存复用通过，见[推理说明](../SystemCode/models/inference/README.md)。B 私有 GitHub Release 微调权重的授权获取（需仓库权限）及公开预训练 snapshot 的匿名获取已验证，C 选定 TCN 资产随仓库交付；同机 Windows/Python3.12 fresh 安装、短语音/静音处理、导出与重启持久化已通过，不代表跨平台完整验收。
-- [ ] 最终报告：工具技术、系统设计与模型、性能、发现及讨论。
-- [ ] 代码和其他支持文件。
-- [ ] 首次及最终展示幻灯片。
-- [ ] 一份 10–15 分钟最终展示视频。
-- [ ] 团队提交包为一个 ZIP，文件和入口与报告一致。
+- [x] A runnable pattern recognition system and installation/user instructions verified in a limited target environment: a fresh clone/venv on the same Windows/Python 3.12 machine; cross-platform operation and actual GUI screen recording remain unverified.
+- [ ] Datasets actually used, sources, licenses, splits and acquisition/preparation instructions; check the required submission method for data materials against the course requirements.
+- [ ] Training/fine-tuning, inference, configuration, model files or acquisition instructions, and fair evaluation for all three models; complete fair evaluation and DER acceptance evidence remain outstanding.
+- [x] A's selected complete inference bundle is publicly released on Hugging Face; pinned-version cold download, verification and offline cache reuse passed. See the [inference guide](../SystemCode/models/inference/README.md). Authorized acquisition of B's private GitHub Release fine-tuned weights (repository access required) and anonymous acquisition of the public pretrained snapshot were verified. C's selected TCN assets ship in the repository. Fresh installation, short speech/silence processing, export and persistence after restart passed on the same Windows/Python 3.12 machine; this does not establish full cross-platform acceptance.
+- [ ] Final report: tools and techniques, system design and models, performance, findings and discussion.
+- [ ] Code and other supporting files.
+- [ ] Initial and final presentation slides.
+- [ ] One 10–15 minute final presentation video.
+- [ ] One ZIP containing the team submission, with files and entry points consistent with the report.
 
-## 每位成员
+## Each member
 
-- [ ] 自己模型的训练记录、测试、基线对比和报告章节。
-- [ ] 1–2 页个人项目报告：贡献、最有用的学习、知识应用。
-- [ ] 通过课程 peer review 系统提交评价。
+- [ ] Training records, tests, baseline comparison and report section for their own model.
+- [ ] A 1–2 page individual project report: contributions, most useful learning and application of knowledge.
+- [ ] Submit evaluations through the course peer review system.
 
-本地数据、训练权重和个人报告不自动上传代码仓库。GitHub 仓库 ZIP 不包含被忽略的资源，最终课程提交包须按实际交付清单另外组装。
+Local data, training weights and individual reports are not automatically uploaded to the code repository. A GitHub repository ZIP excludes ignored resources; assemble the final course submission package separately from the actual delivery checklist.

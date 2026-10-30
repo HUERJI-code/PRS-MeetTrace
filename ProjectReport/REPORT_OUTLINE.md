@@ -1,14 +1,14 @@
-# MeetTrace 最终报告大纲
+# MeetTrace final report outline
 
-1. 问题、目标与范围：A 汇总。
-2. 数据来源、划分、标注与预处理：A 主写，B/C 补模型样本。
-3. 架构、流程、时间和版本管理：A 主写，三人核对接口。
-4. Whisper 微调与词级对齐：A。
-5. ECAPA-TDNN、聚类、人数与词级归属：B。
-6. 轻量 VAD、标签、基线与训练：C。
-7. 网页、摘要、来源检查与用户流程：C。
-8. 实验：A WER/耗时；B DER/人数；C VAD F1/摘要/界面。
-9. 错误传播、失败案例、限制与讨论：各自提供，A 汇总。
-10. 结论与交付：A 汇总。
+1. Problem, objectives and scope: compiled by A.
+2. Data sources, splits, annotations and preprocessing: led by A; B/C add model-specific samples.
+3. Architecture, workflow, timing and version management: led by A; all three review interfaces.
+4. Whisper fine-tuning and word-level alignment: A.
+5. ECAPA-TDNN, clustering, speaker count and word-level attribution: B.
+6. Lightweight VAD, labels, baseline and training: C.
+7. Web interface, summaries, source checks and user workflow: C.
+8. Experiments: A, WER/runtime; B, DER/speaker count; C, VAD F1/summaries/interface.
+9. Error propagation, failure cases, limitations and discussion: supplied by each member and compiled by A.
+10. Conclusions and deliverables: compiled by A.
 
-附录包含可运行入口、配置与模型获取、实验复现、课程覆盖和必要项目资料。结果从实际实验写入，不沿用提案示例当作测量数据。
+Appendices include runnable entry points, configuration and model acquisition, experiment reproduction, course coverage and necessary project materials. Report actual experimental results; do not treat proposal examples as measurements.

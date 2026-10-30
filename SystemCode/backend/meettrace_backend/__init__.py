@@ -14,6 +14,7 @@ from .uploads import UploadLimits
 from .persistence import Database, Repository, FileStore
 from .audio.runner import AudioRunner
 from .summary_retry import SummaryRetries
+from .processing.model_status import ModelStartupStatus
 
 # Preserve only headers whose meaning survives replacement of an error body.
 # Entity metadata, framing/hop-by-hop and arbitrary extension headers are dropped.
@@ -139,6 +140,13 @@ def create_app(settings: RuntimeSettings | None = None, *, summary_services=None
         return error_response(request, 500, "internal_error", "Internal server error.")
 
     router = APIRouter(prefix=config.api_prefix)
+
+    @router.get("/model-status", response_model=ModelStartupStatus, tags=["foundation"])
+    async def model_startup_status():
+        models = app.state.model_runner
+        if models is None:
+            return dict(state='disabled', downloaded_bytes=0, total_bytes=None)
+        return models.model_status.snapshot()
 
     @router.get("/health", response_model=HealthResponse, tags=["foundation"])
     async def health():

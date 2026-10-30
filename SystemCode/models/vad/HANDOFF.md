@@ -1,42 +1,31 @@
-# C → A/B：VAD 候选服务交接
+# C to A/B VAD candidate service handoff
 
-本接口适用于原 Pipeline 与 A 未发布的本地 turn/segment 候选；候选真实链仍被缺失 B/C 资产阻断，未做端到端验收。 参见[处理路线、调用前提与验证边界](../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+This interface supports the original pipeline and A's unpublished local turn/segment candidate. At this handoff, missing B/C assets still blocked the candidate's real end-to-end validation. See [processing routes, prerequisites and validation scope](../../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
-## 已提供
+## Available service
 
-`meettrace_vad.runtime.build_service(model_path)` 返回可调用的 VAD 服务，
-符合 `VadService(Recording, Context) -> SpeechIntervals`。
-`service.version` 为 `vad-tinycnn-v2-e6-t0.15-zero-v1`，必须登记为 `Services.versions.vad`。
-不读取 AMI 标注、真实人数或转写；只读取 `Recording` 中的标准音频。
+`meettrace_vad.runtime.build_service(model_path)` returns a callable implementing `VadService(Recording, Context) -> SpeechIntervals`. Register `service.version`, `vad-tinycnn-v2-e6-t0.15-zero-v1`, as `Services.versions.vad`. The service reads only the normalized audio in `Recording`, not AMI labels, the true speaker count or transcripts.
 
-运行依赖为现有后端的 NumPy 和公共契约，无需 PyTorch、CUDA 或联网下载。
-PyTorch 2.10.0 仅用于从本地训练 checkpoint 重新导出模型。
-CPU 推理固定 20 ms 帧、40 维 log-Mel、训练集标准化、9,025 参数 CNN、阈值 0.15。
-数字全零 PCM 帧强制判为静音；不添加平滑、填洞、最短语音过滤。
+Runtime dependencies are the backend's existing NumPy and public contracts; PyTorch, CUDA and network downloads are unnecessary. PyTorch 2.10.0 is needed only to re-export a local training checkpoint. CPU inference uses fixed 20 ms frames, 40-dimensional log-Mel features, training-set normalization, a 9,025-parameter CNN and threshold 0.15. All-zero PCM frames are forced to silence. No smoothing, gap filling or minimum-duration filtering is applied.
 
-## 模型文件
+## Model files
 
-2026-10-25 经用户明确授权，推理权重已随仓库提供，见 [bundle 说明](bundle/README.md)。可直接加载 `SystemCode/models/vad/bundle/runtime.npz`，或按说明复制到以下既有本地路径：
+On 2026-10-25, the user authorized including inference weights in the repository; see the [bundle instructions](bundle/README.md). Load `SystemCode/models/vad/bundle/runtime.npz` directly, or copy it to the existing local path:
 
 - `Dataset/checkpoints/vad/cnn-v2/runtime.npz`
-- SHA256：`20a3649c85e75b8a38c14fd041fe4c4e5c8b11c7aed209803040457b74c6e0a5`
+- SHA256: `20a3649c85e75b8a38c14fd041fe4c4e5c8b11c7aed209803040457b74c6e0a5`
 
-仓库内的 [model.lock.json](model.lock.json) 固定版本、权重校验值、来源 checkpoint 和阈值。
-初始化失败时不能自动使用模拟服务或能量基线。缺失文件、错误 hash 或坏数组均明确失败。
-需要重新导出时，安装 PyTorch 2.10.0，并使用 C 的 `model.pt`：
+[model.lock.json](model.lock.json) fixes the version, weight checksum, source checkpoint and threshold. Missing files, incorrect hashes and invalid arrays fail explicitly; initialization does not fall back to a mock or energy baseline. To re-export, install PyTorch 2.10.0 and use C's `model.pt`:
 
 ```bash
 python SystemCode/models/vad/export_model.py --checkpoint Dataset/checkpoints/vad/cnn-v2/model.pt --output Dataset/checkpoints/vad/cnn-v2/runtime.npz
 ```
 
-导出器同时检查原 checkpoint 和输出 hash，拒绝覆盖不同内容。
-原 checkpoint SHA256 为 `a52400964337e097a03a040f59fccb2f6555af0fcad79f6fbb4daebfb645fea1`。
+The exporter checks both checkpoint and output hashes and refuses to overwrite different content. The original checkpoint SHA256 is `a52400964337e097a03a040f59fccb2f6555af0fcad79f6fbb4daebfb645fea1`.
 
-## A：注册到已有真实服务集合
+## A registers the service
 
-将 `SystemCode/models/vad` 与 `SystemCode/backend` 加入 Python import path。
-应用初始化时加载一次，不在每个请求中重新加载；可以复用同一只读模型服务。
-以下示例中的 `real_services` 指 A 已组装的真实六服务集合：
+Add `SystemCode/models/vad` and `SystemCode/backend` to the Python import path. Load once during application initialization and reuse the read-only model. Here, `real_services` is A's assembled set of six real services:
 
 ```python
 from dataclasses import replace
@@ -51,87 +40,68 @@ services = replace(
 )
 ```
 
-相对模型路径以当前进程目录解析，应用应使用自己的仓库路径配置。
-不能把此真实版本混进 `demo=True` 的 mock 服务集合。
-本次未修改 `create_app`、HTTP worker、数据库或 health；完整模型生命周期由 A 接入。
+Relative model paths resolve from the process working directory; applications should use their repository-path configuration. Do not mix this real version into a `demo=True` mock service set. This handoff did not modify `create_app`, HTTP workers, the database or health; A handles the full model lifecycle.
 
-## B：使用预测区间
+## B consumes predicted intervals
 
-在 A 的编排中接收 `SpeechIntervals`，沿用原录音秒时间轴。
-独立测试时可调用 `speech = vad(recording, context)`，再传入现有说话人服务。
-输出区间有序、不重叠、不越界；空语音为 `intervals=[]`；相邻阳性帧合并。
-小于一帧的尾部保留真实终点；没有因删除静音而重置时间。
+Receive `SpeechIntervals` from A's orchestration, using seconds on the original recording timeline. For standalone tests, call `speech = vad(recording, context)` and pass the result to the existing speaker service. Intervals are ordered, non-overlapping and within the recording. No speech produces `intervals=[]`; adjacent positive frames merge. A partial final frame keeps its actual endpoint. Removing silence never resets timestamps.
 
-## 独立音频推理
+## Standalone audio inference
 
-输入必须是已准备好的 16 kHz mono PCM16 WAV，不负责上传容器解码。
-路径参数按调用目录解析，脚本自身可从任意目录调用。
+Input must be a prepared 16 kHz mono PCM16 WAV; this entry point does not decode uploaded containers. Path arguments resolve from the caller's working directory, and the script can be invoked from any directory.
 
 ```bash
 python SystemCode/models/vad/run_inference.py --audio Dataset/prepared/ami-selected-v1/ES2011a.wav --model Dataset/checkpoints/vad/cnn-v2/runtime.npz --meeting-id ES2011a
 ```
 
-stdout 输出公共 `SpeechIntervals` JSON；失败为非零退出码，不输出伪成功结果。
-`--timeout` 默认为 120 秒，允许范围 (0,120]。
+Standard output contains public `SpeechIntervals` JSON. Failures return a nonzero exit code rather than a successful-looking result. `--timeout` defaults to 120 seconds, with allowed range (0,120].
 
-## 校验、资源和局限
+## Validation and resource limits
 
-- 校验 Recording 身份、样本数/时长、WAV 头和完整音频 SHA256；校验与解码使用同一打开的文件。
-- 最长 3600 秒，输入大小有界；按 4096 帧加四帧上下文分块，不一次加载整场音频特征。
-- 在 hash 读取、各推理块和网络层之间调用 `context.check()`。
-- deadline/取消为协作式，不能硬中断单次 NumPy/BLAS 调用；不提供独立进程内存限制。
-- NumPy 数组使用只读权重；无全局线程数修改、网络请求、状态或数据库写入。
-- 4 场 dev 上与原 PyTorch 模型的所有最终区间完全一致；test 未评估。
-- 候选按 dev F1 选择，降低了能量基线的误检，也降低召回率。接入 ASR/说话人后须检查漏检短回复的代价。
-- 纯数字静音已验证为空；这不代表所有低能量噪声都能正确判静音。
+- Validate Recording identity, sample count/duration, WAV header and full audio SHA256 using the same open file for validation and decoding.
+- Support at most 3600 seconds with bounded input size. Process 4096-frame blocks with four context frames instead of loading features for the entire meeting.
+- Call `context.check()` during hashing and between inference blocks and network layers.
+- Cancellation and deadlines are cooperative; they cannot interrupt an individual NumPy/BLAS operation. There is no separate process-memory limit.
+- Weights are read-only NumPy arrays. The service changes no global thread counts and makes no network requests or state/database writes.
+- All final intervals on the four development meetings matched the original PyTorch model. Test meetings were not evaluated in this handoff.
+- The candidate was selected by development F1. It reduced false positives relative to the energy baseline but also reduced recall. Downstream ASR/speaker checks should examine missed short replies.
+- All-zero digital silence was verified to produce no intervals; low-energy noise needs separate evaluation.
 
-## 验证入口
+## Verification commands
 
 ```bash
 python -m pytest SystemCode/tests/test_vad_service.py SystemCode/tests/test_vad_baseline.py SystemCode/tests/test_public_contracts.py -q
 ```
 
-100 项离线测试通过；CI 用原创 PCM 和合成权重，无需下载真实权重。
-真实权重导出、四场 dev 区间一致性和 CLI 已单独本地验证，记录保留在 ignored Dataset。
-原有 macOS 音频 HTTP worker 兼容性问题不在本次修改范围，不能宣称全量端到端验证通过。
+At this handoff, 100 offline tests passed. CI uses original PCM fixtures and synthetic weights, without downloading real weights. Real-weight export, interval equality on four development meetings and the CLI were checked locally; evidence remains in ignored Dataset. The existing macOS audio HTTP worker issue was outside this change, so these checks did not constitute full end-to-end validation.
 
-## 实验候选权重（用户授权共享）
+## Shared candidate weights
 
-TCN 与 CNN+GRU 的最佳权重、网络定义、CPU/CUDA 加载与独立推理入口已提供，见 [candidates 使用说明](candidates/README.md)。它们可以用于组员推理或继续训练，尚未替换上述生产 CNN 适配器。
+The user authorized sharing the best TCN and CNN+GRU weights, network definitions, CPU/CUDA loading and standalone inference entries; see [candidate instructions](candidates/README.md). Members can use them for inference or further training. They did not replace the production CNN adapter above at this handoff.
 
-## 2026-10-26 下游碎片问题
+## Downstream fragmentation update on 2026-10-26
 
-已提供可选中值/短段/短间隙后处理、独立版本及TCN公共区间导出，见 [后处理与B对照接入](POSTPROCESSING.md)。原默认不变；请勿把开发集帧级改善表述为已完成DER验收。
+Optional median filtering, short-segment removal and short-gap filling now have separate versions, with public TCN interval export. See [postprocessing and B's comparison entry point](POSTPROCESSING.md). The original default is unchanged. Development frame metrics do not establish DER improvement.
 
-## TCN 正式服务封装（2026-10-27）
+## TCN service wrapper added on 2026-10-27
 
-A 可显式选择以下服务；Tiny CNN 原入口与 lock 顶层字段继续保留。TCN 的独立条目在
-`model.lock.json` 的 `tcn` 中，固定 epoch 6、threshold 0.075、原始权重及来源 SHA256，
-以及服务内部的 `min_speech_sec=0.5`（严格删除短于 0.5 秒；不做中值或填隙）。
+A can explicitly select the service below. The Tiny CNN entry point and top-level lock fields remain. The `tcn` entry in `model.lock.json` fixes epoch 6, threshold 0.075, original weights and source SHA256, plus internal `min_speech_sec=0.5` filtering. It removes intervals strictly shorter than 0.5 seconds, with no median filtering or gap filling.
 
-先安装后端依赖与 `requirements-tcn.txt`（PyTorch 2.10.0；CPU 可用官方 CPU wheel）：
+Install the backend dependencies and `requirements-tcn.txt` first (PyTorch 2.10.0; the official CPU wheel is suitable for CPU use):
 
 ```python
-# 将 SystemCode/models/vad 和 SystemCode/backend 加入应用模块搜索路径。
+# Add SystemCode/models/vad and SystemCode/backend to the application import path.
 from meettrace_vad.tcn_runtime import build_service
 
-vad = build_service()  # 默认读取仓库自带 candidates/tcn.npz，CPU 推理
-# 也可 build_service(model_path, device='cpu') 显式指定同 SHA256 的权重。
-speech = vad(recording, context)  # Recording, Context -> 公共 SpeechIntervals
-# 装配 Services 时登记 versions.vad = vad.version
+vad = build_service()  # Uses the bundled candidates/tcn.npz on CPU by default.
+# Alternatively, build_service(model_path, device='cpu') accepts weights with the same SHA256.
+speech = vad(recording, context)  # Recording, Context -> public SpeechIntervals
+# Register versions.vad = vad.version when assembling Services.
 assert vad.version == 'vad-tcn-e6-88f1e1f91e5f-pp-18a250677939'
 ```
 
-输出使用原录音秒时间、半开区间，meeting_id 和 duration 保持一致。调用方无需再次
-删除短段；B 相同的 0.5 秒过滤是幂等的。不能额外套用不同平滑策略却沿用此版本。
-模型一次构建、推理复用；不导入实验脚本、读取标签或下载模型，不自动注册 HTTP。
+Output uses half-open intervals in seconds on the original recording timeline, preserving meeting_id and duration. Callers need not remove short segments again; B's identical 0.5-second filter is idempotent. Additional smoothing requires a different version. Build once and reuse for inference. The service imports no experimental scripts, reads no labels, downloads no models and does not register itself with HTTP.
 
-输入校验复用 CNN：重验 Recording、音频 SHA256、16kHz mono PCM16、样本数/时长、
-完整读取和最长一小时。每 4096 帧以 31 帧 halo 推理，匹配候选 CLI 的边界策略；
-服务不增加 CNN 的数字零帧规则。短段过滤在完整时间轴上进行，不在块边界分别过滤。
-权重缺失、校验和错误、数组名称/shape/dtype/有限值或标准化异常均显式失败，无回退。
+Input validation reuses the CNN checks: Recording, audio SHA256, 16 kHz mono PCM16, sample count/duration, complete reads and the one-hour limit. Inference uses 4096-frame blocks with a 31-frame halo, matching the candidate CLI boundary policy. It does not add the CNN digital-zero rule. Short-segment filtering runs over the full timeline rather than separately at block boundaries. Missing weights, incorrect checksums, invalid array names/shapes/dtypes/finite values or normalization fail explicitly without fallback.
 
-取消/超时为 Context 合作式检查：哈希读取、音频块、模型调用前后及后处理前后检查；
-单次 PyTorch/NumPy 运算不能中途强杀。CUDA 可显式选用但 C 未在 GPU 上验证，
-由 A 在部署主机验证运行时与资源预算；默认 CPU 不改变进程全局线程数。
-Tiny CNN 无需安装 PyTorch，只有构建 TCN 才加载其依赖。
+Context checks cover hashing, audio blocks, before/after model calls and before/after postprocessing. Individual PyTorch/NumPy operations cannot be forcibly interrupted. CUDA can be selected explicitly but C had not verified it on a GPU; A validates deployment resources. The default CPU service does not change global thread counts. Tiny CNN does not require PyTorch; that dependency loads only when constructing TCN.

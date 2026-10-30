@@ -1,3 +1,3 @@
-# 报告图表
+# Report figures
 
-保存实际实验使用的可分享汇总图表。每张结果图记录数据、模型、评分配置和对应实验；提案示意图明确标明示意。
+Store shareable summary figures from actual experiments. Record the data, model, scoring configuration and corresponding experiment for each result figure. Clearly label proposal illustrations as conceptual.

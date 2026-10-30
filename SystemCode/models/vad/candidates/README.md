@@ -60,5 +60,5 @@ The original checkpoints did not include optimizer or RNG state. This supports f
 The original Tiny CNN NumPy runtime is separately supplied in [bundle](../bundle/README.md). Do not feed these TCN/CRNN archives into its build_service or overwrite its model.lock.json.
 
 2026-10-27: TCN now also has a pinned public VadService, with internal minimum
-0.5-second speech filtering and cooperative cancellation. See [service handoff](../HANDOFF.md#tcn-正式服务封装2026-10-27).
+0.5-second speech filtering and cooperative cancellation. See [service handoff](../HANDOFF.md#tcn-service-wrapper-added-on-2026-10-27).
 The standalone CLI remains available for explicit comparisons; its default is still unfiltered.

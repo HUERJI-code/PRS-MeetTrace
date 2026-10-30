@@ -315,3 +315,6 @@ h2 { font-size: 17px; font-weight: 600; }
 .check { display: flex; align-items: flex-start; gap: var(--space-2); font-size: 14px; cursor: pointer; }
 .check input { margin: 3px 0 0; accent-color: var(--accent); }
 .check.disabled { color: var(--text-3); cursor: not-allowed; }
+
+.model-progress { display: grid; gap: .5rem; margin-top: .75rem; }
+.model-progress progress { width: 100%; accent-color: var(--accent, #2563eb); }

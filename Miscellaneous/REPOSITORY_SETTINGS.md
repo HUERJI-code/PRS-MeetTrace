@@ -1,21 +1,21 @@
-# GitHub 仓库设置
+# GitHub repository settings
 
-目标仓库：[HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/PRS-MeetTrace)，私有，默认分支 main。
+Target repository: [HUERJI-code/PRS-MeetTrace](https://github.com/HUERJI-code/PRS-MeetTrace), private, default branch main.
 
-2026-10-14 已通过 GitHub API 设置并读回核对：
+Configured through the GitHub API and read back for verification on 2026-10-14:
 
-| 设置 | 实际值 |
+| Setting | Actual value |
 | --- | --- |
-| 可见性与默认分支 | private、main |
-| 合并方式 | 仅 squash；禁用 merge commit 和 rebase |
-| 合并后删除分支 | 启用 |
-| Actions | 启用；仅允许所列三个官方 Action 的完整 SHA |
-| 默认 GITHUB_TOKEN | read；不允许 token 批准 PR review |
-| 自动合并 | 项目维护的 MeetTrace Auto Merge 工作流 |
-| 私有 main 分支保护 | API 返回 HTTP 403，要求 GitHub Pro 或公开仓库；本仓库保持私有 |
+| Visibility and default branch | private, main |
+| Merge method | Squash only; merge commits and rebase disabled |
+| Delete branch after merging | Enabled |
+| Actions | Enabled; only the full SHAs of the three listed official Actions are allowed |
+| Default GITHUB_TOKEN | read; token approval of PR reviews disabled |
+| Automatic merging | Project-maintained MeetTrace Auto Merge workflow |
+| Private main branch protection | API returned HTTP 403, requiring GitHub Pro or a public repository; this repository remains private |
 
-Action 白名单为 checkout v7.0.1、setup-python v7.0.0 和 setup-node v7.1.0，对应提交 SHA 与工作流一致。引入新 Action 或升级 SHA 时同时核对仓库白名单，由 A 维护。
+The Actions allowlist contains checkout v7.0.1, setup-python v7.0.0 and setup-node v7.1.0, with commit SHAs matching the workflows. When adding an Action or upgrading its SHA, also check the repository allowlist, maintained by A.
 
-首次 main push 的 [MeetTrace CI](https://github.com/HUERJI-code/PRS-MeetTrace/actions/runs/38499886791)已成功；[自动合并工作流首次运行](https://github.com/HUERJI-code/PRS-MeetTrace/actions/runs/38499914849)已成功，首次运行时没有待合并 PR。普通 PR 的实际合并及合并后 CI 从仓库 PR 与 Actions 记录核对。
+[MeetTrace CI](https://github.com/HUERJI-code/PRS-MeetTrace/actions/runs/38499886791) passed on the initial main push; the [first automatic merge workflow run](https://github.com/HUERJI-code/PRS-MeetTrace/actions/runs/38499914849) passed, with no PR awaiting merge at that time. Check repository PR and Actions records for actual ordinary PR merges and subsequent CI.
 
-当前套餐无法强制拦截有写权限成员直接推 main 或手动绕过检查。成员须遵守功能分支和 PR 流程；自动合并仍会核验当前 head、成功 CI、最新 main、review 和冲突。未升级套餐、未改为公开、未设置额外 PAT。
+The current plan cannot enforce restrictions against members with write access pushing directly to main or manually bypassing checks. Members must follow the feature branch and PR workflow; automatic merging still checks the current head, successful CI, latest main, reviews and conflicts. The plan was not upgraded, the repository was not made public, and no additional PAT was configured.

@@ -1,3 +1,4 @@
+import ModelProgress from '../components/ModelProgress';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
@@ -31,11 +32,7 @@ export default function MeetingsPage() {
       <PageHeader title="Meetings"
                   description="Upload English meeting recordings and review speaker-attributed transcripts." />
       {health.state === 'error' && <Banner tone="danger">{describeError(health.error.code)}</Banner>}
-      {health.state === 'ready' && !health.value.processing_ready && (
-        <Banner tone="warning">
-          Speech processing is not connected on this server yet. Uploaded recordings are decoded and then wait in the queue.
-        </Banner>
-      )}
+      <ModelProgress />
       <div className="stack">
         <UploadCard />
         <Card title="Recent meetings" flush>

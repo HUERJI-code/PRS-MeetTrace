@@ -1,71 +1,71 @@
-# C → A/B：VAD、摘要与用户流程集成指南
+# C → A/B: VAD, summary and user workflow integration guide
 
-原 Pipeline 交接继续有效。A 另有未发布的本地 turn/segment 候选，CLI 禁用摘要；callable 显式注入才调用 C，粗时间 needs_review 会触发现有 owner-null 防线。 参见[处理路线、调用前提与验证边界](A_PROCESSING_ROUTES.md)。
+The original Pipeline handover remains valid. A also has an unpublished local turn/segment candidate; its CLI disables summaries, while callable use calls C only through explicit injection. Coarse needs_review timing triggers the existing owner-null safeguard. See [processing routes, invocation prerequisites and validation boundaries](A_PROCESSING_ROUTES.md).
 
-更新：2026-10-25。本文给 A/B 说明如何接入 C 已完成的模块，以及各自的剩余工作。
+Updated: 2026-10-25. This guide explains how A/B connect C's completed modules and their remaining work.
 
-## 1. 交付状态和代码获取
+## 1. Delivery status and code acquisition
 
-C 已完成：轻量 CNN VAD 独立推理服务、可配置的摘要服务、来源校验与长转写分块、用户指南和人工评估清单。**真实 HTTP 全流程尚未接通，摘要供应商尚未确定，不能将独立模块通过等同于完整系统通过。**
+C completed a standalone lightweight CNN VAD inference service, configurable summary service, source validation and long-transcript chunking, user guide and manual evaluation checklist. **The real full HTTP workflow is not connected and no summary provider has been selected; standalone module acceptance does not establish full-system acceptance.**
 
-C 的独立模块已随 `8f83e22` 合入 main。以下为原交付分支依次继承的历史提交：
+C's standalone modules merged into main through `8f83e22`. Historical commits inherited in order by the original delivery branch:
 
-| 提交 | 内容 |
+| Commit | Content |
 | --- | --- |
-| `84d493d` | VAD 基线与真实候选模型推理 |
-| `781ba63` | 可配置摘要、来源检查与离线测试 |
-| `ab215dc` | 用户指南及评估清单 |
+| `84d493d` | VAD baseline and real candidate model inference |
+| `781ba63` | Configurable summaries, source checks and offline tests |
+| `ab215dc` | User guide and evaluation checklist |
 
-A/B 可同步包含 `8f83e22` 的 main 获取这些模块，无需重复合并历史分支或复制实现。此合入不包含 A 未发布的本地 turn/segment 代码，也不表示 HTTP 模型全流程已接通。
+A/B can synchronize main containing `8f83e22` to obtain these modules, without remerging historical branches or copying implementations. This merge excludes A's unpublished local turn/segment code and does not establish a connected full HTTP model workflow.
 
-2026-10-25 更新：原 Tiny CNN 推理权重已获授权随 Git 提供，见 [权重说明](../SystemCode/models/vad/bundle/README.md)；实验数据、模型权重、密钥和运行结果继续留在 ignored Dataset。
+2026-10-25 update: original Tiny CNN inference weights are authorized for Git delivery; see the [weight guide](../SystemCode/models/vad/bundle/README.md). Experiment data, model weights, secrets and runtime results otherwise remain in ignored Dataset.
 
-## 2. 总体调用关系
+## 2. Overall calls
 
 ```text
-A：上传 → 解码为标准音频 → 现有 Pipeline
-  C：VAD(Recording, Context) → SpeechIntervals
-  A：ASR + alignment → Recognition / WordTimeline
-  B：speaker(Recording, SpeechIntervals, Context) → SpeakerTimeline
-  B：transcript 合并 → TranscriptResult
-  C：summary(TranscriptResult, summary_revision, Context) → SummaryResult
-A：现有编排持久化结果、版本与状态
-B：现有网页查询、来源回听、摘要重试和导出
+A: upload → decode to standard audio → existing Pipeline
+  C: VAD(Recording, Context) → SpeechIntervals
+  A: ASR + alignment → Recognition / WordTimeline
+  B: speaker(Recording, SpeechIntervals, Context) → SpeakerTimeline
+  B: transcript merging → TranscriptResult
+  C: summary(TranscriptResult, summary_revision, Context) → SummaryResult
+A: existing orchestration persists results, versions and states
+B: existing web queries, source playback, summary retry and export
 ```
 
-这是接口关系示意，实际阶段顺序与事务由已有 Pipeline 控制。所有模块共享一套后端和公共 DTO；C 服务不访问数据库，不增加独立 HTTP 服务。
+This illustrates interface relationships; the existing Pipeline controls actual stage order and transactions. All modules share one backend and public DTOs. C services do not access the database or add separate HTTP services.
 
-## 3. A：接入 VAD
+## 3. A: connect VAD
 
-- 代码：`SystemCode/models/vad/meettrace_vad/runtime.py`。
-- 工厂：`build_service(model_path)`；调用：`vad(recording, context)`。
-- 输入：公共 Recording，指向已准备好的 **16 kHz、mono、PCM16 WAV**；不接收上传容器或人工标签。
-- 输出：公共 SpeechIntervals，保持原录音秒时间轴；无语音为 `intervals=[]`。
-- 版本：`vad-tinycnn-v2-e6-t0.15-zero-v1`，从 `vad.version` 读取并登记。
+- Code: `SystemCode/models/vad/meettrace_vad/runtime.py`.
+- Factory: `build_service(model_path)`; call: `vad(recording, context)`.
+- Input: public Recording pointing to prepared **16 kHz, mono, PCM16 WAV**; no upload containers or manual labels.
+- Output: public SpeechIntervals using original-recording seconds; no speech gives `intervals=[]`.
+- Version: `vad-tinycnn-v2-e6-t0.15-zero-v1`; read/register `vad.version`.
 
-仓库已提供 `SystemCode/models/vad/bundle/runtime.npz`，可直接加载或复制到 `Dataset/checkpoints/vad/cnn-v2/runtime.npz`：
+The repository provides `SystemCode/models/vad/bundle/runtime.npz`; load directly or copy to `Dataset/checkpoints/vad/cnn-v2/runtime.npz`:
 
 ```text
 SHA256: 20a3649c85e75b8a38c14fd041fe4c4e5c8b11c7aed209803040457b74c6e0a5
 ```
 
-配置锁为 `SystemCode/models/vad/model.lock.json`。初始化时校验权重，缺失或校验失败就明确报错，不能自动换成 mock 或能量基线。运行只需已有 NumPy 及公共契约，不需要 PyTorch/CUDA；重新导出模型才需要额外 PyTorch。
+Configuration lock: `SystemCode/models/vad/model.lock.json`. Validate weights during initialization; missing/invalid weights must fail explicitly, without automatic mock or energy-baseline substitution. Runtime needs only existing NumPy and public contracts, without PyTorch/CUDA; reexporting requires additional PyTorch.
 
-把 `SystemCode/models/vad` 和 `SystemCode/backend` 加入 import path。在服务初始化时加载一次，模型路径使用应用配置得到的绝对路径，避免依赖启动目录。
+Add `SystemCode/models/vad` and `SystemCode/backend` to the import path. Load once during service initialization, using an absolute model path resolved from application configuration, without depending on the launch directory.
 
-## 4. A：接入摘要并注册版本
+## 4. A: connect summaries and register versions
 
-代码：`SystemCode/backend/meettrace_backend/summary/`。`build_from_env()` 构建摘要服务；没有默认供应商或模型。以下配置仅在服务端注入，代码不会自动加载 `.env`：
+Code: `SystemCode/backend/meettrace_backend/summary/`. `build_from_env()` builds the summary service, with no default provider/model. Inject these server-side only; code does not automatically load `.env`:
 
-| 环境变量 | 内容 |
+| Environment variable | Content |
 | --- | --- |
-| `MEETTRACE_SUMMARY_ENDPOINT` | 完整 HTTPS completion endpoint，不含凭据或 query |
-| `MEETTRACE_SUMMARY_MODEL` | 支持的模型名称，尽量固定版本 |
-| `MEETTRACE_SUMMARY_API_KEY` | 服务端密钥，不入前端、日志或 Git |
+| `MEETTRACE_SUMMARY_ENDPOINT` | Complete HTTPS completion endpoint without credentials/query |
+| `MEETTRACE_SUMMARY_MODEL` | Supported model name, preferably version-pinned |
+| `MEETTRACE_SUMMARY_API_KEY` | Server-side key, excluded from frontend, logs and Git |
 
-供应商仍待确定；当前无需填写虚假配置或发起真实调用。选定后先确认其支持 messages、JSON object 输出与 max_completion_tokens 等适配字段，并用授权样本验证兼容性及费用。不能假设所有“兼容”服务都能直接使用。
+Provider selection remains pending; do not enter fake configuration or make real calls yet. After selection, confirm support for messages, JSON object output, max_completion_tokens and other adapter fields; verify compatibility/cost with authorized samples. Do not assume all “compatible” services work directly.
 
-以下为**集成示意，不是现成启动脚本**。`real_services` 须由 A 先构建为包含 A/B 真实适配器的 Services；`vad_model_path` 来自 A 的路径配置：
+The following is an **integration illustration, not a ready startup script**. A must first build `real_services` as Services containing real A/B adapters; `vad_model_path` comes from A's path configuration:
 
 ```python
 from dataclasses import replace
@@ -85,70 +85,70 @@ services = replace(
 )
 ```
 
-A 的真实 Pipeline 使用同一 `services`。已有摘要重试入口通过 `create_app(summary_services=services)` 接入，但这**只提供重试依赖，不会自动启动上传后的完整模型流程**。A 仍需完成任务领取、模型生命周期、失败恢复、退出清理与真实 readiness。不要将真实服务混入 `demo=True` 的模拟集合，也不要在尚未集成时把 `processing_ready` 改成 true。
+A's real Pipeline uses the same `services`. Existing summary retry connects through `create_app(summary_services=services)`, but this **only supplies retry dependencies and does not automatically start the complete post-upload model workflow**. A must still implement task claiming, model lifecycle, failure recovery, shutdown cleanup and real readiness. Do not mix real services into the `demo=True` mock set or set `processing_ready` true before integration.
 
-摘要 revision 由现有编排分配，不能让模型自行生成。服务返回后继续走现有公共校验与事务发布；新转写使旧摘要过期，失败保留已完成转写，重试仅执行摘要。独立 `run_summary.py` 只输出 JSON，不写数据库，不能代替线上编排。
+Existing orchestration assigns summary revisions; the model must not generate them. Service results continue through existing public validation and transactional publication. New transcripts stale old summaries; failures retain completed transcripts; retries execute summaries only. Standalone `run_summary.py` outputs JSON without database writes and cannot replace production orchestration.
 
-## 5. B：接收 VAD 与输出合并转写
+## 5. B: receive VAD and merge transcripts
 
-B 的 speaker 服务接收 A 传递的预测 SpeechIntervals，不自行替换为人工语音区间或真实人数。区间使用原录音时间，不因裁剪或去静音重新从零计时；空语音遵循现有 Pipeline 的空结果路径。
+B's speaker service receives predicted SpeechIntervals from A without replacing them with manual speech intervals or true speaker counts. Intervals use original-recording time, without restarting from zero after cropping/removing silence. Empty speech follows the existing Pipeline empty-result path.
 
-合并 TranscriptResult 时保留以下约定，否则摘要与回听无法可靠对接：
+Preserve these conventions when merging TranscriptResult so summaries/playback connect reliably:
 
-- meeting_id、transcript_revision 和稳定 segment_id 与当前结果一致。
-- 文本来自识别结果，不为了摘要润色或改写；词身份和覆盖遵循公共契约。
-- 未知、重叠、不确定归属保留 needs_review；无可靠时间使用 null，不造时间。
-- Speaker 标签仅在会议内有效，不自动推断真实姓名。
+- meeting_id, transcript_revision and stable segment_id match the current result.
+- Text comes from recognition, without polishing/rewriting for summaries; word identity/coverage follows public contracts.
+- Unknown, overlapping and uncertain attribution retains needs_review; unreliable times are null, never fabricated.
+- Speaker labels apply only within the meeting and do not imply real names.
 
-C 的摘要直接消费 B 的 TranscriptResult，无需 B 新增一套摘要输入格式。摘要 source_segment_ids 引用其中的 segment_id；回听时间由当前转写查询，不由摘要生成。
+C summaries directly consume B's TranscriptResult; B needs no new summary input format. Summary source_segment_ids reference its segment_id values. Playback times come from current transcript queries, not summary generation.
 
-## 6. B：网页、重试和导出对接
+## 6. B: web, retry and export integration
 
-既有页面/API 已实现主要行为，本次不要求改公共 schema。联调时重点核对：
+Existing pages/APIs implement the main behaviors; no public schema change is required here. Focus integration checks on:
 
-| 场景 | 页面/API 应有行为 |
+| Scenario | Expected page/API behavior |
 | --- | --- |
-| 摘要完成 | 展示要点、决定、行动项；未知 owner/due_date 不补默认值 |
-| 点击来源 | 从当前转写取时间；清除遮挡来源的筛选并定位；无时间只定位文字 |
-| 摘要失败 | 转写仍可读、可回听、可导出；重试只请求摘要 |
-| 服务未配置 | 显示明确不可用提示；不将 mock 内容冒充真实结果 |
-| 转写更新 | 旧摘要过期，不展示错配来源；重生成绑定当前 revision |
-| 导出 | 显式传当前版本；只附带当前已完成摘要；冲突提示重新加载 |
+| Summary complete | Show key points, decisions and actions; do not default unknown owner/due_date |
+| Source click | Read times from current transcript; clear filters hiding sources and locate them; untimed sources locate text only |
+| Summary failure | Transcript remains readable, playable and exportable; retry requests only summaries |
+| Unconfigured service | Show explicit unavailability; never present mock content as real results |
+| Transcript update | Old summary becomes stale; do not show mismatched sources; regeneration binds current revision |
+| Export | Explicitly pass current version; include only current completed summaries; conflicts prompt reload |
 
-引用存在和摘录真实不保证语义正确。页面不要宣称摘要已完成事实核验；人工评估由 C 负责组织。前端依赖安装时报告 10 项漏洞（2 low、2 moderate、4 high、2 critical），请 B 核查影响并按自身分支流程修复和回归；该数字是当次审计结果，不代表已确认的可利用漏洞数。
+Existing references and genuine excerpts do not establish semantic correctness. Pages must not claim summaries are fact-checked; C organizes manual evaluation. Frontend installation reported 10 vulnerabilities (2 low, 2 moderate, 4 high, 2 critical). B should assess impact and fix/regress through their branch workflow; this is that audit's count, not a count of confirmed exploitable vulnerabilities.
 
-## 7. 服务限制与需要共同观察的问题
+## 7. Service limits and joint observations
 
-- VAD 候选按 dev F1 选择，相比能量基线误检减少但召回降低。A/B 联调需检查短回复被漏检时对 ASR、说话人和行动项的影响；test 不用于调参。
-- 摘要默认每块 12,000 UTF-8 bytes、最多 32 块，按完整片段分块。这不是 token 预算，供应商确定后需核对上下文窗口。
-- 单片段/总块数超限在调用前失败，不丢弃尾部。任何块失败不发布部分摘要。
-- 相同文本去重会合并来源；不同措辞的语义重复和跨块冲突可能保留，没有全局语义纠错保证。
-- 引用含 needs_review 时 owner 清空；非空 owner/due_date 必须有原文证据，但仍需人工检查是否误解。
-- 默认每块最多两次 HTTP 尝试；超时重试可能重复计费。整体截止时间与取消是协作式，不能立即终止正在运行的网络读取或 NumPy 调用。
-- macOS 原音频工作进程不受支持。正式后端联调在项目支持的 Windows/Linux 环境进行；本地独立测试不替代完整验收。
+- VAD candidates were selected by dev F1; false positives decrease against the energy baseline but recall drops. A/B must inspect effects of missed short responses on ASR, speakers and actions; test is not used for tuning.
+- Summaries default to 12,000 UTF-8 bytes per chunk, at most 32 chunks, split at complete segments. This is not a token budget; check provider context limits after selection.
+- Oversized segments/excess total chunks fail before calls, without dropping the tail. Any chunk failure prevents partial summary publication.
+- Exact-text deduplication merges sources; semantic duplicates with different wording and cross-chunk conflicts may remain, without guaranteed global semantic correction.
+- References containing needs_review clear owner; non-null owner/due_date require source evidence, but human review must still check interpretation.
+- At most two HTTP attempts per chunk by default; timeout retries may incur duplicate charges. Overall deadlines/cancellation are cooperative and cannot instantly stop active network reads or NumPy calls.
+- Original-audio workers do not support macOS. Formal backend integration runs on supported Windows/Linux; standalone local tests do not replace full acceptance.
 
-## 8. 推荐联调顺序与验收
+## 8. Recommended integration order and acceptance
 
-1. **C → A/B**：共享代码及校验过的 runtime.npz；A 验证可加载，B 确认区间接口。
-2. **A+B+C**：在支持的平台用一个授权短音频运行真实 VAD→ASR/对齐→speaker→transcript，检查原时间轴、空语音、短回复和不确定标记。先验证转写链路，不伪造摘要成功。
-3. **A+C**：供应商确定并配置后，以少量授权转写验证摘要兼容性、来源、版本、取消/失败与预算，再注册同一服务到完整流程及摘要重试。
-4. **B+C**：按用户指南验证来源跳转、失败保留转写、过期摘要与导出版本；保存实际截图/记录。
-5. **A 统筹**：验证正常上传能走完真实流程、重启/失败恢复和健康状态；C 依据固定样本完成人工评估。只有这些检查通过后再宣称完整流程可用。
+1. **C → A/B**: share code and verified runtime.npz; A verifies loading and B confirms interval interfaces.
+2. **A+B+C**: run real VAD→ASR/alignment→speaker→transcript on an authorized short recording on a supported platform. Check original times, empty speech, short responses and uncertainty markers. Verify transcription first, without fabricated summary success.
+3. **A+C**: after provider selection/configuration, use a few authorized transcripts to verify summary compatibility, sources, versions, cancellation/failure and budgets; then register the same service for full workflow and summary retry.
+4. **B+C**: verify source navigation, failure preserving transcripts, stale summaries and export versions against the user guide; retain actual screenshots/records.
+5. **A coordinates**: verify ordinary uploads complete the real workflow, restart/failure recovery and health. C performs manual evaluation on fixed samples. Claim full workflow availability only after these checks pass.
 
-从仓库根、安装相应测试依赖后执行离线回归：
+After installing relevant test dependencies, run offline regressions from the repository root:
 
 ```bash
 python -m pytest SystemCode/tests/test_vad_service.py SystemCode/tests/test_vad_baseline.py SystemCode/tests/test_public_contracts.py SystemCode/tests/test_summary_service.py -q
 ```
 
-前端在 `SystemCode/frontend` 执行 `npm ci`、`npm run lint`、`npm run test:ci`、`npm run build`。已有记录：VAD/公共契约 100 项、摘要 31 项、前端 84 项通过；不等于本次已重跑全部测试，不等于真实模型完整 E2E 通过。
+In `SystemCode/frontend`, run `npm ci`, `npm run lint`, `npm run test:ci`, `npm run build`. Existing records: 100 VAD/public-contract tests, 31 summary tests and 84 frontend tests passed. This does not mean all were rerun here or the complete real-model E2E passed.
 
-联调问题请保留：代码提交、平台、meeting_id、结果版本、服务版本、阶段、request_id、预期/实际现象。不要在共享记录中放密钥或未经授权的会议正文。模型/服务缺陷交 C；生命周期/存储交 A；说话人/合并、页面/导出交 B。
+For integration issues retain code commit, platform, meeting_id, result versions, service versions, stage, request_id and expected/actual behavior. Do not put secrets or unauthorized meeting text in shared records. Assign model/service defects to C, lifecycle/storage to A, and speakers/merging/pages/export to B.
 
-## 9. 详细资料
+## 9. Details
 
-- [VAD 服务交接与独立 CLI](../SystemCode/models/vad/HANDOFF.md)
-- [摘要配置、预算与接入说明](../SystemCode/backend/meettrace_backend/summary/README.md)
-- [公共编排协议与版本事务](../SystemCode/backend/meettrace_backend/pipeline/README.md)
-- [用户安装与操作指南](../ProjectReport/INSTALLATION_AND_USER_GUIDE.md)
-- [摘要人工评估和页面验收清单](C_EVALUATION_PLAN.md)
+- [VAD service handover and standalone CLI](../SystemCode/models/vad/HANDOFF.md)
+- [Summary configuration, budgets and integration](../SystemCode/backend/meettrace_backend/summary/README.md)
+- [Public orchestration protocol and version transactions](../SystemCode/backend/meettrace_backend/pipeline/README.md)
+- [Installation and user guide](../ProjectReport/INSTALLATION_AND_USER_GUIDE.md)
+- [Manual summary evaluation and page acceptance checklist](C_EVALUATION_PLAN.md)

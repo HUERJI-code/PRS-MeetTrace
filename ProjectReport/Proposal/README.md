@@ -1,3 +1,3 @@
-# MeetTrace 提案
+# MeetTrace proposal
 
-保存既有[中文提案](MeetTrace_ProjectProposal.docx)和[英文提案](MeetTrace_ProjectProposal_English.docx)。它们作为项目参考；实施分工以[最新三人分工](../../Miscellaneous/TEAM_WORK_ALLOCATION.md)为准。
+The [project proposal](MeetTrace_ProjectProposal.docx) now uses the existing [English version](MeetTrace_ProjectProposal_English.docx), including its English workflow figure. Both filenames are retained so existing links continue to work. These are historical planning documents; implementation responsibilities follow the [latest three-member allocation](../../Miscellaneous/TEAM_WORK_ALLOCATION.md).

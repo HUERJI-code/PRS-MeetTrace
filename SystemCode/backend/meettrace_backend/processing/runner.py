@@ -10,7 +10,10 @@ from .process import spawn, stop_process, probe, observe_gpu_lease, cleanup_gpu_
 from .services import inspect_model_readiness
 
 
-def prepare_model_bundle(config, stop):
+def prepare_model_bundle(config, stop, status=None):
+    if status is not None:
+        from .model_status import prepare_bundle
+        return prepare_bundle(config, stop, status)
     from meettrace_inference.acquisition import ensure_bundle
     from ..pipeline.contracts import Context
     return ensure_bundle(config.bundle_path, Context(stop, time.monotonic() + 21600))
@@ -19,6 +22,8 @@ def prepare_model_bundle(config, stop):
 class ModelRunner:
     def __init__(self, repository, files, logger, config, *, summary_config=None, _probe=probe, _spawn=spawn):
         self.repo, self.files, self.logger, self.config = repository, files, logger, config
+        from .model_status import ModelStatus
+        self.model_status = ModelStatus(config.enabled)
         self.queue = ModelQueue(repository)
         self.stop = threading.Event()
         self.thread = None
@@ -38,6 +43,7 @@ class ModelRunner:
             self.available = False
             self.readiness = {**self.readiness, 'processing_ready': False,
                               'detail': 'Shared GPU lease is malformed; operator inspection and restart are required.'}
+            self.model_status.update(state='failed')
             self._event('not_ready')
             return False
         job = self.queue.claim()
@@ -99,21 +105,25 @@ class ModelRunner:
                 # Readiness inspection and ordinary health remain network-free.
                 self._event('preparing_model_bundle')
                 try:
-                    prepare_model_bundle(self.config, self.stop)
+                    prepare_model_bundle(self.config, self.stop, self.model_status)
                     self.readiness = inspect_model_readiness(self.config)
                 except Exception:
                     self.readiness = {**self.readiness, 'processing_ready': False,
                                       'detail': 'Model bundle preparation failed or was cancelled.'}
+                    self.model_status.update(state='failed')
                     self._event('not_ready')
                     return
+                self.model_status.update(state='loading')
                 recover_gpu_leases(self.repo.db, self.config.gpu_lease_directory)
                 if not self.readiness['processing_ready'] or not self._probe(self.config, self.stop, self.repo.db):
                     self.readiness = {**self.readiness, 'processing_ready': False,
                                       'detail': 'Real model runtime probe failed or was cancelled.'}
+                    self.model_status.update(state='failed')
                     self._event('not_ready')
                     return
                 self.available = True
                 self.readiness = {**self.readiness, 'detail': 'Real transcription services and isolated worker are ready.'}
+                self.model_status.update(state='ready')
                 self._event('ready')
                 while not self.stop.is_set():
                     try:
@@ -123,6 +133,9 @@ class ModelRunner:
                         worked = False
                     if not worked:
                         self.stop.wait(.1)
+            except Exception:
+                self.model_status.update(state='failed')
+                self._event('not_ready')
             finally:
                 self.available = False
 
