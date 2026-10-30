@@ -1,3 +1,4 @@
+import ModelProgress from '../components/ModelProgress';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, FileQuestion } from 'lucide-react';
@@ -158,11 +159,7 @@ export default function MeetingPage() {
       {status.status === 'failed' && status.error && (
         <Banner tone="danger">{describeError(status.error.code)}</Banner>
       )}
-      {waitingForModels && (
-        <Banner tone="info">
-          The recording is prepared and waiting for speech detection. Processing models are not connected on this server yet.
-        </Banner>
-      )}
+      {waitingForModels && <ModelProgress />}
       <div className="layout-2">
         <div className="stack">
           {transcript.load ? (

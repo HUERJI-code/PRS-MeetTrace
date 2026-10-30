@@ -123,6 +123,7 @@ function upload(file: File, title?: string, onProgress?: UploadProgress): Promis
 const id = (meetingId: string) => encodeURIComponent(meetingId);
 
 export const api = {
+  modelStatus: () => request<ModelStartupStatus>('/model-status'),
   health: () => request<HealthResponse>('/health'),
   listMeetings: (offset = 0, limit = 20) =>
     request<MeetingListResponse>(`/meetings?offset=${offset}&limit=${limit}`),
@@ -145,3 +146,5 @@ export const api = {
   },
   upload,
 };
+
+export type ModelStartupStatus = { state: 'preparing' | 'downloading' | 'verifying' | 'loading' | 'ready' | 'disabled' | 'failed'; downloaded_bytes: number; total_bytes: number | null };

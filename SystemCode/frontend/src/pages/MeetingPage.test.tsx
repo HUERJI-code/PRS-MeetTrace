@@ -19,6 +19,7 @@ function server(statuses: ProcessingStatus[], { ready = true, detail = true } = 
   let k = 0;
   return route({
     '/health': () => json(health(ready)),
+    '/model-status': () => json({ state: ready ? 'ready' : 'disabled', downloaded_bytes: 0, total_bytes: null }),
     '/status': () => json(statuses[Math.min(k++, statuses.length - 1)]),
     '/transcript': () => json(transcript('m1')),
     '/summary': () => json(summary('m1')),
@@ -195,7 +196,7 @@ describe('MeetingPage', () => {
   it('explains a queue that waits for unconnected models', async () => {
     server([status('m1', { stage: 'vad', status: 'queued' })], { ready: false });
     renderPage();
-    expect(await screen.findByText(/models are not connected/)).toBeInTheDocument();
+    expect(await screen.findByText(/Speech processing is not connected/)).toBeInTheDocument();
     expect(screen.getByText('Speech detection').closest('li')).toHaveClass('current');
   });
 

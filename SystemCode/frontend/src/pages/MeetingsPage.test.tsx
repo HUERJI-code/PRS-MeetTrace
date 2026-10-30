@@ -9,6 +9,7 @@ import MeetingsPage, { PAGE_SIZE } from './MeetingsPage';
 function server(items: MeetingListItem[], ready = false) {
   return route({
     '/health': () => json(health(ready)),
+    '/model-status': () => json({ state: ready ? 'ready' : 'disabled', downloaded_bytes: 0, total_bytes: null }),
     '/meetings': (url) => {
       const query = new URL(url, 'http://x').searchParams;
       const offset = Number(query.get('offset'));

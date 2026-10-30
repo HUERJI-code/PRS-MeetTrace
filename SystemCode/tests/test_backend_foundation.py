@@ -47,7 +47,7 @@ def test_health_only_claims_foundation_available(client):
 def test_docs_and_actual_openapi(client):
     assert client.get('/docs').status_code == 200
     schema = client.get('/openapi.json').json()
-    assert set(schema['paths']) == {'/api/v1/health','/api/v1/meetings','/api/v1/meetings/{meeting_id}','/api/v1/meetings/{meeting_id}/status','/api/v1/meetings/{meeting_id}/transcript','/api/v1/meetings/{meeting_id}/summary','/api/v1/meetings/{meeting_id}/summary/retry','/api/v1/meetings/{meeting_id}/export','/api/v1/meetings/{meeting_id}/exports/{export_id}','/api/v1/meetings/{meeting_id}/audio','/api/v1/meetings/{meeting_id}/cancel'}
+    assert set(schema['paths']) == {'/api/v1/model-status','/api/v1/health','/api/v1/meetings','/api/v1/meetings/{meeting_id}','/api/v1/meetings/{meeting_id}/status','/api/v1/meetings/{meeting_id}/transcript','/api/v1/meetings/{meeting_id}/summary','/api/v1/meetings/{meeting_id}/summary/retry','/api/v1/meetings/{meeting_id}/export','/api/v1/meetings/{meeting_id}/exports/{export_id}','/api/v1/meetings/{meeting_id}/audio','/api/v1/meetings/{meeting_id}/cancel'}
     assert schema['info']['version'] == '1.2.0'
     responses = schema['paths']['/api/v1/health']['get']['responses']
     assert responses['200']['content']['application/json']['schema']['$ref'].endswith('HealthResponse')
@@ -69,7 +69,7 @@ def test_valid_request_id_echoed(client,value):
     response = client.get('/api/v1/health',headers={'x-request-id':value})
     assert response.headers['x-request-id'] == value
 
-@pytest.mark.parametrize('value', ['', 'x'*65,'bad space','bad/slash','bad\tvalue','中文'])
+@pytest.mark.parametrize('value', ['', 'x'*65,'bad space','bad/slash','bad\tvalue','\u4e2d\u6587'])
 def test_invalid_request_id_replaced(client,value):
     # httpx disallows non-ASCII header strings; raw bytes cover the actual wire value.
     response = client.get('/missing',headers=[(b'x-request-id', value.encode('utf-8'))])
