@@ -48,22 +48,40 @@ The shipped shared CLI deliberately enforces four fixed series. The expanded ASR
 
 For ASR, partition training PCM with the frozen word-safe policy: aim for 30 seconds; if a lexical word crosses that boundary, select the latest all-speaker safe endpoint between 15 and 30 seconds. Fail if none exists. Preserve full candidate PCM coverage, chronological ordering and exact-once lexical IDs; join unchanged lexical text with spaces. Retain overlap and do not remove gaps inside supervised windows. Exclude unknown/unsupervised windows with an explicit reason and duration audit; never infer silence from absent lexical labels. Check annotation special events and decoder token limits without silent truncation. Build VAD labels and speaker crops separately from shared references with the same series split. Matching these data totals alone does not reproduce model training results.
 
-## Included real sample and local layout
+## Actual training and deployment directories
 
-[meeting.wav](sample/meeting.wav) is **25 seconds** from training meeting ES2002a, Array1-01, original interval **[77.3, 102.3)** seconds. It is 800,044 bytes, 16 kHz mono PCM16. [reference.json](sample/reference.json) contains 56 original lexical words, speaker agents and seven intersected reference intervals; it includes no model transcription. Clip-relative word times retain the original source coordinates. Overlap is preserved, so a chronological merged transcript can interleave speakers. [provenance.json](sample/provenance.json) records attribution, license, official source URLs, source offsets, annotation hashes, output SHA256 checksums and every transformation. This is a format/playback example, not an evaluation set or a sufficient training dataset.
+These are the main local paths used during training and final deployment. Only `README.md` and the three files in `sample/` are tracked by Git; all other paths below stay local. Intermediate experiment versions are omitted, and some old weights and caches have since been cleaned up.
 
 ```text
 Dataset/
-  README.md                          tracked: acquisition and preparation guide
-  sample/                            tracked: small attributed public example
+  README.md                                Data sources and preparation instructions
+  raw/                                     Original shared AMI audio, XML and license
+  prepared/ami-selected-v1/                 Normalized audio, references and indexes for 16 meetings
+  runs/                                    Shared preparation/evaluation records
+    whisper-finetune/                       Early Whisper small training runs
+  local-research/
+    asr-expansion-v3/                       Expanded ASR sources, label audits and window manifests
+      training/prepared-v1/                Expanded ASR training plan and feature cache
+    whisper-medium-v1/
+      assets/                              Base-model acquisition and checksum records
+      prepared-v4/                         Final medium training plan; verified feature-cache reuse
+      full-v1/                             Medium fine-tuning logs and checkpoint records
+        candidate-step-000252/              Selected fine-tuned medium weights
+      evaluation/                          Medium evaluation outputs and metrics
+  checkpoints/                             Downloaded pretrained models and B/C model assets
+  bundles/medium-hf-v1/                     Deployment bundle: selected medium, Robust-Libri and tokenizers
+  cache/                                   Download and package caches
+  runtime/                                 Application database and uploaded/prepared meeting audio
+  sample/                                  Submission example, added after training
     meeting.wav
     reference.json
     provenance.json
-  raw/                               local, ignored: source WAV/XML/ZIP/license
-  prepared/ami-selected-v1/           local, ignored: 16 PCM/reference pairs + indexes
-  runs/                              local, ignored: preparation/evaluation audits
-  local-research/asr-expansion-v3/    local, ignored: expansion sources/protocols/windows
-  cache/, checkpoints/, runtime/     local, ignored: downloads, weights and runtime state
 ```
 
-Other existing local experiment directories are also excluded from the submission. Downloaded data and model weights are not required to inspect this example; full preparation and model experiments require their documented local dependencies and sources.
+The `full-v1/candidate-step-000252/` checkpoint is the selected training output. `bundles/medium-hf-v1/` packages it with alignment assets for the running system and is acquired from the pinned [Hugging Face release](../SystemCode/models/inference/README.md). Inference uses this bundle, not the training directories.
+
+## Submission sample only
+
+`sample/` was added **after training** to demonstrate the audio/annotation format and playback. It was not used as a separate training, validation or test set. Medium fine-tuning used the full prepared **32-meeting training set**, not these sample files.
+
+[meeting.wav](sample/meeting.wav) is a 25-second, 16 kHz mono PCM16 excerpt from training meeting ES2002a, Array1-01, original interval **[77.3, 102.3)** seconds. [reference.json](sample/reference.json) preserves 56 original lexical words, speaker agents, source coordinates and overlap. [provenance.json](sample/provenance.json) records attribution, license, source URLs, transformations and checksums. Full data or model downloads are not needed to inspect the sample.
