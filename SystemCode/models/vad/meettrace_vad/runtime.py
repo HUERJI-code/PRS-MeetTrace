@@ -7,7 +7,7 @@ import wave
 import numpy as np
 from meettrace_backend.pipeline.contracts import Recording
 from meettrace_contracts import SpeechIntervals
-from .core import FRAME_SAMPLES, RATE, intervals_from_frames
+from .core import FRAME_SAMPLES, RATE, intervals_from_frames, matches_duration
 
 LOCK = Path(__file__).resolve().parents[1] / 'model.lock.json'
 SHAPES = {'net.0.weight': (32, 40, 5), 'net.0.bias': (32,),
@@ -80,7 +80,7 @@ class NumpyVadService:
         context.check()
         recording = Recording.model_validate_json(recording.model_dump_json())
         total = recording.normalized_samples
-        if not 0 < total <= RATE * 3600 or abs(total / RATE - recording.duration_sec) > 1e-9:
+        if not 0 < total <= RATE * 3600 or not matches_duration(total, recording.duration_sec):
             raise ValueError('VAD recording duration/sample mismatch')
         # Hash and decode the same open file, not two path lookups.
         with recording.normalized_path.open('rb') as stream:
@@ -117,7 +117,8 @@ class NumpyVadService:
                     labels[start:end] = prediction[start - lo:end - lo]
         context.check()
         return SpeechIntervals(meeting_id=recording.meeting_id, duration_sec=recording.duration_sec,
-                               model_version=self.version, intervals=intervals_from_frames(labels, total))
+                               model_version=self.version,
+                               intervals=intervals_from_frames(labels, total, recording.duration_sec))
 
 
 def build_service(model_path):
