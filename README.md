@@ -49,7 +49,7 @@ The missing A model bundle downloads automatically from the pinned [Hugging Face
 ```text
 MeetTrace/
   members.txt       Group roster and responsibilities
-  Dataset/          Data instructions and a small licensed sample
+  Dataset/          Data guide and licensed examples in the actual training folders
   SystemCode/       Application, models, configuration and tests
   ProjectReport/    Final report, user guide, proposal and both slide decks
   Video/            Final video delivery information

@@ -23,10 +23,41 @@ coverage/
 # Runtime data, datasets and trained weights
 /Dataset/*
 !/Dataset/README.md
+!/Dataset/local-research/
+/Dataset/local-research/*
+!/Dataset/prepared/
+/Dataset/prepared/*
+!/Dataset/raw/
+/Dataset/raw/*
 !/Dataset/sample/
 /Dataset/sample/*
-!/Dataset/sample/reference.json
+!/Dataset/local-research/asr-expansion-v3/
+/Dataset/local-research/asr-expansion-v3/*
+!/Dataset/local-research/whisper-medium-v1/
+/Dataset/local-research/whisper-medium-v1/*
+!/Dataset/prepared/ami-selected-v1/
+/Dataset/prepared/ami-selected-v1/*
+!/Dataset/raw/annotations/
+/Dataset/raw/annotations/*
+!/Dataset/raw/audio/
+/Dataset/raw/audio/*
+!/Dataset/local-research/asr-expansion-v3/training/
+/Dataset/local-research/asr-expansion-v3/training/*
+!/Dataset/local-research/whisper-medium-v1/prepared-v4/
+/Dataset/local-research/whisper-medium-v1/prepared-v4/*
+!/Dataset/raw/annotations/segments/
+/Dataset/raw/annotations/segments/*
+!/Dataset/raw/annotations/words/
+/Dataset/raw/annotations/words/*
+!/Dataset/local-research/asr-expansion-v3/training/prepared-v1/
+/Dataset/local-research/asr-expansion-v3/training/prepared-v1/*
 !/Dataset/sample/provenance.json
+!/Dataset/raw/annotations/words/ES2002a.B.words.sample.xml
+!/Dataset/raw/annotations/segments/ES2002a.B.segments.sample.xml
+!/Dataset/prepared/ami-selected-v1/ES2002a.reference.sample.json
+!/Dataset/local-research/asr-expansion-v3/train-windows.sample.json
+!/Dataset/local-research/asr-expansion-v3/training/prepared-v1/plan.sample.json
+!/Dataset/local-research/whisper-medium-v1/prepared-v4/plan.sample.json
 *.db
 *.db-shm
 *.db-wal
@@ -49,7 +80,7 @@ SystemCode/models/**/weights/
 *.m4a
 *.ogg
 *.webm
-!/Dataset/sample/meeting.wav
+!/Dataset/raw/audio/ES2002a.Array1-01.sample.wav
 
 # Locally prepared submission packages and confidential individual submissions
 member-github.txt

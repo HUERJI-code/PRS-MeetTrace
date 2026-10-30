@@ -1,58 +1,138 @@
 {
+  "schema": "meettrace-training-examples-v1",
+  "example_only": true,
+  "runnable_training_dataset": false,
   "attribution": "AMI Meeting Corpus, AMI Consortium",
   "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
   "license": "CC-BY-4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "license_evidence": "https://groups.inf.ed.ac.uk/ami/download/",
   "source_audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Array1-01.wav",
-  "source_audio_sha256": "38887e3bf7b597fe348f3818e9fc9844d7a1e15382aab52e5316dc3228fb6c1d",
-  "source_audio_bytes": 40727594,
-  "annotation_archive": {
-    "version": "1.6.2",
-    "url": "https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip",
-    "bytes": 22887865,
-    "sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
-    "checksum_origin": "locally_observed_not_upstream",
-    "max_bytes": 33554432
-  },
-  "source_annotation_sha256": {
-    "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
-    "segments/ES2002a.A.segments.xml": "c8d26cf329af8c8917c07f4725a02c362d2471f01ea735d9016a89fccb847c02",
-    "segments/ES2002a.B.segments.xml": "ff370c9b7968ee5cf76357eda8447c63f3af664c482a71843dc0fb4bd5d445c9",
-    "segments/ES2002a.C.segments.xml": "6b3667b7c49ea81902a19593b21c7c74568da73f9e33dd0062a9f238a0e50f68",
-    "segments/ES2002a.D.segments.xml": "655286757eab17d36aa2ff1fada19742ce1b131be94fcc655c492790aed3797e",
-    "words/ES2002a.A.words.xml": "03e7f37c4b3519ee78396779bbc90e2778b7b7ccd7a7388f7fa3a22cb31f7044",
-    "words/ES2002a.B.words.xml": "a51156e0b3f1b05d9d1a631206d523c5247d2d6fd851ecfe826317ab261cc17a",
-    "words/ES2002a.C.words.xml": "c539fca7b7183a2b56be43f2362432a91a4552512ed03df8c4ce96aee75f3330",
-    "words/ES2002a.D.words.xml": "d4f8b66e53de583c839424323f0e05d038a1426e5628042d03dcd2ee72e68b05"
-  },
-  "local_prepared_audio_sha256": "fd295e1f34beb418b4ec2919f5063d9c915cff0b6cd08db5c27a3f7a9e46db57",
-  "local_reference_sha256": "1cc566fce568da4c88274bb76742ddb50acfee0d218e3624ff75312a98c4e206",
-  "source_clip_start_sec": 77.3,
-  "source_clip_end_sec": 102.3,
-  "source_start_sample": 1236800,
-  "source_end_sample": 1636800,
-  "audio_format": {
-    "encoding": "PCM16 little-endian WAV",
+  "annotation_archive_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip",
+  "training_window": {
+    "sample_id": "ES2002a-0003",
+    "meeting_id": "ES2002a",
+    "split": "train",
+    "start_sec": 88.18,
+    "end_sec": 118.14,
+    "start_sample": 1410880,
+    "end_sample": 1890240,
     "sample_rate_hz": 16000,
-    "channels": 1,
-    "frames": 400000
+    "frames": 479360,
+    "lexical_word_count": 60,
+    "pcm_sha256": "948694c63f12d07b19bb96f15b460b76e6ddb34b1bac9182a98aca51b193f5f1"
+  },
+  "source_files": {
+    "Dataset/raw/audio/ES2002a.Array1-01.wav": {
+      "bytes": 40727594,
+      "sha256": "38887e3bf7b597fe348f3818e9fc9844d7a1e15382aab52e5316dc3228fb6c1d"
+    },
+    "Dataset/prepared/ami-selected-v1/ES2002a.wav": {
+      "bytes": 40724524,
+      "sha256": "fd295e1f34beb418b4ec2919f5063d9c915cff0b6cd08db5c27a3f7a9e46db57"
+    },
+    "Dataset/prepared/ami-selected-v1/ES2002a.reference.json": {
+      "bytes": 2676505,
+      "sha256": "1cc566fce568da4c88274bb76742ddb50acfee0d218e3624ff75312a98c4e206"
+    },
+    "Dataset/raw/annotations/words/ES2002a.B.words.xml": {
+      "bytes": 130553,
+      "sha256": "a51156e0b3f1b05d9d1a631206d523c5247d2d6fd851ecfe826317ab261cc17a"
+    },
+    "Dataset/raw/annotations/segments/ES2002a.B.segments.xml": {
+      "bytes": 23321,
+      "sha256": "ff370c9b7968ee5cf76357eda8447c63f3af664c482a71843dc0fb4bd5d445c9"
+    },
+    "Dataset/local-research/asr-expansion-v3/train-windows.json": {
+      "bytes": 6733037,
+      "sha256": "1028089f0da7c5d7ab2722ef6f2abc213d72c0e57ce08f2db4b9381c9a0f7b2b"
+    },
+    "Dataset/local-research/asr-expansion-v3/training/prepared-v1/plan.json": {
+      "bytes": 9687582,
+      "sha256": "9438dd2345fdb08de16dff52fe62532a9a92ee67ac17705d35691b730cd93d0b"
+    },
+    "Dataset/local-research/whisper-medium-v1/prepared-v4/plan.json": {
+      "bytes": 9688482,
+      "sha256": "d99a81b34f10c8823d32fecbb2ac158f6e7959935f3d019e6c393b9ca9b0f422"
+    },
+    "Dataset/raw/annotations/words/ES2002a.C.words.xml": {
+      "bytes": 8896,
+      "sha256": "c539fca7b7183a2b56be43f2362432a91a4552512ed03df8c4ce96aee75f3330"
+    },
+    "Dataset/raw/ami_public_manual_1.6.2.zip": {
+      "bytes": 22887865,
+      "sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d"
+    }
+  },
+  "annotation_excerpt_scope": {
+    "raw_words": "ES2002a.B.words74 through ES2002a.B.words109 inclusive, including punctuation/nonlexical events",
+    "raw_segment": "ES2002a.sync.78, original [89.28,102.283) seconds",
+    "prepared_reference": "All 60 training-window lexical IDs plus all events required by sync.78; B/C speakers only; one complete segment. Not a full meeting or full window segment-reference set."
   },
   "changes": [
-    "Cropped Array1-01 normalized PCM without gain changes, denoising, resampling or silence removal at this extraction step.",
-    "Copied original lexical text and IDs; omitted nonlexical/punctuation events; subtracted source offset from timings; clipped reference segment intervals to sample boundaries.",
-    "Speaker A/B/C/D are recording-local annotation agents; no model-generated transcription or inferred speaker identity."
+    "Audio crop, XML transcoding and explicit record/field projection only; see each file transform.",
+    "Original lexical text, IDs, model labels and historical training-row values are unchanged. No timestamp offsets, segment clipping or invented records.",
+    "Full source WAV/XML/reference/plans and feature tensors are excluded; unchanged original row paths do not resolve to a complete dataset in this example collection.",
+    "Sample filenames and central provenance were added after training to illustrate genuine historical training records; these excerpt files are not an independently used train/dev/test set."
   ],
   "checksums_origin": "All SHA256 values locally observed, not upstream-published.",
   "files": {
-    "meeting.wav": {
-      "bytes": 800044,
-      "sha256": "1f1de93e4aba630f9831abcf724a50be2e20b0a77ac75f31302ca575bca1c323"
+    "Dataset/raw/audio/ES2002a.Array1-01.sample.wav": {
+      "bytes": 958764,
+      "sha256": "f8f2e5d71462717b94c3b37d11f0d783ea28705659c7850920dd874b1ef5c809",
+      "source": [
+        "Dataset/raw/audio/ES2002a.Array1-01.wav",
+        "Dataset/prepared/ami-selected-v1/ES2002a.wav"
+      ],
+      "transform": "Crop original frames [1410880,1890240); regenerate WAV header. Raw and normalized prepared PCM are identical; no gain or resampling."
     },
-    "reference.json": {
-      "bytes": 22775,
-      "sha256": "f74f91bdd620ed266e88cc8408b5e01b4ef6fdd34a6bfc902a817169ab2f56bf"
+    "Dataset/raw/annotations/words/ES2002a.B.words.sample.xml": {
+      "bytes": 3012,
+      "sha256": "943b2bb2fc5a6c6055909f7143dd41a75ce25a6b2fb174470c60ce076c809da3",
+      "source": [
+        "Dataset/raw/annotations/words/ES2002a.B.words.xml"
+      ],
+      "transform": "Select unchanged original XML element text; retain NXT root and original IDs/href. Transcode ISO-8859-1 to UTF-8 and normalize LF; not a complete source file."
+    },
+    "Dataset/raw/annotations/segments/ES2002a.B.segments.sample.xml": {
+      "bytes": 341,
+      "sha256": "e8a58721c41481360e443ca8df71b518e93f81166c386e9305f7839da85f19c4",
+      "source": [
+        "Dataset/raw/annotations/segments/ES2002a.B.segments.xml"
+      ],
+      "transform": "Select unchanged original XML element text; retain NXT root and original IDs/href. Transcode ISO-8859-1 to UTF-8 and normalize LF; not a complete source file."
+    },
+    "Dataset/prepared/ami-selected-v1/ES2002a.reference.sample.json": {
+      "bytes": 51722,
+      "sha256": "9f581e94f6d519dabfb670e9876c74ac33c7c84697b09005d73dc28d2c99142e",
+      "source": [
+        "Dataset/prepared/ami-selected-v1/ES2002a.reference.json"
+      ],
+      "transform": "Project original reference metadata and B/C words: every window lexical ID plus all 36 B.words74..109 events. Retain only complete segment sync.78. Omit full VAD/speaker-reference intervals; original word/segment values and original recording seconds unchanged."
+    },
+    "Dataset/local-research/asr-expansion-v3/train-windows.sample.json": {
+      "bytes": 3247,
+      "sha256": "e264bea49bdef9c6c909916331c8dea4bab8b38a2d852846472d0fad98c46514",
+      "source": [
+        "Dataset/local-research/asr-expansion-v3/train-windows.json"
+      ],
+      "transform": "Project original metadata and one unchanged historical sample row; omit global excluded-row lists, all-row verification counts and bulk source/dependency/base-file maps. Historical audio/cache paths and hashes intentionally describe full local sources, not runnable sample paths."
+    },
+    "Dataset/local-research/asr-expansion-v3/training/prepared-v1/plan.sample.json": {
+      "bytes": 4933,
+      "sha256": "6df12eb9c0ecda1da2e009da031458565baffb0afbcc8b53dd381d0415a578d4",
+      "source": [
+        "Dataset/local-research/asr-expansion-v3/training/prepared-v1/plan.json"
+      ],
+      "transform": "Project original metadata and one unchanged historical sample row; omit global excluded-row lists, all-row verification counts and bulk source/dependency/base-file maps. Historical audio/cache paths and hashes intentionally describe full local sources, not runnable sample paths."
+    },
+    "Dataset/local-research/whisper-medium-v1/prepared-v4/plan.sample.json": {
+      "bytes": 5639,
+      "sha256": "7584dc0f7c56b949da1f39a541876f0e0f9555c9ae591f40d836ed3b2f859808",
+      "source": [
+        "Dataset/local-research/whisper-medium-v1/prepared-v4/plan.json"
+      ],
+      "transform": "Project original metadata and one unchanged historical sample row; omit global excluded-row lists, all-row verification counts and bulk source/dependency/base-file maps. Historical audio/cache paths and hashes intentionally describe full local sources, not runnable sample paths."
     }
-  },
-  "sha256": "1f1de93e4aba630f9831abcf724a50be2e20b0a77ac75f31302ca575bca1c323"
+  }
 }
