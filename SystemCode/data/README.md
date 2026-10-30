@@ -14,7 +14,7 @@ The manifest fixes official HTTPS URLs, observed complete-file byte sizes and SH
 
 ## Verified size
 
-The tracked [shared audit](ami.audit.summary.json) contains only IDs, splits, times, hashes, statistics, anomalous annotation IDs and provenance. Audio, XML, transcript text and participant statements remain in ignored Dataset.
+The tracked [shared audit](ami.audit.summary.json) contains only IDs, splits, times, hashes, statistics, anomalous annotation IDs and provenance. Full audio, XML and references remain local; the small published training examples are listed in the [Dataset guide](../../Dataset/README.md).
 
 | Split | Complete series | Meetings | Actual PCM seconds |
 | --- | --- | --- | --- |

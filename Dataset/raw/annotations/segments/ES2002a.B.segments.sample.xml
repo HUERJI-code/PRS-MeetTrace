@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nite:root nite:id="ES2002a.B.segs" xmlns:nite="http://nite.sourceforge.net/">
+   <segment nite:id="ES2002a.sync.78" channel="1" transcriber_start="89.28" transcriber_end="102.283">
+      <nite:child href="ES2002a.B.words.xml#id(ES2002a.B.words74)..id(ES2002a.B.words109)"/>
+   </segment>
+</nite:root>

@@ -1,0 +1,1803 @@
+{
+  "meeting_id": "ES2002a",
+  "timeline": "original_recording",
+  "reference_policy": "lexical-containing transcriber segments; includes within-segment silence; excludes nonlexical-only segments; not exact phonetic boundaries or model output",
+  "series_id": "ES2002",
+  "split": "train",
+  "duration_sec": 1272.64,
+  "manifest_sha256": "b5688862f5bf137bab48f3d6c6ed5d64310276b335062fd31df92e795de11f36",
+  "annotation_archive_sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+  "source_audio_sha256": "38887e3bf7b597fe348f3818e9fc9844d7a1e15382aab52e5316dc3228fb6c1d",
+  "source_annotation_sha256": {
+    "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+    "segments/ES2002a.A.segments.xml": "c8d26cf329af8c8917c07f4725a02c362d2471f01ea735d9016a89fccb847c02",
+    "segments/ES2002a.B.segments.xml": "ff370c9b7968ee5cf76357eda8447c63f3af664c482a71843dc0fb4bd5d445c9",
+    "segments/ES2002a.C.segments.xml": "6b3667b7c49ea81902a19593b21c7c74568da73f9e33dd0062a9f238a0e50f68",
+    "segments/ES2002a.D.segments.xml": "655286757eab17d36aa2ff1fada19742ce1b131be94fcc655c492790aed3797e",
+    "words/ES2002a.A.words.xml": "03e7f37c4b3519ee78396779bbc90e2778b7b7ccd7a7388f7fa3a22cb31f7044",
+    "words/ES2002a.B.words.xml": "a51156e0b3f1b05d9d1a631206d523c5247d2d6fd851ecfe826317ab261cc17a",
+    "words/ES2002a.C.words.xml": "c539fca7b7183a2b56be43f2362432a91a4552512ed03df8c4ce96aee75f3330",
+    "words/ES2002a.D.words.xml": "d4f8b66e53de583c839424323f0e05d038a1426e5628042d03dcd2ee72e68b05"
+  },
+  "speakers": [
+    {
+      "agent": "B",
+      "physical_participant_id": "FEE005",
+      "words": [
+        {
+          "id": "ES2002a.B.words74",
+          "kind": "w",
+          "text": "Great",
+          "lexical": true,
+          "time": {
+            "start_sec": 89.3,
+            "end_sec": 90.01
+          },
+          "source_raw_time": {
+            "starttime": "89.3",
+            "endtime": "90.01"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "89.3",
+            "endtime": "90.01"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words74",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words75",
+          "kind": "punctuation",
+          "text": ".",
+          "lexical": false,
+          "time": {
+            "start_sec": 90.01,
+            "end_sec": 90.01
+          },
+          "source_raw_time": {
+            "starttime": "90.01",
+            "endtime": "90.01"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "90.01",
+            "endtime": "90.01",
+            "punc": "true"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words75",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words76",
+          "kind": "w",
+          "text": "Okay",
+          "lexical": true,
+          "time": {
+            "start_sec": 90.01,
+            "end_sec": 92.48
+          },
+          "source_raw_time": {
+            "starttime": "90.01",
+            "endtime": "92.48"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "90.01",
+            "endtime": "92.48"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words76",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words77",
+          "kind": "punctuation",
+          "text": ".",
+          "lexical": false,
+          "time": {
+            "start_sec": 92.48,
+            "end_sec": 92.48
+          },
+          "source_raw_time": {
+            "starttime": "92.48",
+            "endtime": "92.48"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "92.48",
+            "endtime": "92.48",
+            "punc": "true"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words77",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words78",
+          "kind": "vocalsound",
+          "text": "",
+          "lexical": false,
+          "time": {
+            "start_sec": 92.48,
+            "end_sec": 92.48
+          },
+          "source_raw_time": {
+            "starttime": "92.48",
+            "endtime": "92.48"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "92.48",
+            "endtime": "92.48",
+            "type": "laugh"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words78",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words79",
+          "kind": "w",
+          "text": "Um",
+          "lexical": true,
+          "time": {
+            "start_sec": 92.48,
+            "end_sec": 92.79
+          },
+          "source_raw_time": {
+            "starttime": "92.48",
+            "endtime": "92.79"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "92.48",
+            "endtime": "92.79"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words79",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words80",
+          "kind": "w",
+          "text": "so",
+          "lexical": true,
+          "time": {
+            "start_sec": 92.79,
+            "end_sec": 92.95
+          },
+          "source_raw_time": {
+            "starttime": "92.79",
+            "endtime": "92.95"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "92.79",
+            "endtime": "92.95"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words80",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words81",
+          "kind": "w",
+          "text": "we're",
+          "lexical": true,
+          "time": {
+            "start_sec": 92.95,
+            "end_sec": 93.06
+          },
+          "source_raw_time": {
+            "starttime": "92.95",
+            "endtime": "93.06"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "92.95",
+            "endtime": "93.06"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words81",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words82",
+          "kind": "w",
+          "text": "designing",
+          "lexical": true,
+          "time": {
+            "start_sec": 93.06,
+            "end_sec": 93.48
+          },
+          "source_raw_time": {
+            "starttime": "93.06",
+            "endtime": "93.48"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "93.06",
+            "endtime": "93.48"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words82",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words83",
+          "kind": "w",
+          "text": "a",
+          "lexical": true,
+          "time": {
+            "start_sec": 93.48,
+            "end_sec": 93.52
+          },
+          "source_raw_time": {
+            "starttime": "93.48",
+            "endtime": "93.52"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "93.48",
+            "endtime": "93.52"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words83",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words84",
+          "kind": "w",
+          "text": "new",
+          "lexical": true,
+          "time": {
+            "start_sec": 93.52,
+            "end_sec": 93.76
+          },
+          "source_raw_time": {
+            "starttime": "93.52",
+            "endtime": "93.76"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "93.52",
+            "endtime": "93.76"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words84",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words85",
+          "kind": "w",
+          "text": "remote",
+          "lexical": true,
+          "time": {
+            "start_sec": 93.76,
+            "end_sec": 93.97
+          },
+          "source_raw_time": {
+            "starttime": "93.76",
+            "endtime": "93.97"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "93.76",
+            "endtime": "93.97"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words85",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words86",
+          "kind": "w",
+          "text": "control",
+          "lexical": true,
+          "time": {
+            "start_sec": 93.97,
+            "end_sec": 94.96
+          },
+          "source_raw_time": {
+            "starttime": "93.97",
+            "endtime": "94.96"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "93.97",
+            "endtime": "94.96"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words86",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words87",
+          "kind": "w",
+          "text": "and",
+          "lexical": true,
+          "time": {
+            "start_sec": 94.96,
+            "end_sec": 95.4
+          },
+          "source_raw_time": {
+            "starttime": "94.96",
+            "endtime": "95.4"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "94.96",
+            "endtime": "95.4"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words87",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words88",
+          "kind": "w",
+          "text": "um",
+          "lexical": true,
+          "time": {
+            "start_sec": 95.4,
+            "end_sec": 96.34
+          },
+          "source_raw_time": {
+            "starttime": "95.4",
+            "endtime": "96.34"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "95.4",
+            "endtime": "96.34"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words88",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words89",
+          "kind": "disfmarker",
+          "text": "",
+          "lexical": false,
+          "time": {
+            "start_sec": 96.34,
+            "end_sec": 96.34
+          },
+          "source_raw_time": {
+            "starttime": "96.34",
+            "endtime": "96.34"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "96.34",
+            "endtime": "96.34"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words89",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words90",
+          "kind": "w",
+          "text": "Oh",
+          "lexical": true,
+          "time": {
+            "start_sec": 96.34,
+            "end_sec": 96.71
+          },
+          "source_raw_time": {
+            "starttime": "96.34",
+            "endtime": "96.71"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "96.34",
+            "endtime": "96.71"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words90",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words91",
+          "kind": "w",
+          "text": "I",
+          "lexical": true,
+          "time": {
+            "start_sec": 96.71,
+            "end_sec": 96.77
+          },
+          "source_raw_time": {
+            "starttime": "96.71",
+            "endtime": "96.77"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "96.71",
+            "endtime": "96.77"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words91",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words92",
+          "kind": "w",
+          "text": "have",
+          "lexical": true,
+          "time": {
+            "start_sec": 96.77,
+            "end_sec": 96.9
+          },
+          "source_raw_time": {
+            "starttime": "96.77",
+            "endtime": "96.9"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "96.77",
+            "endtime": "96.9"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words92",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words93",
+          "kind": "w",
+          "text": "to",
+          "lexical": true,
+          "time": {
+            "start_sec": 96.9,
+            "end_sec": 97.04
+          },
+          "source_raw_time": {
+            "starttime": "96.9",
+            "endtime": "97.04"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "96.9",
+            "endtime": "97.04"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words93",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words94",
+          "kind": "w",
+          "text": "record",
+          "lexical": true,
+          "time": {
+            "start_sec": 97.04,
+            "end_sec": 97.4
+          },
+          "source_raw_time": {
+            "starttime": "97.04",
+            "endtime": "97.4"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "97.04",
+            "endtime": "97.4"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words94",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words95",
+          "kind": "w",
+          "text": "who's",
+          "lexical": true,
+          "time": {
+            "start_sec": 97.4,
+            "end_sec": 97.55
+          },
+          "source_raw_time": {
+            "starttime": "97.4",
+            "endtime": "97.55"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "97.4",
+            "endtime": "97.55"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words95",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words96",
+          "kind": "w",
+          "text": "here",
+          "lexical": true,
+          "time": {
+            "start_sec": 97.55,
+            "end_sec": 97.82
+          },
+          "source_raw_time": {
+            "starttime": "97.55",
+            "endtime": "97.82"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "97.55",
+            "endtime": "97.82"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words96",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words97",
+          "kind": "w",
+          "text": "actually",
+          "lexical": true,
+          "time": {
+            "start_sec": 97.82,
+            "end_sec": 98.57
+          },
+          "source_raw_time": {
+            "starttime": "97.82",
+            "endtime": "98.57"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "97.82",
+            "endtime": "98.57"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words97",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words98",
+          "kind": "punctuation",
+          "text": ".",
+          "lexical": false,
+          "time": {
+            "start_sec": 98.57,
+            "end_sec": 98.57
+          },
+          "source_raw_time": {
+            "starttime": "98.57",
+            "endtime": "98.57"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "98.57",
+            "endtime": "98.57",
+            "punc": "true"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words98",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words99",
+          "kind": "w",
+          "text": "So",
+          "lexical": true,
+          "time": {
+            "start_sec": 98.57,
+            "end_sec": 98.83
+          },
+          "source_raw_time": {
+            "starttime": "98.57",
+            "endtime": "98.83"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "98.57",
+            "endtime": "98.83"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words99",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words100",
+          "kind": "w",
+          "text": "that's",
+          "lexical": true,
+          "time": {
+            "start_sec": 98.83,
+            "end_sec": 100.18
+          },
+          "source_raw_time": {
+            "starttime": "98.83",
+            "endtime": "100.18"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "98.83",
+            "endtime": "100.18"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words100",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words101",
+          "kind": "w",
+          "text": "David",
+          "lexical": true,
+          "time": {
+            "start_sec": 100.18,
+            "end_sec": 100.5
+          },
+          "source_raw_time": {
+            "starttime": "100.18",
+            "endtime": "100.5"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "100.18",
+            "endtime": "100.5"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words101",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words102",
+          "kind": "punctuation",
+          "text": ",",
+          "lexical": false,
+          "time": {
+            "start_sec": 100.5,
+            "end_sec": 100.5
+          },
+          "source_raw_time": {
+            "starttime": "100.5",
+            "endtime": "100.5"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "100.5",
+            "endtime": "100.5",
+            "punc": "true"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words102",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words103",
+          "kind": "w",
+          "text": "Andrew",
+          "lexical": true,
+          "time": {
+            "start_sec": 100.5,
+            "end_sec": 100.82
+          },
+          "source_raw_time": {
+            "starttime": "100.5",
+            "endtime": "100.82"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "100.5",
+            "endtime": "100.82"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words103",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words104",
+          "kind": "w",
+          "text": "and",
+          "lexical": true,
+          "time": {
+            "start_sec": 100.82,
+            "end_sec": 100.97
+          },
+          "source_raw_time": {
+            "starttime": "100.82",
+            "endtime": "100.97"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "100.82",
+            "endtime": "100.97"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words104",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words105",
+          "kind": "w",
+          "text": "Craig",
+          "lexical": true,
+          "time": {
+            "start_sec": 100.97,
+            "end_sec": 101.34
+          },
+          "source_raw_time": {
+            "starttime": "100.97",
+            "endtime": "101.34"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "100.97",
+            "endtime": "101.34"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words105",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words106",
+          "kind": "punctuation",
+          "text": ",",
+          "lexical": false,
+          "time": {
+            "start_sec": 101.34,
+            "end_sec": 101.34
+          },
+          "source_raw_time": {
+            "starttime": "101.34",
+            "endtime": "101.34"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "101.34",
+            "endtime": "101.34",
+            "punc": "true"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words106",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words107",
+          "kind": "w",
+          "text": "isn't",
+          "lexical": true,
+          "time": {
+            "start_sec": 101.34,
+            "end_sec": 101.51
+          },
+          "source_raw_time": {
+            "starttime": "101.34",
+            "endtime": "101.51"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "101.34",
+            "endtime": "101.51"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words107",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words108",
+          "kind": "w",
+          "text": "it",
+          "lexical": true,
+          "time": {
+            "start_sec": 101.51,
+            "end_sec": 101.76
+          },
+          "source_raw_time": {
+            "starttime": "101.51",
+            "endtime": "101.76"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "101.51",
+            "endtime": "101.76"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words108",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words109",
+          "kind": "punctuation",
+          "text": "?",
+          "lexical": false,
+          "time": {
+            "start_sec": 101.76,
+            "end_sec": 101.76
+          },
+          "source_raw_time": {
+            "starttime": "101.76",
+            "endtime": "101.76"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "101.76",
+            "endtime": "101.76",
+            "punc": "true"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words109",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words110",
+          "kind": "w",
+          "text": "And",
+          "lexical": true,
+          "time": {
+            "start_sec": 104.89,
+            "end_sec": 105.02
+          },
+          "source_raw_time": {
+            "starttime": "104.89",
+            "endtime": "105.02"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "104.89",
+            "endtime": "105.02"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words110",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words111",
+          "kind": "w",
+          "text": "you",
+          "lexical": true,
+          "time": {
+            "start_sec": 105.02,
+            "end_sec": 105.13
+          },
+          "source_raw_time": {
+            "starttime": "105.02",
+            "endtime": "105.13"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "105.02",
+            "endtime": "105.13"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words111",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words112",
+          "kind": "w",
+          "text": "all",
+          "lexical": true,
+          "time": {
+            "start_sec": 105.13,
+            "end_sec": 105.27
+          },
+          "source_raw_time": {
+            "starttime": "105.13",
+            "endtime": "105.27"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "105.13",
+            "endtime": "105.27"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words112",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words113",
+          "kind": "w",
+          "text": "arrived",
+          "lexical": true,
+          "time": {
+            "start_sec": 105.27,
+            "end_sec": 105.65
+          },
+          "source_raw_time": {
+            "starttime": "105.27",
+            "endtime": "105.65"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "105.27",
+            "endtime": "105.65"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words113",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words114",
+          "kind": "w",
+          "text": "on",
+          "lexical": true,
+          "time": {
+            "start_sec": 105.65,
+            "end_sec": 105.79
+          },
+          "source_raw_time": {
+            "starttime": "105.65",
+            "endtime": "105.79"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "105.65",
+            "endtime": "105.79"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words114",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words115",
+          "kind": "w",
+          "text": "time",
+          "lexical": true,
+          "time": {
+            "start_sec": 105.79,
+            "end_sec": 106.58
+          },
+          "source_raw_time": {
+            "starttime": "105.79",
+            "endtime": "106.58"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "105.79",
+            "endtime": "106.58"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words115",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words117",
+          "kind": "w",
+          "text": "Um",
+          "lexical": true,
+          "time": {
+            "start_sec": 108.96,
+            "end_sec": 109.63
+          },
+          "source_raw_time": {
+            "starttime": "108.96",
+            "endtime": "109.63"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "108.96",
+            "endtime": "109.63"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words117",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words118",
+          "kind": "w",
+          "text": "yeah",
+          "lexical": true,
+          "time": {
+            "start_sec": 109.63,
+            "end_sec": 109.86
+          },
+          "source_raw_time": {
+            "starttime": "109.63",
+            "endtime": "109.86"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "109.63",
+            "endtime": "109.86"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words118",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words119",
+          "kind": "w",
+          "text": "so",
+          "lexical": true,
+          "time": {
+            "start_sec": 109.86,
+            "end_sec": 109.98
+          },
+          "source_raw_time": {
+            "starttime": "109.86",
+            "endtime": "109.98"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "109.86",
+            "endtime": "109.98"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words119",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words120",
+          "kind": "w",
+          "text": "des",
+          "lexical": true,
+          "time": {
+            "start_sec": 109.98,
+            "end_sec": 110.19
+          },
+          "source_raw_time": {
+            "starttime": "109.98",
+            "endtime": "110.19"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "109.98",
+            "endtime": "110.19",
+            "trunc": "true"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words120",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words121",
+          "kind": "w",
+          "text": "uh",
+          "lexical": true,
+          "time": {
+            "start_sec": 110.19,
+            "end_sec": 110.61
+          },
+          "source_raw_time": {
+            "starttime": "110.19",
+            "endtime": "110.61"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "110.19",
+            "endtime": "110.61"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words121",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words123",
+          "kind": "w",
+          "text": "design",
+          "lexical": true,
+          "time": {
+            "start_sec": 110.61,
+            "end_sec": 110.99
+          },
+          "source_raw_time": {
+            "starttime": "110.61",
+            "endtime": "110.99"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "110.61",
+            "endtime": "110.99"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words123",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words124",
+          "kind": "w",
+          "text": "a",
+          "lexical": true,
+          "time": {
+            "start_sec": 110.99,
+            "end_sec": 111.02
+          },
+          "source_raw_time": {
+            "starttime": "110.99",
+            "endtime": "111.02"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "110.99",
+            "endtime": "111.02"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words124",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words125",
+          "kind": "w",
+          "text": "new",
+          "lexical": true,
+          "time": {
+            "start_sec": 111.02,
+            "end_sec": 111.18
+          },
+          "source_raw_time": {
+            "starttime": "111.02",
+            "endtime": "111.18"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "111.02",
+            "endtime": "111.18"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words125",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words126",
+          "kind": "w",
+          "text": "remote",
+          "lexical": true,
+          "time": {
+            "start_sec": 111.18,
+            "end_sec": 111.43
+          },
+          "source_raw_time": {
+            "starttime": "111.18",
+            "endtime": "111.43"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "111.18",
+            "endtime": "111.43"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words126",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words127",
+          "kind": "w",
+          "text": "control",
+          "lexical": true,
+          "time": {
+            "start_sec": 111.43,
+            "end_sec": 111.72
+          },
+          "source_raw_time": {
+            "starttime": "111.43",
+            "endtime": "111.72"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "111.43",
+            "endtime": "111.72"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words127",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words129",
+          "kind": "w",
+          "text": "Um",
+          "lexical": true,
+          "time": {
+            "start_sec": 111.72,
+            "end_sec": 111.91
+          },
+          "source_raw_time": {
+            "starttime": "111.72",
+            "endtime": "111.91"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "111.72",
+            "endtime": "111.91"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words129",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words131",
+          "kind": "w",
+          "text": "as",
+          "lexical": true,
+          "time": {
+            "start_sec": 111.91,
+            "end_sec": 112.05
+          },
+          "source_raw_time": {
+            "starttime": "111.91",
+            "endtime": "112.05"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "111.91",
+            "endtime": "112.05"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words131",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words132",
+          "kind": "w",
+          "text": "you",
+          "lexical": true,
+          "time": {
+            "start_sec": 112.05,
+            "end_sec": 112.14
+          },
+          "source_raw_time": {
+            "starttime": "112.05",
+            "endtime": "112.14"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "112.05",
+            "endtime": "112.14"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words132",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words133",
+          "kind": "w",
+          "text": "can",
+          "lexical": true,
+          "time": {
+            "start_sec": 112.14,
+            "end_sec": 113.04
+          },
+          "source_raw_time": {
+            "starttime": "112.14",
+            "endtime": "113.04"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "112.14",
+            "endtime": "113.04"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words133",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words134",
+          "kind": "w",
+          "text": "see",
+          "lexical": true,
+          "time": {
+            "start_sec": 113.04,
+            "end_sec": 113.21
+          },
+          "source_raw_time": {
+            "starttime": "113.04",
+            "endtime": "113.21"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "113.04",
+            "endtime": "113.21"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words134",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words135",
+          "kind": "w",
+          "text": "it's",
+          "lexical": true,
+          "time": {
+            "start_sec": 113.21,
+            "end_sec": 113.48
+          },
+          "source_raw_time": {
+            "starttime": "113.21",
+            "endtime": "113.48"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "113.21",
+            "endtime": "113.48"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words135",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words136",
+          "kind": "w",
+          "text": "supposed",
+          "lexical": true,
+          "time": {
+            "start_sec": 113.48,
+            "end_sec": 113.73
+          },
+          "source_raw_time": {
+            "starttime": "113.48",
+            "endtime": "113.73"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "113.48",
+            "endtime": "113.73"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words136",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words137",
+          "kind": "w",
+          "text": "to",
+          "lexical": true,
+          "time": {
+            "start_sec": 113.73,
+            "end_sec": 113.81
+          },
+          "source_raw_time": {
+            "starttime": "113.73",
+            "endtime": "113.81"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "113.73",
+            "endtime": "113.81"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words137",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words138",
+          "kind": "w",
+          "text": "be",
+          "lexical": true,
+          "time": {
+            "start_sec": 113.81,
+            "end_sec": 113.91
+          },
+          "source_raw_time": {
+            "starttime": "113.81",
+            "endtime": "113.91"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "113.81",
+            "endtime": "113.91"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words138",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words139",
+          "kind": "w",
+          "text": "original",
+          "lexical": true,
+          "time": {
+            "start_sec": 113.91,
+            "end_sec": 114.42
+          },
+          "source_raw_time": {
+            "starttime": "113.91",
+            "endtime": "114.42"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "113.91",
+            "endtime": "114.42"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words139",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words141",
+          "kind": "w",
+          "text": "trendy",
+          "lexical": true,
+          "time": {
+            "start_sec": 114.42,
+            "end_sec": 114.82
+          },
+          "source_raw_time": {
+            "starttime": "114.42",
+            "endtime": "114.82"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "114.42",
+            "endtime": "114.82"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words141",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words142",
+          "kind": "w",
+          "text": "and",
+          "lexical": true,
+          "time": {
+            "start_sec": 114.82,
+            "end_sec": 115.01
+          },
+          "source_raw_time": {
+            "starttime": "114.82",
+            "endtime": "115.01"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "114.82",
+            "endtime": "115.01"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words142",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words143",
+          "kind": "w",
+          "text": "user",
+          "lexical": true,
+          "time": {
+            "start_sec": 115.01,
+            "end_sec": 115.29
+          },
+          "source_raw_time": {
+            "starttime": "115.01",
+            "endtime": "115.29"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "115.01",
+            "endtime": "115.29"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words143",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words144",
+          "kind": "w",
+          "text": "friendly",
+          "lexical": true,
+          "time": {
+            "start_sec": 115.29,
+            "end_sec": 116.66
+          },
+          "source_raw_time": {
+            "starttime": "115.29",
+            "endtime": "116.66"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "115.29",
+            "endtime": "116.66"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words144",
+            "timing": "upstream_forced_alignment"
+          }
+        },
+        {
+          "id": "ES2002a.B.words146",
+          "kind": "w",
+          "text": "Um",
+          "lexical": true,
+          "time": {
+            "start_sec": 116.66,
+            "end_sec": 118.14
+          },
+          "source_raw_time": {
+            "starttime": "116.66",
+            "endtime": "118.14"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "116.66",
+            "endtime": "118.14"
+          },
+          "provenance": {
+            "file": "words/ES2002a.B.words.xml",
+            "nxt_id": "ES2002a.B.words146",
+            "timing": "upstream_forced_alignment"
+          }
+        }
+      ],
+      "segments": [
+        {
+          "id": "ES2002a.sync.78",
+          "start_sec": 89.28,
+          "end_sec": 102.283,
+          "word_ids": [
+            "ES2002a.B.words74",
+            "ES2002a.B.words75",
+            "ES2002a.B.words76",
+            "ES2002a.B.words77",
+            "ES2002a.B.words78",
+            "ES2002a.B.words79",
+            "ES2002a.B.words80",
+            "ES2002a.B.words81",
+            "ES2002a.B.words82",
+            "ES2002a.B.words83",
+            "ES2002a.B.words84",
+            "ES2002a.B.words85",
+            "ES2002a.B.words86",
+            "ES2002a.B.words87",
+            "ES2002a.B.words88",
+            "ES2002a.B.words89",
+            "ES2002a.B.words90",
+            "ES2002a.B.words91",
+            "ES2002a.B.words92",
+            "ES2002a.B.words93",
+            "ES2002a.B.words94",
+            "ES2002a.B.words95",
+            "ES2002a.B.words96",
+            "ES2002a.B.words97",
+            "ES2002a.B.words98",
+            "ES2002a.B.words99",
+            "ES2002a.B.words100",
+            "ES2002a.B.words101",
+            "ES2002a.B.words102",
+            "ES2002a.B.words103",
+            "ES2002a.B.words104",
+            "ES2002a.B.words105",
+            "ES2002a.B.words106",
+            "ES2002a.B.words107",
+            "ES2002a.B.words108",
+            "ES2002a.B.words109"
+          ],
+          "contains_lexical_speech": true,
+          "source_raw_time": {
+            "transcriber_start": "89.28",
+            "transcriber_end": "102.283"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "text": "Great Okay Um so we're designing a new remote control and um Oh I have to record who's here actually So that's David Andrew and Craig isn't it",
+          "provenance": {
+            "file": "segments/ES2002a.B.segments.xml",
+            "nxt_id": "ES2002a.sync.78",
+            "timing": "energy_presegment_manually_adjusted_transcription_segment"
+          }
+        }
+      ]
+    },
+    {
+      "agent": "C",
+      "physical_participant_id": "MEE007",
+      "words": [
+        {
+          "id": "ES2002a.C.words6",
+          "kind": "w",
+          "text": "Interface",
+          "lexical": true,
+          "time": {
+            "start_sec": 88.18,
+            "end_sec": 88.71
+          },
+          "source_raw_time": {
+            "starttime": "88.18",
+            "endtime": "88.71"
+          },
+          "time_validity": "valid",
+          "invalid_time_reason": null,
+          "attributes": {
+            "starttime": "88.18",
+            "endtime": "88.71"
+          },
+          "provenance": {
+            "file": "words/ES2002a.C.words.xml",
+            "nxt_id": "ES2002a.C.words6",
+            "timing": "upstream_forced_alignment"
+          }
+        }
+      ],
+      "segments": []
+    }
+  ]
+}

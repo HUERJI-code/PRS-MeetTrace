@@ -23,10 +23,10 @@ Real processing requires `--model-services`; summaries additionally require `--s
 
 ## Data, credentials and local research
 
-- Git permits only `Dataset/README.md` and the three named files in `Dataset/sample/`. Keep the sample at or below 1 MiB with its provenance and checksum. All other Dataset content stays ignored.
+- Git permits only the exact Dataset delivery paths in `.github/scripts/check_repository.py`: the guide, central provenance and seven training-data excerpts. Keep audio at or below 1 MiB, each text file at or below 128 KiB and the collection at or below 2 MiB; provenance verifies every artifact. All other Dataset content stays ignored. Do not pre-create partial runtime bundle directories with examples.
 - Do not commit credentials, `.env` files, databases, uploaded/private recordings, environments, caches or downloaded weights. Keep the small reviewed VAD release assets already tracked.
 - Use the AMI sources and series splits in the [Dataset guide](Dataset/README.md). References are for training/scoring, not inference hints; test data must not select parameters.
-- Accuracy experiment code, per-run records and individual reports remain local. Preserve evidence needed to substantiate the final report. Cleanup removes reviewed redundant artifacts, not selected models, current application storage or unique records.
+- Accuracy experiment code, per-run reports and individual reports remain local; the named single-row training-data excerpts are the explicit submission exception. Preserve evidence needed to substantiate the final report. Cleanup removes reviewed redundant artifacts, not selected models, current application storage or unique records.
 - Prefer gpt-6.1-sol for suitable delegated implementation. The primary agent owns review and acceptance. No desktop/browser control unless the user requests it.
 
 ## Verification and Git workflow

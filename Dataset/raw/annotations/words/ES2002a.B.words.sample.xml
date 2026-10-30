@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nite:root nite:id="ES2002a.B.words" xmlns:nite="http://nite.sourceforge.net/">
+   <w nite:id="ES2002a.B.words74" starttime="89.3" endtime="90.01">Great</w>
+   <w nite:id="ES2002a.B.words75" starttime="90.01" endtime="90.01" punc="true">.</w>
+   <w nite:id="ES2002a.B.words76" starttime="90.01" endtime="92.48">Okay</w>
+   <w nite:id="ES2002a.B.words77" starttime="92.48" endtime="92.48" punc="true">.</w>
+   <vocalsound nite:id="ES2002a.B.words78" starttime="92.48" endtime="92.48" type="laugh"/>
+   <w nite:id="ES2002a.B.words79" starttime="92.48" endtime="92.79">Um</w>
+   <w nite:id="ES2002a.B.words80" starttime="92.79" endtime="92.95">so</w>
+   <w nite:id="ES2002a.B.words81" starttime="92.95" endtime="93.06">we&#39;re</w>
+   <w nite:id="ES2002a.B.words82" starttime="93.06" endtime="93.48">designing</w>
+   <w nite:id="ES2002a.B.words83" starttime="93.48" endtime="93.52">a</w>
+   <w nite:id="ES2002a.B.words84" starttime="93.52" endtime="93.76">new</w>
+   <w nite:id="ES2002a.B.words85" starttime="93.76" endtime="93.97">remote</w>
+   <w nite:id="ES2002a.B.words86" starttime="93.97" endtime="94.96">control</w>
+   <w nite:id="ES2002a.B.words87" starttime="94.96" endtime="95.4">and</w>
+   <w nite:id="ES2002a.B.words88" starttime="95.4" endtime="96.34">um</w>
+   <disfmarker nite:id="ES2002a.B.words89" starttime="96.34" endtime="96.34"/>
+   <w nite:id="ES2002a.B.words90" starttime="96.34" endtime="96.71">Oh</w>
+   <w nite:id="ES2002a.B.words91" starttime="96.71" endtime="96.77">I</w>
+   <w nite:id="ES2002a.B.words92" starttime="96.77" endtime="96.9">have</w>
+   <w nite:id="ES2002a.B.words93" starttime="96.9" endtime="97.04">to</w>
+   <w nite:id="ES2002a.B.words94" starttime="97.04" endtime="97.4">record</w>
+   <w nite:id="ES2002a.B.words95" starttime="97.4" endtime="97.55">who&#39;s</w>
+   <w nite:id="ES2002a.B.words96" starttime="97.55" endtime="97.82">here</w>
+   <w nite:id="ES2002a.B.words97" starttime="97.82" endtime="98.57">actually</w>
+   <w nite:id="ES2002a.B.words98" starttime="98.57" endtime="98.57" punc="true">.</w>
+   <w nite:id="ES2002a.B.words99" starttime="98.57" endtime="98.83">So</w>
+   <w nite:id="ES2002a.B.words100" starttime="98.83" endtime="100.18">that&#39;s</w>
+   <w nite:id="ES2002a.B.words101" starttime="100.18" endtime="100.5">David</w>
+   <w nite:id="ES2002a.B.words102" starttime="100.5" endtime="100.5" punc="true">,</w>
+   <w nite:id="ES2002a.B.words103" starttime="100.5" endtime="100.82">Andrew</w>
+   <w nite:id="ES2002a.B.words104" starttime="100.82" endtime="100.97">and</w>
+   <w nite:id="ES2002a.B.words105" starttime="100.97" endtime="101.34">Craig</w>
+   <w nite:id="ES2002a.B.words106" starttime="101.34" endtime="101.34" punc="true">,</w>
+   <w nite:id="ES2002a.B.words107" starttime="101.34" endtime="101.51">isn&#39;t</w>
+   <w nite:id="ES2002a.B.words108" starttime="101.51" endtime="101.76">it</w>
+   <w nite:id="ES2002a.B.words109" starttime="101.76" endtime="101.76" punc="true">?</w>
+</nite:root>

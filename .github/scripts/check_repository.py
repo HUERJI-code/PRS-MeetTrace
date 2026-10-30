@@ -11,30 +11,31 @@ import re
 import subprocess
 import sys
 import wave
+import xml.etree.ElementTree as ET
 from urllib.parse import unquote, urlsplit
 
 
-REQUIRED_FILES = (
-    'README.md',
-    'AGENTS.md',
-    'SystemCode/README.md',
-    'ProjectReport/README.md',
-    'Video/README.md',
-    'Miscellaneous/README.md',
-    'members.txt',
-    'Dataset/README.md',
-    'Dataset/sample/meeting.wav',
-    'Dataset/sample/reference.json',
-    'Dataset/sample/provenance.json',
-    'SystemCode/config/project.example.json',
-)
 DATASET_PUBLIC_FILES = frozenset({
-    'Dataset/README.md', 'Dataset/sample/meeting.wav',
-    'Dataset/sample/reference.json', 'Dataset/sample/provenance.json',
+    'Dataset/README.md',
+    'Dataset/local-research/asr-expansion-v3/train-windows.sample.json',
+    'Dataset/local-research/asr-expansion-v3/training/prepared-v1/plan.sample.json',
+    'Dataset/local-research/whisper-medium-v1/prepared-v4/plan.sample.json',
+    'Dataset/prepared/ami-selected-v1/ES2002a.reference.sample.json',
+    'Dataset/raw/annotations/segments/ES2002a.B.segments.sample.xml',
+    'Dataset/raw/annotations/words/ES2002a.B.words.sample.xml',
+    'Dataset/raw/audio/ES2002a.Array1-01.sample.wav',
+    'Dataset/sample/provenance.json',
 })
-SAMPLE_AUDIO = 'Dataset/sample/meeting.wav'
+PROVENANCE = 'Dataset/sample/provenance.json'
+SAMPLE_ARTIFACTS = DATASET_PUBLIC_FILES - {'Dataset/README.md', PROVENANCE}
+REQUIRED_FILES = ('README.md', 'AGENTS.md', 'SystemCode/README.md',
+    'ProjectReport/README.md', 'Video/README.md', 'Miscellaneous/README.md',
+    'members.txt', 'SystemCode/config/project.example.json', *sorted(DATASET_PUBLIC_FILES))
+SAMPLE_AUDIO = 'Dataset/raw/audio/ES2002a.Array1-01.sample.wav'
 MAX_SAMPLE_AUDIO_BYTES = 1024 * 1024
-TEXT_SUFFIXES = {'.md', '.json', '.py', '.js', '.jsx', '.ts', '.tsx', '.yml', '.yaml', '.txt'}
+MAX_SAMPLE_TEXT_BYTES = 128 * 1024
+MAX_SAMPLE_COLLECTION_BYTES = 2 * 1024 * 1024
+TEXT_SUFFIXES = {'.md', '.json', '.py', '.js', '.jsx', '.ts', '.tsx', '.yml', '.yaml', '.txt', '.xml'}
 PYTHON_ROOTS = ('SystemCode/backend/', 'SystemCode/models/', 'SystemCode/data/', 'SystemCode/experiments/', 'SystemCode/tests/')
 FRONTEND_ROOT = 'SystemCode/frontend/'
 CONFLICT_MARKER = re.compile(r'^(?:<{7}|={7}|>{7}|\|{7})(?:\s|$)', re.MULTILINE)
@@ -63,6 +64,9 @@ def validate(root: Path, paths: list[str]) -> tuple[list[str], dict[str, bool]]:
     tracked = set(paths)
     errors: list[str] = []
     parsed_json = {}
+    if sum((root / name).stat().st_size for name in DATASET_PUBLIC_FILES
+           if name in tracked and (root / name).is_file()) > MAX_SAMPLE_COLLECTION_BYTES:
+        errors.append('Public Dataset sample collection exceeds 2 MiB.')
     for required in REQUIRED_FILES:
         if required not in tracked or not (root / required).is_file():
             errors.append(f'Missing required file: {required}')
@@ -91,6 +95,10 @@ def validate(root: Path, paths: list[str]) -> tuple[list[str], dict[str, bool]]:
                             errors.append(f'Truncated public sample audio: {name}')
                 except (wave.Error, EOFError):
                     errors.append(f'Invalid public sample WAV: {name}')
+        if (name in DATASET_PUBLIC_FILES and name != SAMPLE_AUDIO and
+                path.stat().st_size > MAX_SAMPLE_TEXT_BYTES):
+            errors.append(f'Public Dataset text exceeds 128 KiB: {name}')
+            continue
         if relative.suffix not in TEXT_SUFFIXES:
             continue
         try:
@@ -105,6 +113,13 @@ def validate(root: Path, paths: list[str]) -> tuple[list[str], dict[str, bool]]:
                 parsed_json[name] = json.loads(text)
             except ValueError as exc:
                 errors.append(f'Invalid JSON: {name}: {exc}')
+        if relative.suffix == '.xml':
+            try:
+                if re.search(r'<!\s*(?:DOCTYPE|ENTITY)\b', text, re.IGNORECASE):
+                    raise ValueError('DTD and entity declarations are not allowed')
+                ET.fromstring(text)
+            except (ET.ParseError, ValueError) as exc:
+                errors.append(f'Invalid XML: {name}: {exc}')
         if relative.suffix == '.py':
             try:
                 ast.parse(text, filename=name)
@@ -123,32 +138,27 @@ def validate(root: Path, paths: list[str]) -> tuple[list[str], dict[str, bool]]:
                 elif not destination.exists():
                     errors.append(f'Broken local Markdown link: {name} -> {target}')
 
-    provenance = parsed_json.get('Dataset/sample/provenance.json')
-    if 'Dataset/sample/provenance.json' in parsed_json:
-        checksum = provenance.get('sha256') if isinstance(provenance, dict) else None
-        if not isinstance(checksum, str) or not re.fullmatch(r'[0-9a-f]{64}', checksum):
-            errors.append('Public sample provenance requires a lowercase SHA-256 checksum.')
-        elif SAMPLE_AUDIO in tracked and (root / SAMPLE_AUDIO).is_file():
-            audio_path = root / SAMPLE_AUDIO
-            if audio_path.stat().st_size <= MAX_SAMPLE_AUDIO_BYTES:
-                if hashlib.sha256(audio_path.read_bytes()).hexdigest() != checksum:
-                    errors.append('Public sample audio does not match provenance SHA-256.')
-
+    provenance = parsed_json.get(PROVENANCE)
+    if PROVENANCE in parsed_json:
         files = provenance.get('files') if isinstance(provenance, dict) else None
-        reference = files.get('reference.json') if isinstance(files, dict) else None
-        reference_hash = reference.get('sha256') if isinstance(reference, dict) else None
-        reference_bytes = reference.get('bytes') if isinstance(reference, dict) else None
-        if (not isinstance(reference_hash, str) or
-                not re.fullmatch(r'[0-9a-f]{64}', reference_hash) or
-                type(reference_bytes) is not int or reference_bytes <= 0):
-            errors.append('Public sample provenance requires reference.json byte count and SHA-256.')
-        else:
-            reference_name = 'Dataset/sample/reference.json'
-            reference_path = root / reference_name
-            if reference_name in tracked and reference_path.is_file():
-                if (reference_path.stat().st_size != reference_bytes or
-                        hashlib.sha256(reference_path.read_bytes()).hexdigest() != reference_hash):
-                    errors.append('Public sample reference.json does not match provenance bytes/SHA-256.')
+        if not isinstance(files, dict) or set(files) != SAMPLE_ARTIFACTS:
+            errors.append('Public sample provenance files must contain exactly the reviewed artifact paths.')
+        if isinstance(files, dict):
+            for name in sorted(SAMPLE_ARTIFACTS):
+                entry = files.get(name)
+                checksum = entry.get('sha256') if isinstance(entry, dict) else None
+                size = entry.get('bytes') if isinstance(entry, dict) else None
+                if (not isinstance(checksum, str) or
+                        not re.fullmatch(r'[0-9a-f]{64}', checksum) or
+                        type(size) is not int or size <= 0):
+                    errors.append(f'Public sample provenance requires positive bytes and lowercase SHA-256: {name}')
+                    continue
+                path = root / name
+                limit = MAX_SAMPLE_AUDIO_BYTES if name == SAMPLE_AUDIO else MAX_SAMPLE_TEXT_BYTES
+                if name in tracked and path.is_file() and path.stat().st_size <= limit:
+                    if (path.stat().st_size != size or
+                            hashlib.sha256(path.read_bytes()).hexdigest() != checksum):
+                        errors.append(f'Public sample does not match provenance bytes/SHA-256: {name}')
 
     config = parsed_json.get('SystemCode/config/project.example.json')
     if 'SystemCode/config/project.example.json' in parsed_json:

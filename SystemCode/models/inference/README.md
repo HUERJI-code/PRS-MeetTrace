@@ -33,7 +33,7 @@ Standalone validation and inference from repository root:
 ```powershell
 python SystemCode/models/inference/run.py validate --bundle Dataset/bundles/medium-hf-v1
 python SystemCode/models/inference/run.py preflight --bundle Dataset/bundles/medium-hf-v1
-python SystemCode/models/inference/run.py infer --bundle Dataset/bundles/medium-hf-v1 --audio Dataset/sample/meeting.wav --meeting-id sample-001 --output Dataset/runs/inference/sample-001 --deadline 1800
+python SystemCode/models/inference/run.py infer --bundle Dataset/bundles/medium-hf-v1 --audio Dataset/raw/audio/ES2002a.Array1-01.sample.wav --meeting-id sample-001 --output Dataset/runs/inference/sample-001 --deadline 1800
 ```
 
 Omitting `--bundle` selects the same default. `infer` accepts compliant 16 kHz mono PCM16 WAV; alternatively use internal Recording JSON through `--recording` instead of `--audio/--meeting-id`. Relative paths anchor to repository root and reject traversal/links; absolute bundle/audio/recording paths are supported. Output must be a new Dataset directory and cannot overwrite existing runs. Identical execution code works without `.git`; Git metadata is optional provenance. Source changes during a run prevent successful publication.

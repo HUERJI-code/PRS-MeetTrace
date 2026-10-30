@@ -72,7 +72,7 @@ Without summary services, successful transcription (including silence) becomes `
 ## Uploads, persistence and recovery
 
 ```bash
-curl -F "file=@Dataset/sample/meeting.wav" -F "language=en" -F "title=Sample" http://127.0.0.1:8000/api/v1/meetings
+curl -F "file=@Dataset/raw/audio/ES2002a.Array1-01.sample.wav" -F "language=en" -F "title=Sample" http://127.0.0.1:8000/api/v1/meetings
 curl "http://127.0.0.1:8000/api/v1/meetings?offset=0&limit=20"
 curl http://127.0.0.1:8000/api/v1/meetings/RETURNED_ID/status
 ```

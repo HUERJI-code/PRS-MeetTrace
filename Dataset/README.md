@@ -1,6 +1,6 @@
 # Dataset guide
 
-MeetTrace uses English meeting audio and human reference annotations from the **AMI Meeting Corpus**. The delivered models remain Whisper medium/v5 ASR, TCN VAD and ECAPA-TDNN speaker processing. This directory ships a small real example; full recordings, prepared training data and experiment caches are acquired locally.
+MeetTrace uses English meeting audio and human reference annotations from the **AMI Meeting Corpus**. This directory contains small examples in the actual training-data folders: original audio/XML, prepared references, expanded ASR windows and medium training-plan records. Full recordings, training caches and weights are acquired locally.
 
 ## Sources and license
 
@@ -44,44 +44,45 @@ Preparation must:
 
 ## Expanded A data: manual reconstruction boundary
 
-The shipped shared CLI deliberately enforces four fixed series. The expanded ASR preparation scripts and complete experiment records remain local under `local-research/asr-expansion-v3/`; they are not a public one-command pipeline. To reconstruct the expanded data, download the additional series and selection/audit recordings from the same official channel and manual ZIP, preserve source checksums, and implement the same provenance, actual-duration and cross-role participant checks above in a separate local root. Keep ES2004 out of training and parameter selection.
+The shipped shared CLI deliberately enforces four fixed series. Complete expanded data and records remain local under `local-research/asr-expansion-v3/`, with preparation scripts in the local `SystemCode/experiments/`; the included single-row excerpts are not a public one-command training pipeline. To reconstruct the expanded data, download the additional series and selection/audit recordings from the same official channel and manual ZIP, preserve source checksums, and apply the provenance, actual-duration and cross-role participant checks above in a separate local root. Keep ES2004 out of training and parameter selection.
 
 For ASR, partition training PCM with the frozen word-safe policy: aim for 30 seconds; if a lexical word crosses that boundary, select the latest all-speaker safe endpoint between 15 and 30 seconds. Fail if none exists. Preserve full candidate PCM coverage, chronological ordering and exact-once lexical IDs; join unchanged lexical text with spaces. Retain overlap and do not remove gaps inside supervised windows. Exclude unknown/unsupervised windows with an explicit reason and duration audit; never infer silence from absent lexical labels. Check annotation special events and decoder token limits without silent truncation. Build VAD labels and speaker crops separately from shared references with the same series split. Matching these data totals alone does not reproduce model training results.
 
-## Actual training and deployment directories
+## Included training-data structure
 
-These are the main local paths used during training and final deployment. Only `README.md` and the three files in `sample/` are tracked by Git; all other paths below stay local. Intermediate experiment versions are omitted, and some old weights and caches have since been cleaned up.
+Each data stage below contains one small excerpt from the same historical training window, **ES2002a-0003**: original interval **[88.18, 118.14)** seconds, 29.96 seconds and 60 lexical words. These files were extracted after training for submission; their original records, text and IDs come from the data actually used.
 
 ```text
 Dataset/
-  README.md                                Data sources and preparation instructions
-  raw/                                     Original shared AMI audio, XML and license
-  prepared/ami-selected-v1/                 Normalized audio, references and indexes for 16 meetings
-  runs/                                    Shared preparation/evaluation records
-    whisper-finetune/                       Early Whisper small training runs
+  README.md
+  raw/
+    audio/ES2002a.Array1-01.sample.wav           Original room-audio crop
+    annotations/
+      words/ES2002a.B.words.sample.xml          Original word/event XML excerpt
+      segments/ES2002a.B.segments.sample.xml    One original segment and its word references
+  prepared/ami-selected-v1/
+    ES2002a.reference.sample.json               Prepared words and segment metadata
   local-research/
-    asr-expansion-v3/                       Expanded ASR sources, label audits and window manifests
-      training/prepared-v1/                Expanded ASR training plan and feature cache
-    whisper-medium-v1/
-      assets/                              Base-model acquisition and checksum records
-      prepared-v4/                         Final medium training plan; verified feature-cache reuse
-      full-v1/                             Medium fine-tuning logs and checkpoint records
-        candidate-step-000252/              Selected fine-tuned medium weights
-      evaluation/                          Medium evaluation outputs and metrics
-  checkpoints/                             Downloaded pretrained models and B/C model assets
-  bundles/medium-hf-v1/                     Deployment bundle: selected medium, Robust-Libri and tokenizers
-  cache/                                   Download and package caches
-  runtime/                                 Application database and uploaded/prepared meeting audio
-  sample/                                  Submission example, added after training
-    meeting.wav
-    reference.json
-    provenance.json
+    asr-expansion-v3/
+      train-windows.sample.json                One actual ASR training-window record
+      training/prepared-v1/plan.sample.json     Token labels and original feature-cache entry
+    whisper-medium-v1/prepared-v4/
+      plan.sample.json                         Matching medium training-plan record
+  sample/provenance.json                        Sources, extraction rules and all sample hashes
 ```
 
-The `full-v1/candidate-step-000252/` checkpoint is the selected training output. `bundles/medium-hf-v1/` packages it with alignment assets for the running system and is acquired from the pinned [Hugging Face release](../SystemCode/models/inference/README.md). Inference uses this bundle, not the training directories.
+The [WAV](raw/audio/ES2002a.Array1-01.sample.wav) is mono 16 kHz PCM16. Its raw and normalized PCM are identical, so one audio file serves both stages. [Provenance](sample/provenance.json) records the original source hashes, AMI/CC BY 4.0 attribution and transformations. Reference times remain on the original meeting timeline; subtract **88.18 seconds** to locate them in this clip. The XML shows one complete speaker-B segment; the prepared reference also preserves all 60 lexical words in the training window.
 
-## Submission sample only
+**These are display examples, not a complete training dataset.** The three training-plan/window files each retain one original row, including its historical audio/feature paths. Those full files and feature tensors are not shipped. Medium fine-tuning used the full **32-meeting / 2,012-window** training set. Only the named examples, this guide and provenance are tracked; the remaining local data stays ignored.
 
-`sample/` was added **after training** to demonstrate the audio/annotation format and playback. It was not used as a separate training, validation or test set. Medium fine-tuning used the full prepared **32-meeting training set**, not these sample files.
+## Model and runtime directories (local)
 
-[meeting.wav](sample/meeting.wav) is a 25-second, 16 kHz mono PCM16 excerpt from training meeting ES2002a, Array1-01, original interval **[77.3, 102.3)** seconds. [reference.json](sample/reference.json) preserves 56 original lexical words, speaker agents, source coordinates and overlap. [provenance.json](sample/provenance.json) records attribution, license, source URLs, transformations and checksums. Full data or model downloads are not needed to inspect the sample.
+| Path under Dataset | Purpose |
+| --- | --- |
+| `runs/whisper-finetune/` | Early Whisper small training records |
+| `local-research/whisper-medium-v1/full-v1/candidate-step-000252/` | Selected medium fine-tuning checkpoint |
+| `checkpoints/` | Downloaded pretrained models and B/C assets |
+| `bundles/medium-hf-v1/` | Runtime bundle containing selected medium, Robust-Libri and tokenizers |
+| `cache/`, `runtime/` | Download caches; application database and meeting recordings |
+
+The runtime uses the [pinned deployment bundle](../SystemCode/models/inference/README.md), not these training examples. Bundle directories are created by model acquisition; this sample collection does not pre-create a partial bundle. Old intermediate weights/caches were cleaned up while the selected model and training records were retained.
