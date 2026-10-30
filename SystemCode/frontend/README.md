@@ -5,9 +5,8 @@
 `ModelProgress` polls `/api/v1/model-status` on the Meetings page and when a meeting is waiting for models. It shows measured download bytes/total/percentage, then verification and loading messages. Uploads may remain queued while models prepare. Startup polling stops at `ready`, `disabled` or `failed`; reload after a backend restart. This endpoint requires the matching updated backend. Health still reports component readiness separately.
 
 
-A's unpublished local candidate retains the TranscriptResult shape but only writes Dataset; output does not automatically appear on the website. In a future integration, coarse-timing needs_review uses generic “Needs review”; the old stage list has not been rewired. See [processing routes, prerequisites and validation limits](../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
-Owner: B (transferred from C on 2026-10-21; see the [allocation](../../Miscellaneous/TEAM_WORK_ALLOCATION.md)). Features include upload, meeting lists, progress, speaker filters, transcripts, player, summary source navigation, summary retry and export. Mock results are explicitly labeled.
+Owner: B (transferred from C on 2026-10-21; see the [team responsibilities](../../members.txt)). Features include upload, meeting lists, progress, speaker filters, transcripts, player, summary source navigation, summary retry and export. Mock results are explicitly labeled.
 
 Use Node 22.12+ and npm (CI uses Node 22). The initial implementation includes matching `package.json`, `package-lock.json`, tests and these scripts:
 

@@ -1,6 +1,5 @@
 # C to A/B VAD candidate service handoff
 
-This interface supports the original pipeline and A's unpublished local turn/segment candidate. At this handoff, missing B/C assets still blocked the candidate's real end-to-end validation. See [processing routes, prerequisites and validation scope](../../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
 ## Available service
 

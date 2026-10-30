@@ -21,7 +21,12 @@ build/
 coverage/
 
 # Runtime data, datasets and trained weights
-/Dataset/
+/Dataset/*
+!/Dataset/README.md
+!/Dataset/sample/
+/Dataset/sample/*
+!/Dataset/sample/reference.json
+!/Dataset/sample/provenance.json
 *.db
 *.db-shm
 *.db-wal
@@ -44,6 +49,7 @@ SystemCode/models/**/weights/
 *.m4a
 *.ogg
 *.webm
+!/Dataset/sample/meeting.wav
 
 # Locally prepared submission packages and confidential individual submissions
 member-github.txt

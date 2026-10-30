@@ -1,0 +1,11 @@
+Project: MeetTrace
+Course: Pattern Recognition Systems Practice Module
+Group: 7
+
+Group members:
+Hu Erji       | A0305480L | A: Whisper ASR, shared data, alignment, backend and integration
+Yan GuanTing  | A0305485B | B: ECAPA-TDNN, clustering, speaker attribution, frontend and export
+Wu TaoYi     | A0356972M | C: VAD, summarization and source validation
+
+GitHub repository:
+https://github.com/HUERJI-code/PRS-MeetTrace

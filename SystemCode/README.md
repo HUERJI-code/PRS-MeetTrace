@@ -1,20 +1,31 @@
-# MeetTrace system code
+# System code
 
-The current default algorithm is frozen medium/v5 whole-audio ASR + global CTC. Explicit `run.py --model-services` connects real TCN VAD, B speaker/word-level merge and a persistent HTTP worker. Limited local real-GPU functional acceptance covered one full meeting, short speech, silence, cancellation and restart recovery. Ordinary startup still stops at queued/vad; summaries are unconfigured. This does not establish a quality benchmark, LLM or cross-platform acceptance. A's turn/segment candidate remains an existing local implementation and is not selected by this integration. See [backend startup](backend/README.md) and [route boundaries](../Miscellaneous/A_PROCESSING_ROUTES.md).
+Start with the [installation and user guide](../ProjectReport/INSTALLATION_AND_USER_GUIDE.md). The backend requires `--model-services` for real speech processing and `--summary-services` for configured summaries.
 
-This directory is the shared development entry point for A/B/C. Implemented services and model entry points provide commands, dependencies and regression tests. Detailed functional acceptance receipts remain local; complete model quality evaluation and summary integration require separate completion.
+| Directory | Purpose |
+| --- | --- |
+| [backend](backend/README.md) | FastAPI, SQLite/files, workers, transcript storage and exports |
+| [frontend](frontend/README.md) | Upload, progress, speaker filtering, audio replay, summary and download |
+| [config](config/README.md) | Shared defaults and pinned model release |
+| [data](data/README.md) | Verified AMI acquisition and preparation; see the top-level [Dataset guide](../Dataset/README.md) |
+| [models/inference](models/inference/README.md) | Selected medium/v5 and Robust-Libri bundle, acquisition and inference |
+| [models/asr](models/asr/README.md) | Shared Whisper runtime, scoring and historical baseline tools |
+| [models/alignment](models/alignment/README.md) | CTC word alignment and quality checks |
+| [models/speaker](models/speaker/README.md) | ECAPA-TDNN assets, embeddings and clustering handoff |
+| [models/vad](models/vad/README.md) | Selected TCN and baseline VAD implementations |
+| [tests](tests/README.md) | Backend/model contract and regression tests |
 
-| Directory | Purpose | Owner |
-| --- | --- | --- |
-| [config](config/README.md) | Shared configuration and parameters | Compiled by A |
-| [data](data/README.md) | Data preparation and manifests | A maintains splits; each member prepares model-specific samples |
-| [backend](backend/README.md) | FastAPI, storage and workflow | A builds it; B/C connect their services |
-| [frontend](frontend/README.md) | React pages | B (since 2026-10-21) |
-| [models/asr](models/asr/README.md) | Whisper | A |
-| [models/alignment](models/alignment/README.md) | Fixed pretrained CTC word-alignment dependency | A |
-| [models/speaker](models/speaker/README.md) | ECAPA-TDNN | B |
-| [models/vad](models/vad/README.md) | VAD | C |
-| [models/inference](models/inference/README.md) | Standalone model bundle, ASR/alignment services and CLI | A |
-| [tests](tests/README.md) | Python application tests | Each member |
+## Validation
 
-Accuracy research code and per-run records remain local and are not committed to GitHub. The repository retains application/integration code, regression tests and necessary instructions; compile the final report after integration.
+From the repository root, in the Python environment:
+
+```bash
+python -m pip install -r SystemCode/backend/requirements-ci.txt
+python -m unittest discover -s .github/scripts -p "test_*.py"
+python .github/scripts/check_repository.py
+python -m pytest SystemCode/tests -q
+```
+
+From `SystemCode/frontend`, run `npm ci`, `npm run lint`, `npm run test:ci` and `npm run build`. CI uses Python 3.11 and Node 22. These checks exercise code and small fixtures without downloading AMI, training models or calling the paid summary service.
+
+The final report records real-model evaluation. The local turn/segment route and model-improvement experiments are not shipped as the default application.

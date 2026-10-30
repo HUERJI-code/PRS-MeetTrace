@@ -1,23 +1,28 @@
-# PRS final submission checklist
+# Final submission checklist
 
-Prepare according to pages 8, 9, 15 and 16 of the [course requirements](requirements/PRS-Practice-Module-7.0-FT.pdf). Deadline: 2026-10-31.
+Group 7, MeetTrace. Deadline: **31 October 2026**. The PRS Practice Module briefing (pages 15–16) asks for one team ZIP, with individual reports submitted separately through Canvas.
 
-## Team materials
+## Included in the repository
 
-- [x] A runnable pattern recognition system and installation/user instructions verified in a limited target environment: a fresh clone/venv on the same Windows/Python 3.12 machine; cross-platform operation and actual GUI screen recording remain unverified.
-- [ ] Datasets actually used, sources, licenses, splits and acquisition/preparation instructions; check the required submission method for data materials against the course requirements.
-- [ ] Training/fine-tuning, inference, configuration, model files or acquisition instructions, and fair evaluation for all three models; complete fair evaluation and DER acceptance evidence remain outstanding.
-- [x] A's selected complete inference bundle is publicly released on Hugging Face; pinned-version cold download, verification and offline cache reuse passed. See the [inference guide](../SystemCode/models/inference/README.md). Authorized acquisition of B's private GitHub Release fine-tuned weights (repository access required) and anonymous acquisition of the public pretrained snapshot were verified. C's selected TCN assets ship in the repository. Fresh installation, short speech/silence processing, export and persistence after restart passed on the same Windows/Python 3.12 machine; this does not establish full cross-platform acceptance.
-- [ ] Final report: tools and techniques, system design and models, performance, findings and discussion.
-- [ ] Code and other supporting files.
-- [ ] Initial and final presentation slides.
-- [ ] One 10–15 minute final presentation video.
-- [ ] One ZIP containing the team submission, with files and entry points consistent with the report.
+- [x] Application source, configuration, regression tests and CI.
+- [x] [Installation and user guide](../ProjectReport/INSTALLATION_AND_USER_GUIDE.md).
+- [x] [Group roster](../members.txt), including names, student IDs and responsibilities.
+- [x] [Final report](../ProjectReport/PRS-Group7-MeetTrace-Final-Report.docx): tools/techniques, design/models, performance, findings/discussion.
+- [x] [Initial and final slide decks](../ProjectReport/README.md).
+- [x] [Dataset instructions and real licensed sample](../Dataset/README.md): sources, roles, preparation, directory structure, attribution and checksums.
+- [x] A's pinned public Hugging Face bundle and automatic acquisition; B's versioned asset instructions; C's selected TCN runtime assets.
 
-## Each member
+## Finish before submitting
 
-- [ ] Training records, tests, baseline comparison and report section for their own model.
-- [ ] A 1–2 page individual project report: contributions, most useful learning and application of knowledge.
-- [ ] Submit evaluations through the course peer review system.
+- [ ] Add the final 10–15 minute presentation/demo video and record its duration in [Video](../Video/README.md).
+- [ ] Prepare and inspect one team ZIP with the code, report, both slide decks, roster, data materials and video.
+- [ ] Make B's fine-tuned `epoch-16.safetensors` accessible to the assessor. Its current GitHub Release requires repository access; include the verified file in the course ZIP or provide assessor access. Follow the [speaker setup](../SystemCode/models/speaker/README.md).
+- [ ] Check the course's dataset/model delivery arrangement: the source checkout includes a sample and acquisition instructions, not the full corpus or all downloaded weights. Add any required offline assets to the course ZIP, outside Git.
+- [ ] Verify the final ZIP's startup instructions and sample processing after extraction. Check paths, model acquisition and summary configuration; never include an API key or a populated private meeting database.
 
-Local data, training weights and individual reports are not automatically uploaded to the code repository. A GitHub repository ZIP excludes ignored resources; assemble the final course submission package separately from the actual delivery checklist.
+## Individual submissions
+
+- [ ] Each member submits their 1–2 page individual report separately. Hu Erji's report is retained locally; B/C submit their own copies.
+- [ ] Each member completes the course Peer Review.
+
+Accuracy experiments, their per-run documents and local caches stay outside the shared repository. The final report contains the model-adjustment history and results. A new integrated DER result still requires B's original scoring implementation; existing report figures retain their stated evaluation protocol.

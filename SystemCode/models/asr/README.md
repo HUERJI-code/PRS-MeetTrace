@@ -1,8 +1,8 @@
-# Whisper ASR module
+# Whisper ASR runtime and historical baseline
 
-The small baseline on this page remains historical. The current default is medium/v5 whole-audio ASR/CTC, alongside A's local turn/segment candidate with unpublished code; neither is connected to the complete HTTP model lifecycle. See [processing routes, invocation prerequisites and validation boundaries](../../../Miscellaneous/A_PROCESSING_ROUTES.md).
+The delivered default is fine-tuned Whisper medium/v5, connected through explicit HTTP model mode. See the [released inference guide](../inference/README.md) for current weights, installation and operation.
 
-Independently acquires, verifies and runs openai/whisper-small offline (multilingual small, not small.en), measuring corpus WER on four frozen complete dev meetings. No fine-tuning, forced alignment or real VAD/speaker/merging/LLM/frontend/export implementation. Ordinary HTTP remains queued/vad, with health.processing_ready=false and model lifecycle status unchanged; this does not establish full-pipeline readiness.
+This module also retains the original pretrained Whisper small baseline and WER tools for comparison. The commands below run that historical baseline; they do not select the application default.
 
 ## Installation and acquisition
 

@@ -1,12 +1,11 @@
 # Lightweight VAD model owned by C
 
-C's VAD service has been delivered independently. A's unpublished local candidate initially calls it on CPU and needs the selected runtime.npz. Reference VAD does not substitute for acceptance with real predictions. See [processing routes, prerequisites and validation scope](../../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
-C1 provides shared-label export, an energy-threshold baseline, development threshold selection and consistent frame scoring. Real AMI train/development labels and the energy baseline were evaluated; initial lightweight CNN training and development selection were completed locally. The explicit HTTP lifecycle and real downstream services are connected and have passed limited functional checks. Broader quality evaluation is separate; test data was not used for selection or scoring at this stage. The runtime reuses the backend's pinned NumPy dependency; training and export use optional local PyTorch. Python 3.11+ is required.
+The released route selects the TCN service, with integration and dependencies in [HANDOFF.md](HANDOFF.md#tcn-service-wrapper-added-on-2026-10-27) and interval handling in [POSTPROCESSING.md](POSTPROCESSING.md). This directory also retains the original energy/CNN baselines for comparison. Python 3.11+ is required; TCN inference uses PyTorch.
 
 ## Data and scoring
 
-Use `SharedDataset` from the [shared data module](../../data/README.md): train ES2002/ES2005, development ES2011, test ES2004, retaining a/b/c/d in every series. The shared reader verifies hashes, provenance and splits for audio and references. Do not randomly repartition frames. Cloning does not include Dataset; prepare the shared data first.
+Use `SharedDataset` from the [shared data module](../../data/README.md): train ES2002/ES2005, development ES2011, test ES2004, retaining a/b/c/d in every series. The shared reader verifies hashes, provenance and splits for audio and references. Do not randomly repartition frames. The clone includes a small Dataset sample; prepare the shared full data before model-specific evaluation.
 
 - Input: 16 kHz mono PCM16, at most 3600 seconds, preserving the original recording timeline.
 - Frames: 320 samples (20 ms) with a 320-sample stride, without overlap. Retain a partial final frame.

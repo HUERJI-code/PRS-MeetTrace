@@ -1,0 +1,58 @@
+{
+  "attribution": "AMI Meeting Corpus, AMI Consortium",
+  "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "license_evidence": "https://groups.inf.ed.ac.uk/ami/download/",
+  "source_audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2002a/audio/ES2002a.Array1-01.wav",
+  "source_audio_sha256": "38887e3bf7b597fe348f3818e9fc9844d7a1e15382aab52e5316dc3228fb6c1d",
+  "source_audio_bytes": 40727594,
+  "annotation_archive": {
+    "version": "1.6.2",
+    "url": "https://groups.inf.ed.ac.uk/ami/AMICorpusAnnotations/ami_public_manual_1.6.2.zip",
+    "bytes": 22887865,
+    "sha256": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+    "checksum_origin": "locally_observed_not_upstream",
+    "max_bytes": 33554432
+  },
+  "source_annotation_sha256": {
+    "corpusResources/meetings.xml": "8ab6cdcf03ed863e839418f31c7380392397a2eed892d73b9bc1b438c7ec520a",
+    "segments/ES2002a.A.segments.xml": "c8d26cf329af8c8917c07f4725a02c362d2471f01ea735d9016a89fccb847c02",
+    "segments/ES2002a.B.segments.xml": "ff370c9b7968ee5cf76357eda8447c63f3af664c482a71843dc0fb4bd5d445c9",
+    "segments/ES2002a.C.segments.xml": "6b3667b7c49ea81902a19593b21c7c74568da73f9e33dd0062a9f238a0e50f68",
+    "segments/ES2002a.D.segments.xml": "655286757eab17d36aa2ff1fada19742ce1b131be94fcc655c492790aed3797e",
+    "words/ES2002a.A.words.xml": "03e7f37c4b3519ee78396779bbc90e2778b7b7ccd7a7388f7fa3a22cb31f7044",
+    "words/ES2002a.B.words.xml": "a51156e0b3f1b05d9d1a631206d523c5247d2d6fd851ecfe826317ab261cc17a",
+    "words/ES2002a.C.words.xml": "c539fca7b7183a2b56be43f2362432a91a4552512ed03df8c4ce96aee75f3330",
+    "words/ES2002a.D.words.xml": "d4f8b66e53de583c839424323f0e05d038a1426e5628042d03dcd2ee72e68b05"
+  },
+  "local_prepared_audio_sha256": "fd295e1f34beb418b4ec2919f5063d9c915cff0b6cd08db5c27a3f7a9e46db57",
+  "local_reference_sha256": "1cc566fce568da4c88274bb76742ddb50acfee0d218e3624ff75312a98c4e206",
+  "source_clip_start_sec": 77.3,
+  "source_clip_end_sec": 102.3,
+  "source_start_sample": 1236800,
+  "source_end_sample": 1636800,
+  "audio_format": {
+    "encoding": "PCM16 little-endian WAV",
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "frames": 400000
+  },
+  "changes": [
+    "Cropped Array1-01 normalized PCM without gain changes, denoising, resampling or silence removal at this extraction step.",
+    "Copied original lexical text and IDs; omitted nonlexical/punctuation events; subtracted source offset from timings; clipped reference segment intervals to sample boundaries.",
+    "Speaker A/B/C/D are recording-local annotation agents; no model-generated transcription or inferred speaker identity."
+  ],
+  "checksums_origin": "All SHA256 values locally observed, not upstream-published.",
+  "files": {
+    "meeting.wav": {
+      "bytes": 800044,
+      "sha256": "1f1de93e4aba630f9831abcf724a50be2e20b0a77ac75f31302ca575bca1c323"
+    },
+    "reference.json": {
+      "bytes": 22775,
+      "sha256": "f74f91bdd620ed266e88cc8408b5e01b4ef6fdd34a6bfc902a817169ab2f56bf"
+    }
+  },
+  "sha256": "1f1de93e4aba630f9831abcf724a50be2e20b0a77ac75f31302ca575bca1c323"
+}

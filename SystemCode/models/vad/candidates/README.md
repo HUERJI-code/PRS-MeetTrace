@@ -1,6 +1,6 @@
 # C experimental VAD weights: TCN and CNN+GRU
 
-2026-10-25: the user explicitly authorized sharing both experimental models with teammates. These small NumPy bundles contain every tensor from the selected epoch-6 PyTorch checkpoints, including train-only mean/std. Conversion is lossless; no pickle, local experiment imports, or downloads are needed. This is not a promotion to the production pipeline.
+The selected TCN is used by the released HTTP model route. CNN+GRU is retained as a small comparison model and for regression tests. These NumPy bundles contain the epoch-6 checkpoint tensors and training-only normalization statistics; conversion is lossless and requires no model download.
 
 | Model | File | Parameters | Threshold | Dev F1 (single seed) |
 | --- | --- | ---: | ---: | ---: |
@@ -20,7 +20,7 @@ python SystemCode/models/vad/candidates/inference.py --model tcn --audio path/to
 python SystemCode/models/vad/candidates/inference.py --model crnn --audio path/to/standard.wav
 ```
 
-For RTX5090, use the cu128 build instead of the CPU build, then add `--device cuda`; see the [GPU handoff](../../../../Miscellaneous/C_VAD_RTX5090_TRAINING_HANDOFF.md). No GPU execution has been verified on C's macOS host.
+For RTX5090, use the cu128 build instead of the CPU build, then add `--device cuda`; see the [GPU handoff](../README.md). No GPU execution has been verified on C's macOS host.
 
 Input must be nonempty 16kHz mono PCM16 WAV, at most one hour. Output is explicitly experimental JSON with original-time speech intervals; it is not the production SpeechIntervals DTO. This offline tool retains all log-Mel features in memory and has no pipeline cancellation/deadline adapter.
 

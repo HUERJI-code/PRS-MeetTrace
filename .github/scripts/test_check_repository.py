@@ -1,9 +1,11 @@
 """Regression checks for failures the repository gate must catch."""
 
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+import wave
 
 from check_repository import REQUIRED_FILES, validate
 
@@ -15,6 +17,15 @@ class RepositoryChecksTest(unittest.TestCase):
         self.root = Path(self.directory.name)
         for name in REQUIRED_FILES:
             self.write(name, '# Placeholder\n')
+        self.write('Dataset/sample/reference.json', '{}')
+        self.write('Dataset/sample/provenance.json', '{}')
+        with wave.open(str(self.root / 'Dataset/sample/meeting.wav'), 'wb') as audio:
+            audio.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+            audio.writeframes(b'\0\0' * 160)
+        self.write('Dataset/sample/provenance.json', json.dumps({
+            'sha256': hashlib.sha256((self.root / 'Dataset/sample/meeting.wav').read_bytes()).hexdigest(),
+            'files': {'reference.json': {'bytes': 2, 'sha256': hashlib.sha256(b'{}').hexdigest()}},
+        }))
         self.write('SystemCode/config/project.example.json', json.dumps({
             'project': {'name': 'MeetTrace', 'language': 'en'},
             'models': {'asr': {'owner': 'A', 'name': 'Whisper medium'},
@@ -100,6 +111,52 @@ class RepositoryChecksTest(unittest.TestCase):
             with self.subTest(name=name):
                 self.write(name, 'local-only\n')
                 self.assertTrue(any('Remove local' in error for error in self.inspect()[0]))
+
+    def test_only_explicit_public_dataset_files_are_allowed(self):
+        self.assertEqual(self.inspect()[0], [])
+        for name in ('Dataset/extra/README.md', 'Dataset/sample/README.md',
+                     'Dataset/sample/secret.json', 'Dataset/sample/model.safetensors',
+                     'Dataset/sample/another.wav'):
+            with self.subTest(name=name):
+                self.write(name, 'local-only')
+                self.assertTrue(any(name in error and 'Remove local' in error
+                                    for error in self.inspect()[0]))
+
+    def test_public_sample_size_is_bounded(self):
+        (self.root / 'Dataset/sample/meeting.wav').write_bytes(b'0' * (1024 * 1024 + 1))
+        self.assertTrue(any('exceeds 1 MiB' in error for error in self.inspect()[0]))
+
+    def test_public_sample_must_be_valid_pcm_audio(self):
+        self.write('Dataset/sample/meeting.wav', 'not a WAV')
+        self.assertTrue(any('Invalid public sample WAV' in error for error in self.inspect()[0]))
+        with wave.open(str(self.root / 'Dataset/sample/meeting.wav'), 'wb') as audio:
+            audio.setparams((2, 2, 44100, 0, 'NONE', 'not compressed'))
+            audio.writeframes(b'\0' * 40)
+        self.assertTrue(any('mono 16 kHz 16-bit PCM' in error for error in self.inspect()[0]))
+
+    def test_public_sample_checksum_is_required_and_verified(self):
+        self.write('Dataset/sample/provenance.json', '{}')
+        self.assertTrue(any('requires a lowercase SHA-256' in error for error in self.inspect()[0]))
+        self.write('Dataset/sample/provenance.json', json.dumps({'sha256': '0' * 64}))
+        self.assertTrue(any('does not match provenance SHA-256' in error for error in self.inspect()[0]))
+
+    def test_public_reference_checksum_and_size_are_required(self):
+        provenance_path = self.root / 'Dataset/sample/provenance.json'
+        provenance = json.loads(provenance_path.read_text(encoding='utf-8'))
+        del provenance['files']
+        self.write('Dataset/sample/provenance.json', json.dumps(provenance))
+        self.assertTrue(any('requires reference.json byte count' in error for error in self.inspect()[0]))
+
+    def test_public_reference_tampering_is_rejected(self):
+        # Same-length valid JSON proves the hash is checked independently of size.
+        self.write('Dataset/sample/reference.json', '[]')
+        self.assertTrue(any('reference.json does not match provenance' in error
+                            for error in self.inspect()[0]))
+        # Original content plus line-ending bytes proves the byte count is checked too.
+        reference_path = self.root / 'Dataset/sample/reference.json'
+        reference_path.write_bytes(b'{}\r\n')
+        self.assertTrue(any('reference.json does not match provenance' in error
+                            for error in self.inspect()[0]))
 
     def test_timeline_and_summary_sources_are_required(self):
         path = self.root / 'SystemCode/config/project.example.json'

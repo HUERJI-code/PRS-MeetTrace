@@ -1,10 +1,8 @@
 # C: summary service and source checks
 
-A's unpublished local candidate CLI disables summaries. Explicit injection into generic TurnAdapter requires service version and provenance['summary']; RealAdapter reads identity from service turn_provenance. Both independently validate summary_revision. All coarse segments have needs_review, continuing to trigger this service's owner-null safeguard. See [processing routes, prerequisites and validation limits](../../../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
 `SummaryService(TranscriptResult, summary_revision, Context) -> SummaryResult` is implemented and connected to full HTTP orchestration and summary retry through explicit `--summary-services`. It defaults to disabled, independently of `--model-services`. HTTP summary-only mode can retry existing real transcripts in the database without loading speech models.
-The user selected OpenAI `gpt-6-luna` for initial validation; code hardcodes no provider/model defaults.
-A limited 105.2-second real sample generated 5 key points, 0 decisions and 0 action items. Human review confirmed complete reference coverage for all key points, but two minor semantic strengthenings of ambiguous transcription remain. This does not establish comprehensive semantic or full-summary quality acceptance. Credentials were injected only through the user's PyCharm runtime environment; the agent never reads or records their values.
+The selected configuration uses OpenAI `gpt-6-luna`; provider and model remain configurable.
 Result contract shapes remain unchanged. A integrates HTTP lifecycle, process limits and persistence; see the [backend guide](../../README.md).
 
 ## Behavior
@@ -32,9 +30,9 @@ Oversized segments or excess chunks fail before the first call, without discardi
 After per-chunk generation, deduplicate within each category by identical normalized text and merge source IDs.
 Conflicting owner/due values for identical text become null; contradictions with different wording remain separate items.
 There is no additional global summarization model call; semantic duplicates with different wording may remain, and cross-chunk context may affect quality.
-Later human evaluation should cover cross-chunk decisions, duplicates, conflicts and omissions near the recording end.
+Review cross-chunk decisions, duplicates, conflicts and omissions near the recording end.
 
-Prompt constraints after full-meeting review on 2026-10-28: each item's citations must themselves support whether an event is planned, attempted or completed; uncited later text cannot establish completion. Preserve the scope of individuals/some participants/the whole group and can/may/should/will strength of possibility, recommendation and commitment, even with owner=null.
+Prompt constraints: each item's citations must themselves support whether an event is planned, attempted or completed; uncited later text cannot establish completion. Preserve the scope of individuals/some participants/the whole group and can/may/should/will strength of possibility, recommendation and commitment, even with owner=null.
 For ambiguous “we”, use subject-free topic/plan wording rather than group/team/participants/everyone. Prompts contain original generic wording examples, not meeting facts. Nonessential damaged agenda phrases need not be quoted verbatim and marked unclear; preserve readable substantive content.
 Optional suggestions remain key points; action items require explicit task commitment/agreement. Prioritize objectives, constraints, substantive proposals, unresolved questions and follow-up, usually 0–3 concise key points per chunk. This is a soft target, never a count-based truncation of important content. Related facts may combine within the 12-unit citation limit; omit low-value chatter, repeated examples and uninterpretable fragments. Preserve exact deduplication and full-unit source expansion without extra model calls or heuristic semantic merging that could conflate different facts. These prompts still need real-summary review; offline tests cannot establish semantic quality.
 
