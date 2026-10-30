@@ -351,6 +351,33 @@ def test_exact_dead_owned_gpu_lease_cleanup_and_external_lock_preserved(prepared
     assert path.read_text() == '{}'
 
 
+def test_gpu_lease_cleanup_accepts_unsigned_64_bit_file_identity(prepared, monkeypatch):
+    # Windows reports volume serials above SQLite's signed INTEGER range.
+    _, db, repo, files, audio = prepared
+    directory = files.root / 'leases'; directory.mkdir()
+    token = 'fixture-worker'; dead_pid = 2147483000
+    with db.transaction() as c:
+        c.execute('INSERT INTO model_workers(token,pid,stamp,owner_pid,owner_stamp,started_unix) VALUES(?,?,?,?,?,?)',
+                  (token, dead_pid, 'dead-identity', os.getpid(), process_stamp(os.getpid()), time.time()-1))
+    path = directory / 'cuda0.lock'
+    path.write_text(json.dumps(dict(schema='meettrace-gpu-lease-v1', pid=dead_pid, token='a'*32,
+                                    created_unix=time.time())), encoding='utf8')
+    real_stat = Path.stat
+
+    def large_identity(self, *args, **kwargs):
+        value = real_stat(self, *args, **kwargs)
+        if self.name != 'cuda0.lock' or not kwargs.get('follow_symlinks', True):
+            return value
+        fields = list(value[:10]); fields[1], fields[2] = (1 << 64) - 5, 17298341712486068608
+        return os.stat_result(fields)
+
+    monkeypatch.setattr(Path, 'stat', large_identity)
+    cleanup_gpu_lease(db, directory, token)
+    assert not path.exists()
+    with db.read() as c:
+        assert c.execute('SELECT COUNT(*) FROM model_workers WHERE token=?', (token,)).fetchone()[0] == 0
+
+
 def test_failed_model_process_job_setup_preserves_failure_with_devnull_stdout(monkeypatch):
     from meettrace_backend.processing import process
     class Child:
