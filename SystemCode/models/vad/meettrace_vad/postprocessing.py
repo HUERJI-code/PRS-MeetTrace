@@ -5,7 +5,7 @@ import json
 import math
 import numpy as np
 from meettrace_contracts import SpeechIntervals
-from .core import FRAME_SAMPLES, RATE, intervals_from_frames
+from .core import FRAME_SAMPLES, RATE, intervals_from_frames, matches_duration
 
 
 @dataclass(frozen=True)
@@ -83,13 +83,16 @@ class PostprocessedVadService:
         if not self.config.enabled:
             return source
         total = recording.normalized_samples
-        if source.meeting_id != recording.meeting_id or abs(source.duration_sec-total/RATE) > 1e-9 or source.model_version != self.base.version:
+        if (source.meeting_id != recording.meeting_id or source.duration_sec != recording.duration_sec
+                or not matches_duration(total, source.duration_sec) or source.model_version != self.base.version):
             raise ValueError('VAD source identity mismatch')
         labels = np.zeros((total+FRAME_SAMPLES-1)//FRAME_SAMPLES, dtype=bool)
         for interval in source.intervals:
             start = round(interval.start_sec*RATE)
-            end = round(interval.end_sec*RATE)
-            if (abs(start/RATE-interval.start_sec)>1e-9 or abs(end/RATE-interval.end_sec)>1e-9
+            # A final interval clamped to the original duration ends at the last sample.
+            clamped = interval.end_sec == source.duration_sec
+            end = total if clamped else round(interval.end_sec*RATE)
+            if (abs(start/RATE-interval.start_sec)>1e-9 or (not clamped and abs(end/RATE-interval.end_sec)>1e-9)
                     or not 0 <= start < end <= total or start % FRAME_SAMPLES
                     or (end != total and end % FRAME_SAMPLES)):
                 raise ValueError('Postprocessing requires original frame-aligned intervals')
@@ -97,4 +100,4 @@ class PostprocessedVadService:
         result = postprocess(labels, total, self.config)
         context.check()
         return SpeechIntervals(meeting_id=source.meeting_id, duration_sec=source.duration_sec,
-            model_version=self.version, intervals=intervals_from_frames(result, total))
+            model_version=self.version, intervals=intervals_from_frames(result, total, source.duration_sec))
