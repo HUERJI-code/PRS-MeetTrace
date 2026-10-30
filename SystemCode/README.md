@@ -1,21 +1,20 @@
-# MeetTrace 系统代码
+# MeetTrace system code
 
-当前算法默认是冻结 medium/v5 整段 ASR + 全局 CTC。显式 `run.py --model-services` 已接入真实 TCN VAD、B speaker/词级合并和持久HTTP worker，本机通过一场完整会议、短语音、静音及取消/重启恢复的真实GPU有限功能验收；普通启动仍停queued/vad，摘要未配置。此验收不代表质量benchmark、LLM或跨平台通过。A turn/segment 候选仍仅有原本地实现，未被本次集成选用。参见[后端启动](backend/README.md)和[路线边界](../Miscellaneous/A_PROCESSING_ROUTES.md)。
+The current default algorithm is frozen medium/v5 whole-audio ASR + global CTC. Explicit `run.py --model-services` connects real TCN VAD, B speaker/word-level merge and a persistent HTTP worker. Limited local real-GPU functional acceptance covered one full meeting, short speech, silence, cancellation and restart recovery. Ordinary startup still stops at queued/vad; summaries are unconfigured. This does not establish a quality benchmark, LLM or cross-platform acceptance. A's turn/segment candidate remains an existing local implementation and is not selected by this integration. See [backend startup](backend/README.md) and [route boundaries](../Miscellaneous/A_PROCESSING_ROUTES.md).
 
-本目录为 A/B/C 共同开发入口。已实现的服务与模型入口分别提供运行命令、依赖和回归测试；详细功能验收receipt保留本地，完整模型质量评估与摘要集成仍需另行完成。
+This directory is the shared development entry point for A/B/C. Implemented services and model entry points provide commands, dependencies and regression tests. Detailed functional acceptance receipts remain local; complete model quality evaluation and summary integration require separate completion.
 
-| 目录 | 用途 | 负责人 |
+| Directory | Purpose | Owner |
 | --- | --- | --- |
-| [config](config/README.md) | 共享配置与参数 | A 汇总 |
-| [data](data/README.md) | 数据准备与清单 | A 维护划分，三人准备各自模型样本 |
-| [backend](backend/README.md) | FastAPI、存储和流程 | A 搭建，B/C 接入所属服务 |
-| [frontend](frontend/README.md) | React 页面 | B（2026-10-21 起） |
+| [config](config/README.md) | Shared configuration and parameters | Compiled by A |
+| [data](data/README.md) | Data preparation and manifests | A maintains splits; each member prepares model-specific samples |
+| [backend](backend/README.md) | FastAPI, storage and workflow | A builds it; B/C connect their services |
+| [frontend](frontend/README.md) | React pages | B (since 2026-10-21) |
 | [models/asr](models/asr/README.md) | Whisper | A |
-| [models/alignment](models/alignment/README.md) | 固定预训练CTC词级对齐依赖 | A |
+| [models/alignment](models/alignment/README.md) | Fixed pretrained CTC word-alignment dependency | A |
 | [models/speaker](models/speaker/README.md) | ECAPA-TDNN | B |
 | [models/vad](models/vad/README.md) | VAD | C |
-| [models/inference](models/inference/README.md) | 独立模型包、ASR/对齐服务与 CLI | A |
-| [tests](tests/README.md) | Python 业务测试 | 各自负责 |
+| [models/inference](models/inference/README.md) | Standalone model bundle, ASR/alignment services and CLI | A |
+| [tests](tests/README.md) | Python application tests | Each member |
 
-
-准确度研究代码与逐轮记录只保留本地，不提交 GitHub。仓库保留项目运行/集成代码、回归测试和必要说明；integration 后再整理最终报告。
+Accuracy research code and per-run records remain local and are not committed to GitHub. The repository retains application/integration code, regression tests and necessary instructions; compile the final report after integration.

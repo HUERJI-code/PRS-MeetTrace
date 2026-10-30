@@ -1,5 +1,5 @@
-# 最终展示视频
+# Final presentation video
 
-PRS 要求一份 **10–15 分钟**最终展示视频，覆盖项目、方法、成功评估和系统使用。三人分别讲解自己的模型和结果，C 整理录屏，A 汇总最终文件。
+PRS requires one **10–15 minute** final presentation video covering the project, methods, evaluation of success and system use. Each member explains their own model and results; C organizes screen recordings and A assembles the final file.
 
-视频完成后记录文件名、时长和获取位置。大型视频不默认加入 Git 代码树；按[提交清单](../Miscellaneous/SUBMISSION_CHECKLIST.md)放入最终课程交付包。
+Once complete, record the filename, duration and location. Large videos are not added to the Git source tree by default; include them in the final course submission package according to the [submission checklist](../Miscellaneous/SUBMISSION_CHECKLIST.md).

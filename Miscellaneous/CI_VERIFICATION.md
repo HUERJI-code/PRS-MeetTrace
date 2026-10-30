@@ -1,19 +1,19 @@
-# CI 流程验证
+# CI workflow verification
 
-## 本地与首次推送
+## Local checks and initial push
 
-2026-10-14 运行 CI 基础设施的 47 项 unittest，全部通过；仓库检查通过。测试覆盖三人模型责任、时间轴与来源配置、本地数据禁止提交、Python/前端测试接入，以及自动合并的 head、CI、review、分支和文件条件。
+On 2026-10-14, all 47 CI infrastructure unittests passed, as did the repository check. Tests cover the three members' model responsibilities, timeline and source configuration, exclusion of local data, Python/frontend test integration, and automatic merge conditions for head, CI, reviews, branches and files.
 
-首次 main push 的 [CI 运行](https://github.com/HUERJI-code/PRS-MeetTrace/actions/runs/38499886791)成功；仓库检查与 CI 汇总执行，Python 和前端 job 因尚无业务实现跳过。实际模型、应用和训练结果不由这次基础检查证明。
+The [CI run](https://github.com/HUERJI-code/PRS-MeetTrace/actions/runs/38499886791) on the initial main push passed. Repository checks and the CI summary ran; Python and frontend jobs were skipped because application implementation did not yet exist. These infrastructure checks do not establish actual model, application or training results.
 
-## PR 到 main 的验证步骤
+## PR-to-main verification steps
 
-本次文档 PR 补充已核对的仓库设置，同时用于验证以下流程：
+This documentation PR adds verified repository settings and is also used to verify the following workflow:
 
-1. 推送 `docs/verify-ci-workflow` 并建立英文、非草稿、面向 main 的 PR。
-2. PR 运行 MeetTrace CI，当前 head 的全部适用检查成功。
-3. MeetTrace Auto Merge 从 main 执行受信脚本，重新核对当前 PR 和 CI。
-4. 自动 squash merge，删除已合并分支，并显式触发 main CI。
-5. 拉取 main，核对本地与远程提交以及工作区状态。
+1. Push `docs/verify-ci-workflow` and create an English, non-draft PR targeting main.
+2. Run MeetTrace CI on the PR; all applicable checks for the current head must succeed.
+3. MeetTrace Auto Merge runs trusted scripts from main and rechecks the current PR and CI.
+4. Automatically squash merge, delete the merged branch and explicitly trigger main CI.
+5. Pull main and check local/remote commits and workspace state.
 
-实际 PR、合并记录和对应 run 的最终结论可在[仓库 PR](https://github.com/HUERJI-code/PRS-MeetTrace/pulls?q=is%3Apr)与[Actions](https://github.com/HUERJI-code/PRS-MeetTrace/actions)查看。若检查失败，修复本次问题并重跑，不能把未完成步骤写成通过。
+Final results for the actual PR, merge and corresponding runs can be viewed in [repository PRs](https://github.com/HUERJI-code/PRS-MeetTrace/pulls?q=is%3Apr) and [Actions](https://github.com/HUERJI-code/PRS-MeetTrace/actions). If a check fails, fix the issue and rerun it; do not describe unfinished steps as passed.

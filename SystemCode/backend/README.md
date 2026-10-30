@@ -1,23 +1,34 @@
-# 共用后端：音频准备、显式模型处理与持久化
+# Shared backend: audio preparation, explicit model processing and persistence
 
-## 2026-10-28 当前 HTTP 集成边界
+## Model download progress
 
-普通 `run.py` 仍只准备真实音频，成功停在 `queued/vad`，不导入或加载模型。显式模型模式将冻结 medium/v5 整段 ASR + Robust 全局 CTC、C 的真实 TCN VAD 及 B 的 ECAPA speaker/词级合并装配到同一 FastAPI；不选用本地 turn/segment 候选，不改变模型、门槛、聚类参数或精度。
+Start with `--model-services` to enable speech processing. If the selected local A bundle is missing, the background runner downloads its pinned Whisper medium and alignment assets. `GET /api/v1/model-status` reports startup progress without triggering a download or loading models. It is separate from the unchanged health 1.2.0 response and frozen inference contracts.
 
-2026-10-28 已通过本机真实 GPU/HTTP 有限功能验收：60秒语音、2秒静音及完整 ES2011a（1113.845375秒）；JSON/TXT导出200、原音频Range206、未配置摘要retry409，运行中ASR取消与排队取消均正确结束。完整会议在ASR checkpoint保存后于alignment阶段停服，重启复用完全相同的checkpoint，仅发布转写revision1；结束后无活跃queue/worker或GPU lease。完整会议的Recognition words与对齐words均与冻结整段对照完全一致。详细receipt仅保留本地；真实摘要已另行完成多个短样本功能验证；这些不构成新的质量 benchmark、完整会议摘要质量或跨平台验收。
+The response contains `state`, `downloaded_bytes` and nullable `total_bytes`. States are `disabled`, `preparing`, `downloading`, `verifying`, `loading`, `ready` and `failed`. The byte count measures bytes read from the download responses; the total comes from the selected assets plus the pinned manifest. Reaching the byte total starts verification, not readiness. `ready` is published only after bundle validation and the runtime probe succeed. Existing local bundles are verified offline with no download total. Failures expose a generic state, keeping provider errors, credentials and local paths private.
 
-HealthResponse 和 OpenAPI 集合版本为 **1.2.0**；既有结果/配置保持 **1.0.0**。`processing_ready` 为严格布尔值，表示数据库、音频及转写模型 worker 就绪；不承诺摘要可用。`capabilities.summary` 单独报告，模型模式未配置摘要服务时为 `not_ready`（默认未启用模型时仍为 `not_implemented`），HTTP 摘要重试返回 `409 result_not_ready`。模型转写成功后保存可查询/导出的结果，状态为 `partial_success/summary`、`summary_status=failed`，current summary 保持 null；静音也不会在未配置服务时伪造空摘要。
+The frontend shows a progress bar with downloaded/total size and percentage during download, then verification/loading messages. Recordings wait in the queue until processing is ready. The display polls once per second during startup; request failures retry after three seconds. Polling stops at `ready`, `disabled` or `failed`, and when the component unmounts. After resolving a setup failure and restarting the backend, reload the page. This is startup telemetry; use health and meeting status for current processing availability.
 
-模型任务由 SQLite 持久队列领取，单个数据库至多一个活跃模型 worker；token、PID 与进程创建标识防止重复处理和 PID 重用。模型执行期间不持有数据库写事务。子进程拥有阶段 checkpoint 与完整转写 bundle 的发布权；关停前终止并等待子进程，之后才释放队列所有权。未发布转写的关停任务使用原 request key 恢复已验证阶段；已发布转写不会通过 full 重跑增加 revision。硬超时和用户取消是终止状态，失败不自动重试。
+Only A's published bundle is acquired here. B's speaker assets and C's runtime dependencies must still be installed as documented. Restart the backend after updating this code so the new endpoint becomes available.
 
-`POST /api/v1/meetings/{meeting_id}/cancel` 可取消排队/运行中的模型任务（含其摘要阶段），也可取消显式真实摘要 retry。
-返回 `202 AcceptedResponse` 只说明请求已登记；通过 status 继续查询。只有 worker 确认结束后才发布取消终态；
-若已发布转写，则保留可读取/导出的结果，并以 `partial_success/summary`、`summary_status=failed` 报告摘要取消。
-终态任务或当前没有可取消模型/真实摘要 retry 返回 `409`；会议不存在返回 `404`。接口细节见[公共契约](../../Miscellaneous/API_CONTRACT.md)。
 
-失败继续使用既有 processing_failed/summary_failed；`error.details.reason` 区分 processing_cancelled、processing_timeout、processing_interrupted、summary_interrupted、summary_failed 与 summary_not_configured，不扩充1.0.0枚举。摘要未配置使用 summary_not_configured。默认部署模型包改为 `Dataset/bundles/medium-hf-v1`；它从相同已选资产重新导出，ASR权重和v5/CTC算法不变，旧包保留不覆盖。执行源兼容指纹与派生 alignment 版本随本次集成更新；旧包不能绕过该检查直接加载。
+## Current HTTP integration boundaries, 2026-10-28
 
-模型模式使用 A 模型包、仓库自带的 `SystemCode/models/vad/candidates/tcn.npz` 和 B 的 speaker snapshot/微调权重。普通 backend requirements 不包含可选模型依赖；在独立 venv 中先安装官方 CUDA 12.8 wheels，再安装完整汇总依赖（包含 torchaudio 与 SpeechBrain）：
+Ordinary `run.py` still only prepares real audio, stopping at `queued/vad` on success without importing/loading models. Explicit model mode assembles frozen medium/v5 whole-audio ASR + Robust global CTC, C's real TCN VAD and B's ECAPA speaker/word-level merge in one FastAPI app. It does not select the local turn/segment candidate or change models, thresholds, clustering parameters or accuracy.
+
+Limited local real-GPU/HTTP functional acceptance passed on 2026-10-28: 60-second speech, 2-second silence and full ES2011a (1113.845375 seconds); JSON/TXT export 200, original-audio Range206, unconfigured summary retry 409, and correct completion of active-ASR/queued cancellation. The full meeting was stopped at alignment after saving its ASR checkpoint; restart reused the identical checkpoint and published only transcript revision 1. No active queue/worker or GPU lease remained. Full-meeting Recognition/aligned words exactly matched the frozen whole-audio control. Detailed receipts remain local. Real summaries separately passed multiple short-sample functional checks; these do not establish a new quality benchmark, full-meeting summary quality or cross-platform acceptance.
+
+HealthResponse and OpenAPI collection version are **1.2.0**; existing results/configuration remain **1.0.0**. Strict boolean `processing_ready` indicates database, audio and transcription worker readiness, without promising summaries. `capabilities.summary` is separate: `not_ready` in model mode without a summary service (still `not_implemented` with models disabled by default), and HTTP summary retry returns `409 result_not_ready`. Successful transcription saves queryable/exportable results with `partial_success/summary`, `summary_status=failed` and null current summary. Silence never fabricates an empty summary without a configured service.
+
+SQLite's persistent queue claims model tasks, with at most one active model worker per database. Tokens, PIDs and process creation identities prevent duplicate processing/PID reuse. Model execution holds no DB write transaction. Children own stage checkpoint/complete transcript bundle publication. Shutdown terminates/waits for children before releasing queue ownership. Shutdown tasks without published transcripts recover verified stages under the original request key; published transcripts never gain revisions through full reruns. Hard timeout/user cancellation are terminal; failures never automatically retry.
+
+`POST /api/v1/meetings/{meeting_id}/cancel` cancels queued/running model tasks, including summaries, and explicit real summary retry.
+`202 AcceptedResponse` means registration only; keep querying status. Cancellation becomes terminal only after confirmed worker exit.
+Published transcripts remain readable/exportable, with summary cancellation reported as `partial_success/summary`, `summary_status=failed`.
+Terminal tasks or no currently cancellable model/real summary retry return `409`; missing meetings return `404`. See the [public contract](../../Miscellaneous/API_CONTRACT.md).
+
+Failures retain processing_failed/summary_failed. `error.details.reason` distinguishes processing_cancelled, processing_timeout, processing_interrupted, summary_interrupted, summary_failed and summary_not_configured without extending 1.0.0 enums. Unconfigured summaries use summary_not_configured. Default deployment bundle is now `Dataset/bundles/medium-hf-v1`, re-exported from the same selected assets without changing ASR weights/v5/CTC algorithms. The old bundle remains untouched. Execution-source compatibility fingerprints/derived alignment versions update with this integration; old bundles cannot bypass the check.
+
+Model mode uses A's bundle, repository-included `SystemCode/models/vad/candidates/tcn.npz` and B's speaker snapshot/fine-tuned weights. Ordinary backend requirements exclude optional model dependencies. In a separate venv, install official CUDA 12.8 wheels first, then complete dependencies (including torchaudio/SpeechBrain):
 
 ```powershell
 python -m pip install torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu128
@@ -25,9 +36,9 @@ python -m pip install --only-binary=av,numpy -r SystemCode/backend/requirements-
 python -m pip check
 ```
 
-Python 基线为 3.11，已有本机模型环境为 3.12；需要这些固定版本的平台 wheel 与可用 CUDA:0。B 的微调权重已发布为本私有仓库的 GitHub Release `speaker-ecapa-ft-v6e16`，获取需要仓库访问权限；另需下载固定公开 HF snapshot 的五个文件，路径、来源和 SHA 校验见 [speaker 安装说明](../models/speaker/README.md#模型与获取)。C 的 TCN 权重随克隆取得，无需另行申请或下载。
+Python baseline is 3.11; the existing local model environment is 3.12. Pinned platform wheels/usable CUDA:0 are required. B's fine-tuned weights are in this private repository's GitHub Release `speaker-ecapa-ft-v6e16`, requiring repository access. Also download five files from the pinned public HF snapshot; see [speaker installation](../models/speaker/README.md#models-and-acquisition) for paths/sources/SHA checks. C's TCN weights come with the clone without separate application/download.
 
-全新使用者无需运行 `export`。显式模型模式在 A 包目录不存在时于后台从固定公开 Hugging Face commit 下载约4.3 GB，并核验白名单、字节数及 SHA 后原子发布；已有有效包离线优先，坏包失败且不覆盖。普通启动及 health 请求不下载；B 资产须按上述说明准备，不训练或切换候选。首次先运行 `python SystemCode/backend/run.py --model-services` 等待准备；准备中 health 为 not_ready，后续通过全部检查才为 processing_ready=true。来源 pin 与失败处理见[inference说明](../models/inference/README.md)。更新代码后须重启后端。A 包已[公开发布](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)，固定 revision `d287824cdc743418f36a47d96e4025202950f644`，由 `SystemCode/config/inference-release.json` 锁定；已核验远端文件，并验证匿名完整冷下载和随后离线本地命中。短音频真实GPU ASR+CTC已通过，模型/策略hash未变；有限功能验证不代表准确率提升。须取得包含自动下载实现与固定发布配置的代码版本，旧 checkout 未必支持。已有包的离线检查与启动：
+New users need not run `export`. When A's bundle directory is absent, explicit model mode downloads about 4.3 GB in the background from a pinned public Hugging Face commit, verifies allowlists/byte counts/SHA and publishes atomically. Valid existing bundles take offline priority; invalid ones fail without replacement. Ordinary startup/health never download. Prepare B assets as above without training/candidate switches. Initially run `python SystemCode/backend/run.py --model-services` and await preparation; health remains not_ready until all checks pass and processing_ready=true. See the [inference guide](../models/inference/README.md) for pins/failures; restart after code updates. A's bundle is [publicly released](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium) at revision `d287824cdc743418f36a47d96e4025202950f644`, pinned in `SystemCode/config/inference-release.json`. Remote files, anonymous complete cold download and subsequent offline reuse were verified. Short-audio real-GPU ASR+CTC passed with unchanged model/policy hashes; this does not establish accuracy gains. Obtain a code version containing automatic download/pinned release configuration; older checkouts may not support them. Existing bundle offline checks/startup:
 
 ```powershell
 .venv/Scripts/python.exe SystemCode/models/inference/run.py validate --bundle Dataset/bundles/medium-hf-v1
@@ -35,22 +46,22 @@ Python 基线为 3.11，已有本机模型环境为 3.12；需要这些固定版
 .venv/Scripts/python.exe SystemCode/backend/run.py --model-services
 ```
 
-`MEETTRACE_MODEL_SERVICES=true` 也可显式开启；`--demo-services` 不能与模型模式同时使用。`MEETTRACE_MODEL_TIMEOUT_SECONDS` 默认1800秒，必须为有限正数且最多21600秒；父进程硬超时覆盖worker初始化、等待GPU lease和推理。`MEETTRACE_MODEL_BUNDLE_PATH`、`MEETTRACE_VAD_MODEL_PATH`、`MEETTRACE_SPEAKER_REPOSITORY` 可指定本地资产位置，相对路径锚仓库根；`MEETTRACE_GPU_LEASE_DIRECTORY` 必须是共享绝对路径。修改资产位置不改变冻结校验身份。
+`MEETTRACE_MODEL_SERVICES=true` also explicitly enables models. `--demo-services` cannot combine with model mode. `MEETTRACE_MODEL_TIMEOUT_SECONDS` defaults to 1800 seconds, must be finite/positive and at most 21600. Parent hard timeout includes worker initialization, GPU lease waiting and inference. `MEETTRACE_MODEL_BUNDLE_PATH`, `MEETTRACE_VAD_MODEL_PATH` and `MEETTRACE_SPEAKER_REPOSITORY` select local assets; relative paths resolve from repository root. `MEETTRACE_GPU_LEASE_DIRECTORY` must be shared/absolute. Asset relocation never changes frozen validation identity.
 
-显式模型线程先在后台准备缺失的 A 包（`preparing_model_bundle`），随后做轻量 metadata 检查，再在有界子进程中进行完整资产/CPU tensor校验、TCN构建和CUDA依赖探测；通过后才报告 processing_ready=true。探针不证明所有实际输入都满足CTC预算或GPU内存；首次实际模型加载仍严格校验。探针失败时HTTP基础服务保留，模型能力为not_ready、任务不执行；修复资产/环境后重启。GPU lease忙时等待消耗同一期限，不启动另一个竞争加载。独立CLI与跨部署调用必须使用相同共享目录。
+The explicit model thread first prepares missing A bundles in the background (`preparing_model_bundle`), performs lightweight metadata checks, then full asset/CPU tensor validation, TCN construction and CUDA dependency probing in a bounded child. Only success yields processing_ready=true. Probes do not prove all inputs fit CTC/GPU-memory budgets; first actual loading still strictly validates. Failed probes preserve base HTTP with model not_ready/no task execution; fix assets/environment and restart. Busy GPU leases consume the same deadline without competing loads. Standalone CLI/cross-deployment calls must use the same shared directory.
 
-完整且可确认归属的 worker lease 在进程退出后按 PID/创建标识、token 和文件身份清理。硬杀可能发生在 lease 文件写完之前；空、截断或无法确认归属的锁不会被自动删除，模型能力报告 not_ready，保留现场供操作员核查所有部署已无活跃 owner 后精确处理，再重启服务。正常外部 CLI 的锁也不会被本服务抢占。
+Complete attributable worker leases are cleaned after process exit using PID/creation identity, token and file identity. Hard termination may interrupt lease writing. Empty/truncated/unattributable locks are never automatically deleted: model capability becomes not_ready and evidence remains for operators to verify no active owner across deployments before targeted cleanup/restart. This service never seizes normal external CLI locks.
 
-## 显式真实摘要（与语音模型独立）
+## Explicit real summaries independent of speech models
 
-`--summary-services` 或 `MEETTRACE_SUMMARY_SERVICES=true` 显式启用 C 的真实 grounded summary。
-只开此模式可通过原有 `POST /api/v1/meetings/{meeting_id}/summary/retry` 为已有真实转写生成摘要，不加载 VAD/ASR/CTC/speaker；
-同时开 `--model-services --summary-services` 才为新上传录音继续生成真实摘要。默认两项均关闭，不能与 `--demo-services` 混用。
-retry 请求体仍为确切当前 `transcript_revision`；未配置/未就绪409，冲突或重复活跃请求409。
+`--summary-services` or `MEETTRACE_SUMMARY_SERVICES=true` explicitly enables C's real grounded summaries.
+Alone, it serves existing real transcripts through `POST /api/v1/meetings/{meeting_id}/summary/retry`, without loading VAD/ASR/CTC/speaker.
+Only combined `--model-services --summary-services` continues new uploads through real summaries. Both default to disabled and cannot mix with `--demo-services`.
+Retry bodies still require exact current `transcript_revision`; unconfigured/not-ready, conflicts and duplicate active requests return 409.
 
-启用时显式设置 `MEETTRACE_SUMMARY_ENDPOINT`、`MEETTRACE_SUMMARY_MODEL`，并在受信服务器环境/安全会话注入 `MEETTRACE_SUMMARY_API_KEY`。
-不把 key 写入文件、CLI 参数、数据库、前端或日志；不自动读取 `.env`。
-OpenAI 首轮配置示例（代码没有 endpoint/model 默认值）：
+Set `MEETTRACE_SUMMARY_ENDPOINT`/`MEETTRACE_SUMMARY_MODEL` explicitly and inject `MEETTRACE_SUMMARY_API_KEY` through a trusted server environment/secure session.
+Never put keys in files, CLI arguments, DB, frontend or logs; `.env` is not read automatically.
+Initial OpenAI example (code has no endpoint/model defaults):
 
 ```powershell
 $env:MEETTRACE_SUMMARY_ENDPOINT='https://api.openai.com/v1/chat/completions'
@@ -60,40 +71,38 @@ $env:MEETTRACE_SUMMARY_ATTEMPTS='1'
 .venv/Scripts/python.exe SystemCode/backend/run.py --summary-services
 ```
 
-`reasoning_effort` 只在显式配置时发送并进入版本身份；默认不发送，保留原 C provider 请求/identity。
-默认摘要预算为120秒、每块2次、每次2500总生成 tokens、每块12000 UTF-8 bytes、最多32块；
-可配置边界和 `budget_manifest()` 见[摘要说明](meettrace_backend/summary/README.md#显式-http-装配与预算)。
-2500包含 reasoning；120秒及默认最多64次请求是工程限制，不是实际费用保证。重试可能重复计费。
+`reasoning_effort` is sent/enters version identity only when explicit; default omission retains C's original provider request/identity.
+Default budgets: 120 seconds, 2 attempts/chunk, 2500 total generated tokens/attempt, 12000 UTF-8 bytes/chunk, 32 chunks.
+See the [summary guide](meettrace_backend/summary/README.md#explicit-http-assembly-and-budgets) for configurable limits/`budget_manifest()`.
+2500 includes reasoning; 120 seconds/at most 64 default requests are engineering limits, not cost guarantees. Retries may duplicate charges.
 
-`capabilities.summary=ready` 只说明本地配置/credential和独立 worker 可用，**不表示 provider 已连通或摘要质量通过**；启动不会发起外部请求。
-同一数据库的 full 与 retry 共用 `summary_calls` gate；等待也消耗摘要期限，完整任务同时受剩余模型 job deadline 限制。
-摘要 worker 可被取消/硬终止；退出确认后才发布失败/释放所有权。转写先原子发布；摘要失败、取消、关停或崩溃保留转写，
-不自动重放收费调用，需新的显式 retry。重启即使未开启真实摘要或模型模式，也运行被动恢复：仅在确认原 owner/child 已退出后，
-将中断摘要收敛到 `partial_success/summary`、`summary_status=failed`：独立摘要 retry 使用 `summary_interrupted`，
-full 模型 worker 在摘要阶段崩溃使用 `processing_interrupted`；已请求取消的任务使用 `processing_cancelled`。
-并清理确已死亡的调用 owner；被动恢复不创建处理任务、不启动模型或 provider 请求。
-本机已通过用户 PyCharm 运行环境注入的凭据完成有限真实摘要请求，agent不读取或记录凭据值。
-105.2秒样本使用一块转写、一次尝试、2500 tokens和120秒预算成功返回5条要点，引用覆盖完整；仍有2处轻微语义过强，不能据此宣称全部结论语义通过、完整会议或benchmark质量达标。
+`capabilities.summary=ready` means only local configuration/credentials/independent worker availability, **not provider connectivity or summary quality acceptance**; startup makes no external requests.
+Full/retry calls in one DB share the `summary_calls` gate. Waiting consumes summary deadlines; full tasks also obey remaining model-job deadlines.
+Summary workers support cancellation/hard termination, publishing failures/releasing ownership only after confirmed exit. Transcripts publish atomically first and survive summary failure/cancellation/shutdown/crash.
+Billable calls never replay automatically; a new explicit retry is required. Restart performs passive recovery even without summaries/models enabled: only after confirming old owner/child exit does it converge interrupted summaries to `partial_success/summary`, `summary_status=failed`. Standalone retries use `summary_interrupted`; full model worker summary-stage crashes use `processing_interrupted`; previously requested cancellation uses `processing_cancelled`.
+Confirmed dead call owners are cleaned. Passive recovery creates no tasks, loads no models and sends no provider requests.
+Limited real summary requests used credentials injected through the user's PyCharm environment; agents never read/record credential values.
+A 105.2-second sample used one chunk, one attempt, 2500 tokens and 120 seconds to return 5 fully referenced key points. Two minor semantic strengthenings remain; this does not establish all-conclusion semantic acceptance/full-meeting/benchmark quality.
 
-2026-10-28 补充运行交接验收：新克隆在本机 Windows/Python3.12 全新 venv 中通过依赖安装、A 公开包与 B 公开预训练 snapshot 匿名下载、B 私有 Release 微调权重授权获取（需仓库权限；C TCN随仓库）、67.84秒语音与2秒静音处理、导出、原音频 Range206及重启后持久化查询。同机隔离安装不等于跨平台验收。原用户后端另已完成1113.845375秒 ES2011a 的真实 `gpt-6-luna` / reasoning `none` 摘要，转写revision1、摘要revision1，19项引用ID/版本均合法；人工复核仍发现轻微语气/范围增强、一项局部引用证据不完整、证据范围宽及冗长，不能据此宣称全面语义质量通过。以上功能验收不替代系统定量评价，DER 因缺原评分器仍未验收。
+Additional handoff checks on 2026-10-28: a fresh clone/new venv on the same Windows/Python 3.12 machine passed dependency installation, anonymous A public bundle/B public pretrained snapshot acquisition, authorized B private Release fine-tuned weight acquisition (repository access required; C TCN included), 67.84-second speech/2-second silence, export, original-audio Range206 and persistent queries after restart. Same-machine isolated installation is not cross-platform acceptance. The user's original backend separately completed real `gpt-6-luna` / reasoning `none` summaries for 1113.845375-second ES2011a, transcript revision 1/summary revision 1, all 19 reference IDs/versions legal. Human review still found minor modality/scope strengthening, one locally incomplete citation, broad evidence and verbosity. Comprehensive semantic quality is not established. Functional checks do not replace quantitative evaluation; DER remains unaccepted because the original scorer is unavailable.
 
-本节为当前状态；下文第3–9步及“未接模型/摘要”的段落记录各阶段历史边界。
+This section is current; Steps 3–9 and “models/summaries not connected” below retain historical boundaries.
 
-A/B/C 独立模型服务已交付，普通 HTTP 仍停 queued/vad。A turn/segment 候选代码未发布，仅在现有本地实现工作区写 Dataset，不接 DB/HTTP。 参见[处理路线、调用前提与验证边界](../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+A/B/C standalone model services are delivered; ordinary HTTP still stops at queued/vad. A's unpublished local turn/segment candidate only writes Dataset in its existing local workspace without DB/HTTP. See [processing routes, prerequisites and validation limits](../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
-第5步在下述基础服务之上增加真实音频准备；第3/4步段落描述存储与HTTP边界，不代表模型推理已实现。
+Step 5 adds real audio preparation atop base services below. Steps 3/4 describe storage/HTTP boundaries, not implemented inference.
 
-一套 `create_app()` FastAPI 工厂已实现健康检查、OpenAPI/文档、配置启动校验、公共错误响应、请求ID和日志。当前实际提供health/docs/OpenAPI、上传/列表/详情/状态/转写/摘要查询及有条件的原录音读取。SQLite/文件与版本存储已接入；真实音频解码/标准化及专用runner已实现；第7步已实现显式内部pipeline、服务契约与独立摘要retry及模拟CLI；HTTP摘要retry已注册；HTTP JSON/TXT导出已实现；真实模型尚未接入普通 HTTP 生命周期。正常上传不会返回模拟成功结果。
+One `create_app()` FastAPI factory implements health, OpenAPI/docs, startup configuration validation, public errors, request IDs and logs. Actual routes include health/docs/OpenAPI, upload/list/detail/status/transcript/summary queries and conditional original-audio reading. SQLite/file/version storage, real decoding/normalization and a dedicated runner are integrated. Step 7 adds explicit internal pipeline/service contracts, standalone summary retry/mock CLI; HTTP summary retry/JSON/TXT export are registered. Real models remain outside ordinary HTTP lifecycle. Normal uploads never return mock success.
 
-## 安装与启动
+## Installation and startup
 
-支持有固定av/numpy二进制wheel的Windows/Linux平台；CI与项目基线为Python **3.11**。其他Python版本/架构须先核对wheel兼容，不能假定任意3.11+可用。从仓库根创建项目环境（不安装到全局）：
+Supported Windows/Linux platforms require pinned av/numpy binary wheels. CI/project baseline is Python **3.11**; check other Python/architecture wheel compatibility rather than assuming any 3.11+ works. From repository root create a project environment without global installation:
 
 ```bash
 python -m venv .venv
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -101,17 +110,17 @@ python -m pip install --only-binary=av,numpy -r SystemCode/backend/requirements.
 python SystemCode/backend/run.py
 ```
 
-Linux 激活 `.venv/bin/activate` 后执行同一安装和启动命令。默认仅绑定 `127.0.0.1:8000`；`--port 8001` 可换本地端口，不提供外网绑定选项。按 Ctrl+C 停止。
+On Linux activate `.venv/bin/activate`, then use the same install/start commands. Default binding is only `127.0.0.1:8000`; `--port 8001` changes local port, without external-binding options. Ctrl+C stops.
 
-- 健康检查：`http://127.0.0.1:8000/api/v1/health`
-- Swagger UI：`http://127.0.0.1:8000/docs`
-- 实际 OpenAPI：`http://127.0.0.1:8000/openapi.json`
+- Health: `http://127.0.0.1:8000/api/v1/health`
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- Actual OpenAPI: `http://127.0.0.1:8000/openapi.json`
 
-健康检查返回 `backend=ready`、`processing_ready=false`，database在实际连接/schema可用时为ready，audio在解码库/进程身份与活跃runner可用时ready，否则not_ready；vad/asr/speaker/summary为not_implemented。这表示基础服务存活，不表示会议处理可用。文档 UI 的前端资源使用 FastAPI 默认 CDN；读取 `/openapi.json` 或 health 无需外网。
+Health returns `backend=ready`, `processing_ready=false`; DB is ready only with usable connection/schema. Audio is ready when decoder libraries/process identity/active runner are usable, otherwise not_ready; vad/asr/speaker/summary are not_implemented. This means base services are alive, not meeting processing. UI assets use FastAPI's default CDN; `/openapi.json`/health need no external network.
 
-## 配置与日志
+## Configuration and logging
 
-默认配置由源码路径定位[项目配置](../config/project.example.json)，与调用者 cwd 无关。入口脚本也可从其他目录用绝对路径运行。可选环境变量见[脱敏示例](.env.example)；不自动加载 `.env`。
+Default [project configuration](../config/project.example.json) resolves from source independently of caller cwd. Entry scripts accept absolute invocation from other directories. Optional variables: [redacted example](.env.example); `.env` is not loaded automatically.
 
 ```powershell
 $env:MEETTRACE_CONFIG_PATH='SystemCode/config/project.example.json'
@@ -119,21 +128,21 @@ $env:MEETTRACE_LOG_LEVEL='INFO'
 python SystemCode/backend/run.py
 ```
 
-相对配置路径始终以仓库根解析，绝对路径也支持。日志级别只接受 DEBUG/INFO/WARNING/ERROR，缺省 INFO。空路径/非法级别、文件缺失/不可读、JSON或公共字段不合法都明确拒绝启动；错误只说明原因类别，不输出输入值、路径、秘密或堆栈。没有配置失败回退；公共配置通过后，lifespan初始化数据库/文件存储。
+Relative config paths resolve from repository root; absolute paths work. Log levels accept only DEBUG/INFO/WARNING/ERROR, default INFO. Empty paths/invalid levels, missing/unreadable files, invalid JSON/public fields reject startup with reason categories only, without values/paths/secrets/stacks. No failure fallback exists; after public config passes, lifespan initializes DB/files.
 
-每个 HTTP 请求响应带 `X-Request-ID`。唯一传入值为1–64字符，开头字母数字，后续字母数字/下划线/连字符则沿用；缺失、重复或不合法生成 `req_` 加32位随机十六进制。错误body的 request_id 与响应头一致。请求ID只用于关联日志，不代表认证或幂等。
+Every HTTP response carries `X-Request-ID`. A single incoming 1–64-character value beginning alphanumeric and continuing alphanumeric/underscore/hyphen is retained; missing/duplicate/invalid values generate `req_`+32 random hexadecimal digits. Error body request_id matches header. IDs correlate logs, not authentication/idempotency.
 
-应用每实例独立logger，不修改root logger；JSON日志含方法、匹配的路由模板、状态、耗时和request_id。未知路由使用 `<unmatched>`，避免把路径参数或查询凭据写入日志。日志不记录body/authorization/header全集/原始异常/堆栈。入口关闭Uvicorn默认access log（其包含查询字符串），服务器异常日志过滤为安全通用消息。嵌入其他ASGI服务器时须同样禁用原始URL access logs；标准受支持启动方式为本文件命令。
+Each app has a separate logger without root-logger modification. JSON logs contain method, matched route template, status, duration, request_id. Unknown routes use `<unmatched>` to avoid path/query credentials. Logs exclude body/authorization/full headers/raw exceptions/stacks. Startup disables Uvicorn access logs (which contain queries), filtering exception logs to safe messages. Other ASGI hosts must also disable raw-URL access logs; supported startup uses commands here.
 
-统一 ErrorResponse 用于422请求校验、HTTP异常（包括404/405）及500意外异常，不回显ValidationError中的input/body/ctx或HTTPException.detail。HTTP异常头按不区分大小写的白名单保留Allow、WWW-Authenticate、Proxy-Authenticate、Retry-After、Accept-Patch、Accept-Post、Cache-Control、Vary；其余头丢弃。原实体metadata（Content-Type/Length/Encoding/Range、ETag/Last-Modified等）及Transfer-Encoding/Trailer等framing不得沿用到新JSON错误body。JSONResponse决定正确JSON类型与字节长度，X-Request-ID由边界统一生成/覆盖。路由未实现返回404 invalid_request，不能误报为已经查询到会议。HTTP码保留真实语义。
+Unified ErrorResponse handles 422 validation, HTTP exceptions (404/405 included) and unexpected 500s without echoing ValidationError input/body/ctx or HTTPException.detail. Case-insensitive allowlisting preserves Allow, WWW-Authenticate, Proxy-Authenticate, Retry-After, Accept-Patch, Accept-Post, Cache-Control, Vary; other headers are dropped. Old entity metadata (Content-Type/Length/Encoding/Range, ETag/Last-Modified, etc.) and Transfer-Encoding/Trailer framing never transfer to new JSON errors. JSONResponse determines type/byte length; boundaries generate/override X-Request-ID. Unimplemented routes return 404 invalid_request rather than claiming meeting retrieval. HTTP codes retain true semantics.
 
-意外异常在尚未开始响应时返回500。Starlette在生成500后会再次抛出原始异常，外层边界阻止其进入服务器的原始堆栈日志。已开始的流式响应/后台任务失败无法撤回先前状态；记录request_failed并传播安全异常，不伪装为任务完成。这不是处理工作流或任务队列实现。
+Unexpected exceptions return 500 only before response start. Starlette reraises after 500; outer boundaries prevent raw server stack logs. Started streams/background failures cannot retract statuses; log request_failed and propagate safe exceptions without pretending completion. This is not processing/task queue implementation.
 
-## B/C 对接与验证
+## B/C integration and validation
 
-通过 `from meettrace_backend import create_app` 获取同一个应用，用 `app.include_router(router)` 注册后续路由，不另建应用。已验证配置位于 `app.state.public_config`，请求ID位于 `request.state.request_id`。探针/错误测试路由只存在tests。当前repository/files已接入lifespan并提供内部存储；音频runner已接入lifespan；模型/摘要服务与资源按后续模块实现。
+Use `from meettrace_backend import create_app` for the same app and `app.include_router(router)` for later routes, never a second app. Valid config is `app.state.public_config`; request IDs are `request.state.request_id`. Probe/error routes exist only in tests. Repository/files/audio runner use lifespan; model/summary services/resources follow later modules.
 
-公共 DTO 使用 `meettrace_contracts`；摘要调用 `validate_summary`，导出调用 `validate_export`。既有DTO/配置保持1.0.0；新增HealthResponse单独使用1.1.0，OpenAPI info.version=1.1.0。类型结构schema与Python跨对象校验边界见[契约](../../Miscellaneous/API_CONTRACT.md)。
+Public DTOs use `meettrace_contracts`; summaries call `validate_summary`, exports `validate_export`. DTO/config remain 1.0.0; new HealthResponse separately uses 1.1.0/OpenAPI info.version=1.1.0. See [contract](../../Miscellaneous/API_CONTRACT.md) for structural/Python cross-object checks.
 
 ```bash
 python -m pip install -r SystemCode/backend/requirements-ci.txt
@@ -143,13 +152,13 @@ python -m meettrace_contracts.schema
 python -m meettrace_contracts.examples
 ```
 
-测试保留83项第1步契约校验，新增基础HTTP/配置/日志/关联ID、既有1.0.0结构hash回归与真实uvicorn进程跨cwd烟测。测试只用127.0.0.1，烟测退出时停止子进程，不下载音频/模型、不调用收费 API。CI依赖包含固定runtime与TestClient依赖；不允许零测试。Windows沙箱若阻止asyncio本地socketpair，需要授予测试进程本地网络执行权限；临时目录不可写时把TEMP/TMP指向自己的可写目录。
+Tests retain 83 Step 1 checks and add HTTP/config/logging/correlation IDs, 1.0.0 hash regression/real cross-cwd uvicorn smoke tests. Tests use only 127.0.0.1, stop children on exit, download no audio/models and call no paid APIs. CI pins runtime/TestClient and forbids zero tests. Windows sandboxes blocking asyncio socketpair require local network execution permission; set TEMP/TMP to your writable location if needed.
 
-## 第3步：SQLite与文件存储
+## Step 3: SQLite and file storage
 
-启动生命周期现建立标准库sqlite3连接、按序迁移并打开内部Repository/FileStore；退出关闭连接。工厂create_app本身只验证配置路径，不创建资源；必须执行ASGI lifespan才能提供数据库能力。health的database在真实schema/FK检查通过时为ready，损坏或关闭则not_ready；audio由第5步runner检查；VAD/ASR/speaker/summary仍not_implemented，processing_ready仍false。新增存储不改变1.0.0公共DTO、配置和1.1.0 health结构。
+Startup lifespan now opens standard-library sqlite3, runs ordered migrations and opens internal Repository/FileStore; shutdown closes connections. create_app itself validates configuration paths without creating resources. ASGI lifespan must run for database capability. Database health is ready after actual schema/FK checks, not_ready if damaged/closed; Step 5 checks audio. VAD/ASR/speaker/summary remain not_implemented and processing_ready=false. Storage changes neither 1.0.0 DTO/configuration nor 1.1.0 health structure.
 
-默认位置（均以仓库根解析并被Git忽略）：
+Default locations (repository-relative and Git-ignored):
 
 ```text
 Dataset/runtime/meettrace.sqlite3
@@ -159,9 +168,9 @@ Dataset/runtime/meetings/{meeting_id}/processed/{server_uuid}.bin
 Dataset/runtime/meetings/{meeting_id}/exports/{server_uuid}.bin
 ```
 
-可设置MEETTRACE_DATABASE_PATH和MEETTRACE_STORAGE_PATH，相对路径始终以仓库根解析。数据库不能放在meetings root内部；路径中的已有symlink/Windows junction/reparse point拒绝。空/非法路径、未知/未来DB版本、无版本非空库、残缺或改变DDL的伪版本库、root所有权冲突均安全失败，不重置已有库。运行目录需由服务独占管理；不支持另一个本地进程恶意替换目录/链接的权限边界，不把用户原filename用于任何真实路径。数据库与存储root互相绑定，换位置/恢复备份需离线迁移与重新核对所有权，不能直接改一个路径绕过校验。
+Set MEETTRACE_DATABASE_PATH/MEETTRACE_STORAGE_PATH as needed; relative paths always resolve from repository root. The DB cannot be inside meetings root; existing symlinks/Windows junctions/reparse points in paths are rejected. Empty/invalid paths, unknown/future DB versions, nonempty unversioned databases, incomplete/falsely versioned changed DDL and root ownership conflicts fail safely without resets. Runtime directories require exclusive service management. Malicious local replacement of directories/links is outside the permission boundary; original user filenames never become actual paths. Database/storage roots are mutually bound. Relocation/backup recovery requires offline migration and ownership rechecking; changing only one path cannot bypass checks.
 
-内部入口为app.state.repository和app.state.files（仅lifespan内），B/C无需单独连接SQLite。Repository支持create_meeting/get_meeting/list_meetings、save_audio、save_status/get_status和save_result/get_result。FileStore支持save_file/get_file/open_file/reconcile。第4步已将上传/常用查询接到这些内部方法；第5步音频模块及后续模块使用内部服务。
+Internal entry points are app.state.repository and app.state.files (lifespan only); B/C need no separate SQLite connections. Repository supports create_meeting/get_meeting/list_meetings, save_audio, save_status/get_status and save_result/get_result. FileStore supports save_file/get_file/open_file/reconcile. Step 4 connects upload/common queries to these methods; Step 5 audio/later modules use internal services.
 
 ```python
 import io
@@ -176,21 +185,21 @@ app.state.repository.save_result("transcript", transcript,
     expected_transcript=None, expected_summary=None)
 ```
 
-raw会议记录含ID/title/原filename/时区ISO8601 created_at/ProcessingStatus；解码前audio为None，不伪造duration、采样率或AudioRecord。分页按created_at降序、meeting_id按二进制升序；ID格式采用公共校验并拒绝Windows保留设备名/大小写重复。文件DB记录仅file_id、meeting_id、kind、相对路径、大小和SHA256；音频字节不作为SQLite BLOB。
+Raw meetings contain ID/title/original filename/timezone-aware ISO8601 created_at/ProcessingStatus. Before decoding, audio=None without fabricated duration, sample rate or AudioRecord. Pagination sorts created_at descending then binary meeting_id ascending. IDs use public validation and reject Windows device names/case-insensitive duplicates. File DB records store only file_id, meeting_id, kind, relative path, size and SHA256, not audio BLOBs.
 
-原始文件每会议一个且不可覆盖；processed/exports可保存多个UUID产物。所有临时/最终真实文件名由服务器生成，original_filename仅元数据。save_file按最多64KiB读取，默认/最大200MiB，空文件和超限拒绝；允许调用方选择更小max_bytes。先独占创建临时文件、flush/fsync，再同文件系统硬链接发布（需支持hard link，不支持则明确失败），之后DB登记；不使用replace覆盖。读取核验路径归属、文件大小/哈希，拒绝跨会议读取或损坏metadata。
+Each meeting has one immutable original file; processed/exports allow multiple UUID artifacts. Server-generated names identify all real temporary/final files; original_filename is metadata only. save_file reads at most 64 KiB at once, defaults/caps at 200 MiB and rejects empty/oversized files; callers may lower max_bytes. It exclusively creates a temporary file, flushes/fsyncs, publishes through a same-filesystem hard link (required; unsupported filesystems fail explicitly), then registers the DB record without replace-overwrite. Reads check path ownership, size/hash and reject cross-meeting access/damaged metadata.
 
-SQLite当前schema version=3（第5步v2新增audio_jobs/normalized_audio，第7步v3新增pipeline/demo/checkpoint，有序保留v1/v2数据），用PRAGMA user_version标记，逐条execute迁移及版本更新在同一事务，不使用隐式提交的executescript。外键/唯一约束、BEGIN IMMEDIATE写事务与10秒busy timeout保证初始化/写版本互斥；读事务保持一致快照。实现选择依据：[Python sqlite3事务文档](https://docs.python.org/3.11/library/sqlite3.html)、[SQLite事务说明](https://www.sqlite.org/lang_transaction.html)。写入可能因锁超时失败，不静默覆盖或无限等待。
+Current SQLite schema version=3 (Step 5 v2 adds audio_jobs/normalized_audio; Step 7 v3 adds pipeline/demo/checkpoint, preserving v1/v2 data), marked by PRAGMA user_version. Individual execute migrations/version updates share one transaction without implicitly committing executescript. Foreign keys/unique constraints, BEGIN IMMEDIATE writes and 10-second busy timeout serialize initialization/version writes; read transactions preserve snapshots. Basis: [Python sqlite3 transaction docs](https://docs.python.org/3.11/library/sqlite3.html), [SQLite transactions](https://www.sqlite.org/lang_transaction.html). Lock timeout may fail writes without silent overwrite/infinite waiting.
 
-result种类为transcript/summary/vad/words/speaker，payload为经公共Pydantic验证的JSON TEXT。save/read核验会议ID和原录音duration；AudioRecord还核验title、original_filename、原文件字节数及服务器推导audio_url。转写revision严格递增且不可覆盖，新转写与current pointer/status同事务保存；旧摘要保留历史但current清空、summary_status=stale。摘要revision按历史单调递增，必须绑定当前转写并验证来源；get_result指定revision可读历史，当前查询拒绝旧摘要。save_status也要求当前版本CAS；摘要失败状态保留转写。Repository不含自动模型处理、重试或模型任务编排；音频准备由第5步runner承担。
+Result types are transcript/summary/vad/words/speaker, with public-Pydantic-validated JSON TEXT payloads. Save/read check meeting IDs and original duration. AudioRecord additionally checks title, original_filename, original byte count and server-derived audio_url. Transcript revisions strictly increase without overwrite; new transcript/current pointer/status save together. Old summaries remain in history while current clears and summary_status=stale. Summary revisions increase monotonically across history, bind the current transcript and validate references. get_result(revision) reads history; current queries reject stale summaries. save_status also requires current-version CAS; summary failure preserves transcripts. Repository contains no automatic model processing/retry/orchestration; Step 5 runner handles audio preparation.
 
-文件系统和SQLite**不是同一事务**。每次写文件/发布/DB登记及reconcile共享同一SQLite写锁，恢复不会删除另一连接正在写入的文件。普通异常回滚DB并仅清理本次成功创建的临时/新文件；UUID碰撞不会删除既有文件。进程崩溃可能留下.part或已发布但未登记的.bin。启动和显式reconcile只在已核对root所有权且拿到DB写锁后，清理服务器命名空间中的未登记.part/UUID.bin；保留未知命名文件。已有登记文件丢失/损坏则拒绝启动/读取，不删除DB记录；需停止所有实例、恢复匹配文件/DB备份并核对哈希。硬件掉电持久性、网络文件系统和服务目录外部恶意并发修改不在首版保证内；没有宣称跨系统全原子。
+Files and SQLite are **not one transaction**. File writes/publication/DB registration/reconcile share a SQLite write lock so recovery never deletes another connection's active file. Ordinary exceptions roll back DB and clean only temporary/new files created by that attempt; UUID collisions never delete existing files. Crashes may leave .part or published unregistered .bin files. Startup/explicit reconcile require verified root ownership and the DB write lock, removing only unregistered .part/UUID.bin in the server namespace and retaining unknown filenames. Missing/damaged registered files reject startup/read without deleting DB records. Stop all instances, restore matching file/DB backups and check hashes. Hardware power-loss durability, network filesystems and external malicious concurrent directory modification are outside first-version guarantees; cross-system atomicity is not claimed.
 
-测试新增重启/真实字节哈希/无BLOB、迁移回滚/并发、版本CAS与历史、错误引用/坏JSON、分页tie、文件失败/碰撞/恢复、隔离和路径链接、lifespan及真实CLI启动失败脱敏。Windows无symlink权限时该实测跳过，Linux CI执行；既有18模型schema hash保持。所有DB和小文件测试使用临时位置；现有真实run.py烟测显式覆盖DB/storage路径，不写默认Dataset。
+Tests add restart/real-byte hashes/no BLOBs, migration rollback/concurrency, version CAS/history, invalid references/JSON, pagination ties, file failures/collisions/recovery, isolation/path links, lifespan and real CLI startup failure redaction. Real symlink tests skip without Windows permission but run in Linux CI; existing 18 model schema hashes remain. All DB/small files are temporary; existing real run.py smoke tests explicitly override DB/storage, never writing default Dataset.
 
-## 第4步：实际上传与查询HTTP
+## Step 4: real upload and query HTTP
 
-现在实现POST/GET `/api/v1/meetings`，以及GET `/{meeting_id}`、`/status`、`/transcript`、`/summary`、`/audio`。摘要retry与export见下文；第5步专用音频runner已实现，真实模型 pipeline/LLM 尚未接入普通 HTTP 生命周期。上传202表示原文件+会议记录同一SQL事务登记queued，随后异步准备音频。health.processing_ready=false，模型能力仍not_implemented。
+POST/GET `/api/v1/meetings` and GET `/{meeting_id}`, `/status`, `/transcript`, `/summary`, `/audio` are implemented. See below for summary retry/export. Step 5 audio runner is implemented; real model pipeline/LLM remain outside the ordinary HTTP lifecycle. Upload 202 means original file/meeting are registered queued in the same SQL transaction, followed by asynchronous preparation. health.processing_ready=false; model capabilities remain not_implemented.
 
 ```bash
 curl -F "file=@small-meeting.wav" -F "language=en" -F "title=Meeting demo" http://127.0.0.1:8000/api/v1/meetings
@@ -198,47 +207,47 @@ curl "http://127.0.0.1:8000/api/v1/meetings?offset=0&limit=20"
 curl http://127.0.0.1:8000/api/v1/meetings/RETURNED_ID/status
 ```
 
-multipart必须恰好一个带filename的file；只允许另有title/language，各最多一次。language缺省en且仅支持en；title缺省用原filename，显式空字符串/纯空白拒绝422。filename最多255字符、非空、不含控制字符；若未传title且filename超过200字符，返回422，C须提交一个合法显式title，不能静默截断。原filename只作为metadata存储。WAV/FLAC/MP3/M4A扩展名大小写无关预筛；声明MIME不证明真实格式，字节是否有效及通道/时长验证留给第5步。
+Multipart requires exactly one file with filename, plus only title/language, each at most once. language defaults to en and supports only en; title defaults to original filename, with explicit empty/whitespace rejected as 422. filename must be nonempty, at most 255 characters and contain no controls. Without title, filenames over 200 characters return 422; C must submit a valid explicit title without silent truncation. Original filenames are metadata only. Case-insensitive WAV/FLAC/MP3/M4A extensions are prefiltered; declared MIME does not prove format, with actual bytes/channels/duration validated by Step 5.
 
-接收期间实际file内容上限200MiB，超限413 upload_too_large，不信Content-Length，也支持无长度/chunked接收；普通multipart开销不计入文件限额。独立防护：累计非file overhead最多32KiB、每个文本字段4KiB、每part headers8KiB/16个、boundary1–70个ASCII字符、Content-Type头512字符；结构/重复/未知字段、空文件、头/文本/overhead超限、坏boundary/截断返回422 invalid_request，扩展名415 unsupported_audio。必须识别结束boundary；流断开时关闭所有临时spool，断连本身不能保证客户端收到响应。内部测试可通过私有factory参数注入更小cap，不提供HTTP或环境修改生产上限的入口。
+Actual received file content is capped at 200 MiB, returning 413 upload_too_large without trusting Content-Length and supporting chunked/no-length input. Ordinary multipart overhead is excluded from file size. Independent caps: 32 KiB cumulative nonfile overhead, 4 KiB per text field, 8 KiB/16 headers per part, 1–70 ASCII boundary characters and 512 Content-Type characters. Invalid structure/duplicates/unknown fields, empty files, header/text/overhead overflow and malformed/truncated boundaries return 422 invalid_request; unsupported extensions return 415 unsupported_audio. The closing boundary must be recognized. Disconnect closes all temporary spools but cannot guarantee clients receive a response. Internal tests inject smaller caps through private factory parameters; no HTTP/environment override changes production limits.
 
-有界parser按最多64KiB片段解析，在callback中先计实际文件bytes再spool，防止先落任意大文件再拒绝。默认内存spool最多1MiB，其余受file cap限制落临时磁盘；验证/解析失败、取消及完成都关闭spool。临时副本与最终存储可能同时存在，200MiB合法上传需要足够本地临时/存储空间。阻塞SQLite/fs/hash工作在threadpool，事件循环不执行200MiB拷贝。普通失败回滚meeting+file登记并只清本次文件/空目录；SQLite与文件系统崩溃边界仍采用第3步恢复，不宣称完全原子。
+The bounded parser reads at most 64 KiB fragments, counts actual file bytes in callbacks before spooling and never accepts arbitrarily large disk writes before rejection. Memory spool defaults to 1 MiB; remaining data uses temporary disk within file caps. Parsing/validation failure, cancellation and completion all close spools. Temporary/final copies may coexist, requiring sufficient temporary/storage space for legal 200 MiB uploads. Blocking SQLite/filesystem/hash work runs in threadpools, not 200 MiB event-loop copies. Ordinary failures roll back meeting/file registration and clean only current files/empty directories. SQLite/filesystem crashes retain Step 3 recovery without complete atomicity claims.
 
-查询仅接受声明参数。offset/limit是规范十进制整数（0或非零开头正整数，不接受符号/前导零/空格），offset最多SQLite有符号64位上限，limit1–100；重复和未知query422。详情/状态/结果/音频不接受任何query，历史revision参数422。path ID使用公共校验并拒绝设备名；不存在ID404 meeting_not_found，路由本身未注册仍foundation404 invalid_request。列表total/排序/每项processing由一次read snapshot与bulk joins返回，不混并发版本；详情通过MeetingDetail校验。
+Queries accept only declared parameters. offset/limit use canonical decimal integers (0 or positive integers without leading zeros; no signs/spaces), offset up to signed SQLite 64-bit maximum and limit 1–100. Duplicate/unknown queries return 422. Detail/status/result/audio accept no query parameters; historical revision returns 422. Path IDs use public checks and reject device names. Missing IDs return 404 meeting_not_found; unregistered routes still return base 404 invalid_request. One read snapshot/bulk joins produce list total/order/item processing without mixed concurrent versions; detail validates through MeetingDetail.
 
-未解码时详情和audio409 result_not_ready；status仍200 queued。没有当前转写时transcript409，若任务failed则422 processing_failed；summary未生成409、失败502 summary_failed、过期409 version_conflict。摘要失败仍可读转写；已有/静音结果来自内部保存DTO，HTTP不会自动生成或返回模拟结果。损坏DB/file500 internal_error且消息/日志脱敏，API不返回实际storage路径。
+Before decoding, detail/audio return 409 result_not_ready and status remains 200 queued. Without current transcript, transcript returns 409, or 422 processing_failed for failed tasks. Summary not generated returns 409, failure 502 summary_failed, stale 409 version_conflict. Summary failure leaves transcripts readable. Existing/silent results come from internally stored DTOs; HTTP never automatically creates/returns mocks. Damaged DB/files return 500 internal_error with redacted messages/logs and no storage paths.
 
-原录音audio只在已存validated AudioRecord后可读，返回original文件；MIME由实际AudioRecord.format决定（audio/wav、audio/flac、audio/mpeg、audio/mp4）。每次响应前核验归属、大小和SHA256，失败在发送头前返回500。无Range为200，单bytes=start-end/start-/-suffix为206，返回正确Content-Length、Accept-Ranges: bytes和Content-Range。end超过文件长度会截到最后一字节，suffix超过长度返回全文件206。多Range/多头、非法或不满足范围416公共JSON错误并附Content-Range: bytes */size；JSON长度/类型由JSONResponse决定，不透传旧encoding/framing。Range不重置音频时间轴。仅GET支持，HEAD405；FD在响应ASGI生命周期finally关闭，包含发送头之前、途中异常及取消。
+Original audio is readable only after validated AudioRecord storage, returning original bytes. MIME follows actual AudioRecord.format (audio/wav, audio/flac, audio/mpeg, audio/mp4). Before headers, each response checks ownership, size and SHA256, returning 500 on failure. No Range returns 200; single bytes=start-end/start-/-suffix returns 206 with correct Content-Length, Accept-Ranges: bytes and Content-Range. Oversized end clamps to the last byte; oversized suffix returns the whole file as 206. Multiple ranges/headers, invalid or unsatisfiable ranges return 416 public JSON with Content-Range: bytes */size. JSONResponse sets JSON type/length without old encoding/framing. Range never resets audio timing. GET only; HEAD returns 405. FDs close in ASGI lifecycle finally, including errors before headers, during transmission and cancellation.
 
-OpenAPI声明真实multipart请求、公开错误和音频Range/response headers；19个公共schema/config/模拟样例保持不变。测试覆盖真实multipart与ASGI receive早终止/关闭、正常失败rollback、多会议与版本状态、字节/MIME/Range、corruption、日志和真实run.py上传→status/list→停服→同DB重启可查询。所有测试用tmp小文件，不写默认Dataset或留下服务。
+OpenAPI declares actual multipart, public errors and audio Range/response headers; all 19 public schemas/configuration/mock examples remain unchanged. Tests cover real multipart/ASGI receive early termination/closure, success/failure rollback, multiple meetings/version states, bytes/MIME/Range, corruption, logs and actual run.py upload→status/list→shutdown→same-DB restart queries. Tests use tmp small files without default Dataset writes or leftover services.
 
-## 第5步：真实音频准备
+## Step 5: real audio preparation
 
-固定运行依赖为PyAV **18.1.0**、NumPy **2.3.4**；PyAV平台wheel自带FFmpeg库，不使用系统ffmpeg/ffprobe、不在启动时下载软件或模型。参见[PyAV v18.1.0安装说明](https://github.com/PyAV-Org/PyAV/blob/v18.1.0/docs/overview/installation.rst)。受支持平台为Windows/Linux，项目验证基线Python3.11；其他Python/架构必须有这些固定版本的wheel。进程身份查询不可用、库缺失或平台不支持时audio=not_ready，会议保留queued，不伪造成功；vad/asr/speaker/summary仍not_implemented、processing_ready=false。
+Pinned runtime dependencies are PyAV **18.1.0** and NumPy **2.3.4**. PyAV platform wheels bundle FFmpeg libraries, without system ffmpeg/ffprobe or startup software/model downloads. See [PyAV v18.1.0 installation](https://github.com/PyAV-Org/PyAV/blob/v18.1.0/docs/overview/installation.rst). Supported platforms are Windows/Linux with Python 3.11 as validation baseline; other Python/architectures require pinned-version wheels. Unavailable process identity/libraries or unsupported platforms yield audio=not_ready with queued meetings, never fabricated success. vad/asr/speaker/summary remain not_implemented and processing_ready=false.
 
-输入通过真实magic/结构预筛后使用限定demuxer、禁用外部协议，以本次已验证original文件句柄打开。仅支持单音频流、无视频/其他流，1/2通道、8–96kHz。WAV为RIFF/RIFX PCM u8/s16/s24/s32（不支持RF64或浮点WAV）；FLAC为FLAC；MP3为非free-format Layer III；M4A为自包含AAC。M4A外部dref、前置empty edit、多段edit、非1倍速edit或超过一输入采样点的非零presentation起点明确拒绝unsupported_audio，**不保证所有AAC编辑容器兼容**。HLS/concat/URL/伪wav playlist在打开解码器前拒绝。扩展名/MIME只用于上传预筛，AudioRecord.format采用实际探测格式。
+Inputs pass real magic/structure checks, use restricted demuxers with external protocols disabled and open the verified original file handle. Support is limited to one audio stream without video/other streams, 1/2 channels and 8–96 kHz. WAV supports RIFF/RIFX PCM u8/s16/s24/s32 (not RF64/floating WAV); FLAC is FLAC; MP3 is non-free-format Layer III; M4A is self-contained AAC. M4A external dref, leading empty edits, multiple edits, non-1x edits or nonzero presentation starts exceeding one input sample return unsupported_audio. **Not all edited AAC containers are guaranteed compatible**. HLS/concat/URLs/fake-WAV playlists are rejected before decoding. Extensions/MIME only prefilter uploads; AudioRecord.format uses actual detection.
 
-完整解码校验帧/包是否损坏、真实流参数和总时长，不仅信container duration。WAV/FLAC可用样本计数须与解码一致；未知FLAC时长使用实际全帧计数。MP3正常codec priming映射到播放时间0；AAC尾部padding仅在解码包末端与声明presentation样本数一致、尾差不超过1024原采样点时裁掉；不能仅凭短duration头截断坏媒体。有效PTS内部间隙保留等长零样本，不能直接拼帧；超过一采样点的重叠或不支持时间编辑拒绝。3600秒上限按整个原presentation时间轴执行，包含间隙，不裁前导/内部静音。
+Full decoding checks damaged frames/packets, actual stream parameters and total duration rather than trusting container duration. Available WAV/FLAC sample counts must match decoded counts; unknown FLAC duration uses all actual frames. Normal MP3 priming maps to playback time 0. AAC tail padding is trimmed only when decoded packet ends match declared presentation counts and the tail difference is at most 1024 source samples; short duration headers alone cannot truncate bad media. Valid internal PTS gaps preserve equivalent zeros rather than concatenating frames. Overlaps exceeding one sample/unsupported edits are rejected. The 3600-second limit covers the full original presentation timeline including gaps, without trimming leading/internal silence.
 
-输出固定16kHz、mono、PCM16 WAV。stereo先转换为浮点后两通道算术平均，再重采样；不增益、不去噪、不静音裁剪。原duration=原时间轴采样点/原采样率。目标样本数按floor(n*16000/sr+0.5)、最少1点；重采样滤波尾部零扩展仅用于获取边界样本，不延长原时间轴。内部`PreparedAudio`交叉验证计数/时长，`ClipMap`只加裁剪offset；量化末端允许最多1个标准采样点并钳制到原duration，绝不全轴缩放。读取`app.state.audio_runner.normalized(id)`返回内部file metadata与PreparedAudio，重新校验原AudioRecord、processed归属、hash及真实WAV头/计数；可写路径不会进入公共HTTP DTO。
+Output is fixed 16 kHz mono PCM16 WAV. Stereo converts to float, averages channels arithmetically, then resamples without gain, denoising or silence trimming. Original duration=original timeline samples/source rate. Target count is floor(n*16000/sr+0.5), at least one. Resampling filter tail zero-extension only obtains boundary samples without extending original time. Internal `PreparedAudio` cross-checks counts/duration; `ClipMap` adds crop offsets only. Quantized endpoints allow at most one standard sample and clamp to original duration, never scaling the whole axis. `app.state.audio_runner.normalized(id)` returns internal file metadata/PreparedAudio, rechecking original AudioRecord, processed ownership, hashes and real WAV headers/counts. Writable paths never enter public HTTP DTOs.
 
-POST202后专用runner将状态推进processing/audio；成功原子登记AudioRecord、processed文件、normalized pointer与queued/vad状态，等待后续VAD。audio_url仍读取不可变original字节，is_demo=false。失败保存failed/audio与unsupported_audio、duration_exceeded或audio_decode_failed；statusGET仍200，202不回溯修改。无假转写/摘要，无失败自动retry；后续完整编排另行实现。
+After POST 202 the dedicated runner advances to processing/audio. Success atomically registers AudioRecord, processed file, normalized pointer and queued/vad, awaiting later VAD. audio_url still reads immutable original bytes, is_demo=false. Failures save failed/audio with unsupported_audio, duration_exceeded or audio_decode_failed; status GET remains 200 without retroactively changing 202. No fabricated transcript/summary or automatic failure retry; full later orchestration is separate.
 
-SQLite schema v2有序迁移新增audio_jobs/normalized_audio，保留v1会议、文件与结果历史。每个DB同时最多1个audio attempt；短事务领取/发布，完整解码不持有DB写锁。token、PID及进程创建stamp共同标识所有权，过期lease不能抢占仍活跃的owner；Linux zombie视为死，重启恢复死owner。发布还校验token/阶段/旧结果，避免覆盖后来阶段。只为已有original DB登记且符合upload/audio排队状态的会议领取；内部raw会议等待文件登记，已登记但实际文件缺失/损坏则失败。推荐上面的原子create_uploaded，不将原filename拼接文件路径。
+Ordered SQLite schema v2 migration adds audio_jobs/normalized_audio while retaining v1 meeting/file/result history. At most one audio attempt per DB uses short claim/publication transactions; full decoding holds no DB write lock. Token/PID/process creation stamps identify ownership; expired leases cannot preempt live owners. Linux zombies count as dead; restart recovers dead owners. Publication additionally checks token/stage/old results to prevent later-stage overwrite. Only meetings with original DB registration and eligible upload/audio queue states are claimed. Internal raw meetings await file registration; registered but missing/damaged files fail. Prefer atomic create_uploaded above, never constructing paths from original filenames.
 
-子进程限时120秒、内存512MiB，输出上限115200044字节（最大PCM16数据+44字节WAV头）；Linux另限CPU125秒并设置父进程死亡终止，WindowsJob覆盖venv启动器与真实Python两进程并随owner关闭终止。输入仍限200MiB；限制实际解码/输出，原文件、工作副本和最终输出需要足够本地磁盘。工作目录`.audio_work/{attempt_token}/normalized.wav`属于本次attempt，失败仅清本次产物。停止取消子进程并等待关闭句柄，尚未完成attempt回queued/audio；重启恢复旧queued，已有prepared不重复发布。启动恢复在SQLite写锁下保留活owner工作目录，仅清已确认无owner的标准临时内容，未知内容保留人工核查。文件发布/SQLite不宣称跨系统全原子，仍遵循第3步恢复边界。
+Children are limited to 120 seconds, 512 MiB memory and 115200044 output bytes (maximum PCM16 data +44-byte WAV header). Linux additionally limits CPU to 125 seconds and terminates on parent death. WindowsJob covers both venv launcher/real Python and terminates on owner closure. Input remains capped at 200 MiB; actual decoding/output are bounded and original/work/final copies require enough local disk. Work path `.audio_work/{attempt_token}/normalized.wav` belongs to that attempt; failures clean only its artifacts. Shutdown cancels children and waits for closed handles, returning unfinished attempts to queued/audio. Restart recovers old queues without republishing prepared audio. Startup recovery holds SQLite's write lock, preserves live-owner work directories and cleans only standard temporary content confirmed ownerless, retaining unknown content for review. File/SQLite publication retains Step 3 recovery without cross-system atomicity claims.
 
-测试现场生成小型WAV/FLAC/MP3/M4A，不下载媒体。真实4格式mono/stereo/前导静音、脉冲位置、AAC padding、采样率与平均降混、截断/流限制、子进程失败、独立DB连接领取、迁移rollback及默认run.py跨cwd上传/重启复用normalized均离线验证；Linux CI不能因缺codec跳过这些测试。19个公共schema/config/样例保持原样。
+Tests generate small WAV/FLAC/MP3/M4A without downloads. Offline checks cover four real formats with mono/stereo/leading silence, pulse positions, AAC padding, sample rates/mean downmix, truncation/stream limits, child failures, independent DB claims, migration rollback and default cross-cwd run.py upload/restart normalized reuse. Linux CI cannot skip for missing codecs. All 19 public schemas/configuration/examples remain unchanged.
 
-## 第7步：内部编排与显式模拟
+## Step 7: internal orchestration and explicit mocks
 
-[完整对接与运行说明](meettrace_backend/pipeline/README.md)提供六阶段严格服务契约、原秒时间轴、内部全套版本/checkpoint、短事务owner/CAS fencing、完整转写bundle发布与摘要单独重试。明确模拟CLI默认使用独立Dataset/demo DB/storage和新建合成音频，先登记demo provenance再真实解码；is_demo=true且mock-*版本/文本。正常HTTP上传保持is_demo=false、queued/vad；无模型lifespan runner，health.processing_ready=false。19公共schema/config/样例不变；当时HTTP summary/retry/export未增加，摘要retry见下节。上文第3–6步段落为历史实现边界，当前内部pipeline能力以第7步说明为准。
+The [complete integration and execution guide](meettrace_backend/pipeline/README.md) defines six strict stage contracts, original-seconds timing, complete internal versions/checkpoints, short-transaction owner/CAS fencing, complete transcript bundle publication and summary-only retry. Explicit mock CLI defaults to isolated Dataset/demo DB/storage with new synthetic audio, registers demo provenance before real decoding and uses is_demo=true/mock-* versions/text. Normal HTTP uploads remain is_demo=false/queued/vad without model lifespan runners, health.processing_ready=false. All 19 public schemas/configuration/examples remain unchanged. HTTP summary/retry/export had not yet been added at this step; retry follows below. Steps 3–6 above retain historical boundaries; Step 7 describes current internal pipeline capability.
 
-## HTTP 摘要重试
+## HTTP summary retry
 
-`POST /api/v1/meetings/{meeting_id}/summary/retry` 由 `summary_retry.SummaryRetries` 处理：请求内通过 `Pipeline.claim_summary` 同步校验并取得任务，`Pipeline.finish_summary` 在非 daemon 后台线程运行；CLI 的 `retry_summary` 仍是两者的同步组合，行为不变。lifespan 关停时先协作取消并等待摘要线程，再关闭音频 runner 和数据库。错误码与请求限制见[接口契约](../../Miscellaneous/API_CONTRACT.md)末节。
+`POST /api/v1/meetings/{meeting_id}/summary/retry` uses `summary_retry.SummaryRetries`: `Pipeline.claim_summary` validates/claims synchronously in the request; `Pipeline.finish_summary` runs in a non-daemon background thread. CLI `retry_summary` remains their synchronous composition. Lifespan shutdown cooperatively cancels/waits for summary threads before closing audio runner/DB. See the final section of the [API contract](../../Miscellaneous/API_CONTRACT.md) for errors/limits.
 
-普通启动没有摘要服务，重试返回 409 result_not_ready。用模拟摘要在本地联调时显式开启，DB/storage 必须是独立的非默认路径：
+Ordinary startup has no summary service and returns 409 result_not_ready. Explicitly enable mock summary integration locally with separate nondefault DB/storage:
 
 ```powershell
 $env:MEETTRACE_DATABASE_PATH='Dataset/demo/meettrace.sqlite3'
@@ -246,8 +255,8 @@ $env:MEETTRACE_STORAGE_PATH='Dataset/demo/meetings'
 python SystemCode/backend/run.py --port 8000 --demo-services
 ```
 
-`create_app(summary_services=...)` 是接入真实摘要服务的位置；模拟 Services 只处理带 demo provenance 的会议。
+`create_app(summary_services=...)` is the real-summary injection point; mock Services handle only demo-provenance meetings.
 
-## HTTP 导出
+## HTTP export
 
-`GET /api/v1/meetings/{meeting_id}/export` 校验所请求的是当前转写（及当前已完成摘要）并返回 `ExportResult`；`download_url` 指向 `/exports/{export_id}`。转换器在 `meettrace_backend/exports/`（C 负责的导出内容，A 的路由只做参数与错误映射）：`select_export` 选择版本，`load_export` 从结果历史读取指定版本、`validate_export` 配对检查后渲染 JSON `ExportDocument` 或 UTF-8 文本。新导出链接以 `readable-v1-` 标记内容布局版本，再包含格式及结果版本；TXT/JSON 只含说话人发言和完整选定摘要，不含时间、ID、来源、模型或版本元数据，demo 仍明确注明 MOCK DATA。旧无前缀链接继续使用原始渲染以保留历史字节。在线结果和内部 ExportDocument 校验保持完整，19 个公共 schema/config/样例不变；新内容结构仅由下载路由的内部 OpenAPI 描述。历史只增不改，链接不可变且不需要导出文件或迁移。完整参数、错误与文本内容见[接口契约](../../Miscellaneous/API_CONTRACT.md)末节。
+`GET /api/v1/meetings/{meeting_id}/export` validates current transcript (and current completed summary) and returns `ExportResult`; `download_url` targets `/exports/{export_id}`. Converters live in `meettrace_backend/exports/` (C owns export content; A's routes map parameters/errors only): `select_export` selects versions, `load_export` reads historical versions and `validate_export` checks pairing before rendering JSON `ExportDocument` or UTF-8 text. New links identify content layout through `readable-v1-`, followed by format/result versions. TXT/JSON contain speaker speech and the complete selected summary without times, IDs, sources, models or version metadata; demos still clearly state MOCK DATA. Old unprefixed links retain original rendering/historical bytes. Online results/internal ExportDocument validation remain complete, all 19 public schemas/configuration/examples unchanged; only the download route's internal OpenAPI describes new content. History is append-only, links immutable, and no export files/migration are needed. See the final [API contract](../../Miscellaneous/API_CONTRACT.md) section for complete parameters, errors and text content.

@@ -1,38 +1,38 @@
-# 给 GPU 组员：MeetTrace VAD 的 RTX 5090 训练计划
+# GPU teammate: MeetTrace VAD RTX 5090 training plan
 
-日期：2026-10-25。负责人 C；GPU 组员负责运行和回传，A/B 负责后续真实流程联调。本文件是待执行计划，不是已完成的 GPU 实验报告。
+Date: 2026-10-25. C owns this work; the GPU teammate runs experiments and returns materials, while A/B handle later real-workflow integration. This is a pending plan, not a completed GPU experiment report.
 
-## 目标与优先级
+## Goals and priorities
 
-利用 GPU 做多随机种子、适度扩容和数据增强对照，检查当前提升是否稳定。当前网络很小，原 CPU 首轮训练只需几十秒；5090 不一定让小模型更快，价值主要在增加对照实验，不能靠扩大网络弥补数据不足。
+Use the GPU for multiple seeds, moderate capacity increases and augmentation comparisons to check whether current improvements are stable. The current network is tiny; initial CPU training took only tens of seconds. A 5090 may not accelerate such small models; its main value is more controlled experiments, and a larger network cannot compensate for insufficient data.
 
-已有单seed dev结果：Tiny CNN 9,025参数，F1 89.95%；TCN 12,769参数，F1 94.54%；CNN+GRU 8,449参数，F1 93.66%。这些是开发集选择后的结果，不能当独立测试成绩。优先继续 TCN；CRNN 纯数字静音仍有误检，先作对照。
+Existing single-seed dev results: Tiny CNN, 9,025 parameters, F1 89.95%; TCN, 12,769 parameters, F1 94.54%; CNN+GRU, 8,449 parameters, F1 93.66%. These follow development-set selection and are not independent test scores. Prioritize TCN; CRNN still falsely detects digitally silent input, so retain it initially as a comparison.
 
-## 1. 开始前从 C 获取什么
+## 1. Materials to obtain from C before starting
 
-更新：TCN/CRNN 最佳权重与可训练网络定义已获授权随 Git 提供，见 [候选模型使用说明](../SystemCode/models/vad/candidates/README.md)。组员可直接加载做推理或继续训练，不必另等原 `.pt` 文件。完整训练驱动、数据和逐轮记录仍不在 Git 中；复现原训练时需以下本地研究材料，保持同样的仓库相对路径：
+Update: best TCN/CRNN weights and trainable network definitions are authorized for Git delivery; see [candidate model instructions](../SystemCode/models/vad/candidates/README.md). Teammates can load them for inference or continued training without waiting for original `.pt` files. Complete training drivers, data and per-run records remain outside Git. Reproducing original training requires these local research materials at the same repository-relative paths:
 
-- `SystemCode/experiments/vad/train_local_v2.py`：固定特征、数据读取、训练与评分逻辑。
-- `SystemCode/experiments/vad/compare_context.py`：TCN/CRNN 结构与CPU实验入口。
-- `SystemCode/experiments/vad/report_context.py`：检查点复核与报告逻辑。
-- `Dataset/local-research/vad/context-tcn/`、`context-crnn/`、`neural-v2/` 的 config/result/检查点，作为基准；可不传其它中间检查点。
-- A 已冻结的共享数据清单、train/dev标准音频和reference，按 `SystemCode/data/README.md` 校验。不要只拷贝音频而遗漏索引/来源哈希。
+- `SystemCode/experiments/vad/train_local_v2.py`: fixed features, data loading, training and scoring logic.
+- `SystemCode/experiments/vad/compare_context.py`: TCN/CRNN architectures and CPU experiment entry point.
+- `SystemCode/experiments/vad/report_context.py`: checkpoint review and reporting logic.
+- Config/results/checkpoints in `Dataset/local-research/vad/context-tcn/`, `context-crnn/` and `neural-v2/` as baselines; other intermediate checkpoints need not be transferred.
+- A's frozen shared data manifests, standard train/dev audio and references, verified according to `SystemCode/data/README.md`. Do not copy audio without indices/source hashes.
 
-C 共享时为文件生成 SHA256 清单；GPU 组员接收后逐项复核并记录仓库提交。当前脚本明确使用 CPU，**不能仅安装 CUDA 后直接声称 GPU 训练**。第3节的适配是开跑前的必要工作，可由 GPU 组员或其 coding agent 完成。
+C generates a SHA256 manifest when sharing. The GPU teammate checks every item on receipt and records the repository commit. Current scripts explicitly use CPU; **installing CUDA alone does not establish GPU training**. Section 3 adaptation is required before running, and may be implemented by the GPU teammate or their coding agent.
 
-## 2. 独立 GPU 环境
+## 2. Independent GPU environment
 
-建议 Linux x86_64；Windows 可用，须单独记录版本。采用 Python3.11 独立虚拟环境，不覆盖项目后端环境。
+Linux x86_64 is recommended; Windows is usable with separately recorded versions. Use a separate Python 3.11 virtual environment without overwriting the project backend environment.
 
-RTX5090 属于 Blackwell；使用支持其架构的 CUDA 构建，避免旧 cu121/cu126 构建。官方提供 PyTorch2.10.0 的 cu128 wheel，可与 C 当前 PyTorch主版本保持一致。依据：[PyTorch官方安装历史](https://pytorch.org/get-started/previous-versions/)、[PyTorch官方论坛的5090支持说明](https://discuss.pytorch.org/t/pytorch-support-for-nvidia-rtx-5090/221612)。驱动须兼容该运行时，安装前检查 NVIDIA 官方驱动说明；不能仅以 `nvidia-smi` 的 CUDA 显示值判断 PyTorch 可用。
+RTX 5090 is Blackwell; use a CUDA build supporting its architecture, avoiding old cu121/cu126 builds. Official PyTorch 2.10.0 cu128 wheels align with C's current PyTorch major version. References: [official PyTorch installation history](https://pytorch.org/get-started/previous-versions/), [official PyTorch forum 5090 support discussion](https://discuss.pytorch.org/t/pytorch-support-for-nvidia-rtx-5090/221612). The driver must support that runtime; check official NVIDIA driver documentation before installation. The CUDA value shown by `nvidia-smi` alone does not establish PyTorch usability.
 
-以下命令从仓库根执行：
+Run from the repository root:
 
 ```bash
 python -m venv .venv-vad-gpu
 ```
 
-Linux：`source .venv-vad-gpu/bin/activate`；Windows PowerShell：`.\.venv-vad-gpu\Scripts\Activate.ps1`。
+Linux: `source .venv-vad-gpu/bin/activate`; Windows PowerShell: `.\.venv-vad-gpu\Scripts\Activate.ps1`.
 
 ```bash
 python -m pip install -r SystemCode/backend/requirements-ci.txt
@@ -41,7 +41,7 @@ python -m pip check
 nvidia-smi
 ```
 
-本实验不需要 torchvision/torchaudio。把下列代码保存到本地研究目录并运行，先验证实际 GPU 反向传播，而不只检查 is_available：
+This experiment does not require torchvision/torchaudio. Save the following in the local research directory and run it to verify actual GPU backpropagation, beyond is_available:
 
 ```python
 import torch
@@ -57,69 +57,69 @@ assert all(torch.isfinite(p.grad).all() for p in m.parameters())
 print('GPU convolution forward/backward passed')
 ```
 
-失败先排查驱动、wheel及虚拟环境，不静默回退 CPU。成功后保存 `pip freeze`、操作系统、GPU型号、驱动、CUDA/cuDNN与PyTorch版本。
+On failure, inspect driver, wheel and virtual environment first; do not silently fall back to CPU. On success, save `pip freeze`, OS, GPU model, driver, CUDA/cuDNN and PyTorch versions.
 
-## 3. GPU 训练入口的必要适配
+## 3. Required GPU training entry adaptation
 
-另建 ignored `SystemCode/experiments/vad/train_gpu.py`，复用现有特征/标签/评分，不修改生产运行器。实现并校验这些参数：model、seed、epochs、device、batch-size、width、dilations、augmentation、output。当前该文件尚未实现，以下是实现要求，不是可立即执行的现有命令。
+Create ignored `SystemCode/experiments/vad/train_gpu.py`, reusing existing features/labels/scoring without modifying production runners. Implement/validate model, seed, epochs, device, batch-size, width, dilations, augmentation and output parameters. This file is not implemented yet; these are implementation requirements, not immediately runnable commands.
 
-1. 模型、输入、标签、mask和BCE的pos_weight全部放在相同device；评估回传 NumPy 前使用 `detach().cpu()`。随机种子覆盖 Python/NumPy/Torch/CUDA。
-2. FP32作为第一阶段基准；固定TF32设置、关闭cuDNN benchmark。启用确定性模式，必要时启动前设置 `CUBLAS_WORKSPACE_CONFIG=:4096:8`；不支持的操作应明确记录，不悄悄忽略确定性错误。跨CPU/GPU不要求逐位一致。
-3. TCN 根据 dilation 计算 halo（3点卷积时为 dilation之和），训练与验证不混淆真实帧/padding；CRNN 每512帧重置状态，与原实验一致。
-4. 每个run写入独立目录，拒绝覆盖旧实验；保存完整配置、数据manifest哈希、脚本哈希、环境、每epoch损失和全部阈值指标。
-5. checkpoint 保存CPU state_dict、train-only mean/std、模型结构、seed、阈值、最佳epoch和哈希，便于 C 在CPU复核；若支持中断续训，再保存优化器与随机状态。
-6. 计时前后 `torch.cuda.synchronize()`；报告特征准备、训练、验证、推理分别耗时，记录峰值 allocated/reserved显存。首轮num_workers=0，避免Windows多进程差异；后续吞吐优化单独记录。
-7. BF16仅作可选速度实验，确认支持后使用autocast；不把精度模式变化混入结构对照。暂不使用FP8、torch.compile或多GPU。
+1. Put model, inputs, labels, masks and BCE pos_weight on the same device; use `detach().cpu()` before evaluation conversion to NumPy. Seed Python/NumPy/Torch/CUDA.
+2. Use FP32 as the first-stage baseline; fix TF32 settings and disable cuDNN benchmark. Enable deterministic mode, setting `CUBLAS_WORKSPACE_CONFIG=:4096:8` before startup if needed. Explicitly record unsupported operations without silently ignoring determinism errors. CPU/GPU bitwise equality is not required.
+3. Compute TCN halo from dilations (sum of dilations for three-tap convolutions); distinguish real frames/padding during training/validation. Reset CRNN state every 512 frames, matching original experiments.
+4. Give each run a separate directory, refusing to overwrite old experiments. Save complete configuration, data manifest hashes, script hashes, environment, per-epoch loss and all threshold metrics.
+5. Save CPU state_dict, train-only mean/std, architecture, seed, threshold, best epoch and hashes in checkpoints so C can review on CPU. If resuming is supported, also save optimizer/random states.
+6. Call `torch.cuda.synchronize()` around timing; report feature preparation, training, validation and inference durations separately and peak allocated/reserved GPU memory. Start with num_workers=0 to avoid Windows multiprocessing differences; record later throughput optimization separately.
+7. BF16 is an optional speed experiment only, using autocast after confirming support; do not mix precision changes into architecture comparisons. Do not use FP8, torch.compile or multiple GPUs yet.
 
-先用小批次检查输出形状、loss/梯度有限和padding mask，再加载旧TCN checkpoint，核对CPU/GPU预测的最大误差及阈值翻转帧数；差异须解释，不能直接套用旧结果。
+First check output shapes, finite loss/gradients and padding masks with a small batch. Then load the old TCN checkpoint and compare maximum CPU/GPU prediction error and count threshold-flipped frames. Explain differences rather than directly reusing old results.
 
-## 4. 固定数据与实验矩阵
+## 4. Fixed data and experiment matrix
 
-train：ES2002/ES2005各a–d；dev：ES2011a–d。test ES2004继续封存，禁止查看或参与阈值/结构选择。不能随机拆帧造成同场会议泄漏。
+Train: ES2002/ES2005 a–d; dev: ES2011a–d. Keep test ES2004 sealed; do not inspect it or use it for threshold/architecture selection. Do not randomly split frames and leak the same meeting across splits.
 
-共同保持40维log-Mel、20ms非重叠帧、仅train标准化、512帧训练块、batch32、Adam lr0.001、原加权BCE、原阈值网格。参考标签来自lexical transcriber segment并集，含段内停顿，不能宣称精确音素边界。
+All runs retain 40-dimensional log-Mel, non-overlapping 20 ms frames, train-only normalization, 512-frame training blocks, batch32, Adam lr0.001, original weighted BCE and threshold grid. Reference labels are the union of lexical transcriber segments, including internal pauses; do not claim precise phoneme boundaries.
 
-| 阶段 | 实验 | 数量与预算 | 要回答的问题 |
+| Stage | Experiment | Count/budget | Question |
 | --- | --- | --- | --- |
-| G0 环境与复现 | 原Tiny CNN、TCN24、CRNN24 | 各1次，seed20261024，6 epochs，FP32 | GPU版本能否复现既有趋势；不能要求精确同分 |
-| G1 稳定性，最高优先 | 同上3种网络 | seeds20261024/25/26，各6 epochs；复用G0共9次 | TCN的提升是否跨seed稳定 |
-| G2 容量消融 | TCN48和TCN96；固定dilations1/2/4/8/16 | 各3seed，每次6 epochs，共6次 | 增加通道是否改善；是否只是过拟合 |
-| G3 训练长度与增强 | G1/G2按均值选出的结构：无增强 vs 增强 | 两组各3seed，各最多30 epochs，共6次 | 长训练、增强分别是否有收益 |
-| G4 可选上下文消融 | 当前优选宽度，dilations1/2/4/8/16/32，与原长度对照 | 两组各3seed，6 epochs，共6次 | 增大上下文是否提升；必须同预算重跑对照 |
+| G0 Environment/reproduction | Original Tiny CNN, TCN24, CRNN24 | Once each, seed20261024, 6 epochs, FP32 | Can GPU implementation reproduce existing trends, without demanding identical scores? |
+| G1 Stability, highest priority | Same three networks | seeds20261024/25/26, 6 epochs each; reuse G0 for 9 total runs | Is TCN improvement stable across seeds? |
+| G2 Capacity ablation | TCN48 and TCN96; fixed dilations1/2/4/8/16 | 3 seeds each, 6 epochs/run, 6 runs total | Do more channels help or simply overfit? |
+| G3 Training length/augmentation | Architecture selected by mean from G1/G2: no augmentation vs augmentation | 3 seeds/group, at most 30 epochs/run, 6 runs total | Do longer training and augmentation each help? |
+| G4 Optional context ablation | Current preferred width, dilations1/2/4/8/16/32 versus original context | 3 seeds/group, 6 epochs, 6 runs total | Does longer context help? Rerun the control with equal budget |
 
-G3 两组使用相同早停策略：最少6 epochs，之后dev最优F1连续5轮无提升停止，最多30；保留最佳checkpoint。G0–G2固定6轮，不提前停。G4只有时间充足且G1完成才运行，不增加Transformer大范围搜索。
+Both G3 groups use the same early stopping: at least six epochs, then stop after five consecutive epochs without improved best dev F1, at most 30; retain the best checkpoint. G0–G2 always run six epochs without early stopping. Run G4 only after G1 completes and time permits; do not add broad Transformer searches.
 
-G3增强作为一组预先固定的候选：训练波形以0.5概率加均匀[-6,+6]dB增益、独立0.5概率加15–30dB SNR的合成白噪声；用训练块功率标定噪声、全零块不按零功率计算SNR，明确跳过噪声并记录。波形保持float，记录越过[-1,1]的比例，不隐式剪裁；重新计算相同log-Mel，仍用原train-only统计量。验证完全不增强。不得从dev/test截取噪声。该增强不是远场真实噪声的充分模拟；若有效，再单独拆开增益/噪声做消融。
+G3 augmentation is a single predefined candidate: apply uniformly sampled [-6,+6] dB waveform gain with probability 0.5, and independently add synthetic white noise at 15–30 dB SNR with probability 0.5. Calibrate noise from training-block power; skip noise explicitly and record all-zero blocks instead of computing SNR from zero power. Keep waveforms float, record the fraction outside [-1,1], and do not clip implicitly. Recompute the same log-Mel features using original train-only statistics. Never augment validation or extract noise from dev/test. This is not a sufficient simulation of real distant noise; if effective, separately ablate gain/noise afterward.
 
-## 5. 如何选择与停止
+## 5. Selection and stopping
 
-单run：按dev micro F1、Recall、较低阈值排序，相同则较早epoch。模型组：报告3seed均值、样本标准差、每seed和每场结果，不只挑最好seed。先按均值F1排序；差距小于0.3个百分点视作工程上近似，优先召回更高且CPU推理更轻的候选。这是预设决策规则，不是显著性检验。
+Within a run, rank by dev micro F1, Recall, lower threshold, then earlier epoch. Across model groups, report three-seed mean, sample standard deviation, every seed and every meeting, rather than choosing only the best seed. Rank by mean F1 first; differences below 0.3 percentage points are engineering ties, favoring higher recall and lighter CPU inference. This is a predefined decision rule, not a significance test.
 
-保存Precision/Recall/F1、TP/FP/FN/TN、每场指标、参数量、CPU推理耗时、GPU峰值显存及失败记录。另在dev参考语音区间按时长分组（≤0.5秒、0.5–1秒、>1秒）报告语音帧召回和样本数；此处的“短段”不等于已人工验证的短回复。
+Save Precision/Recall/F1, TP/FP/FN/TN, per-meeting metrics, parameter count, CPU inference duration, peak GPU memory and failures. Also report speech-frame recall/sample count by dev reference interval duration (≤0.5 seconds, 0.5–1 second, >1 second); these “short segments” are not manually verified short responses.
 
-纯数字静音（10秒及跨块长度）、尾帧、长静音后语音、分块边界都需回归；任何语音区间不得越界或重置时间。增强后F1升但短段召回下降必须报告。测试集仅在团队冻结模型/阈值后统一评估一次；不能看test后回头调参。
+Regress digitally silent input (10 seconds and cross-block lengths), tail frames, speech after long silence and chunk boundaries. Speech intervals must never exceed bounds or reset time. Report augmentation that improves F1 but reduces short-segment recall. Evaluate test once only after the team freezes models/thresholds; do not tune after viewing test results.
 
-## 6. GPU时间和显存安排
+## 6. GPU time and memory schedule
 
-第一轮仅预约30分钟完成环境检查和G0实测；安装/传数据可能额外耗时，不保证30分钟内完成。先用batch32测峰值，不凭32GB标称显存推断能跑任意配置。OOM保留失败日志，成组调整batch并标记为新设置，不能只给某个模型换batch仍称严格对照。
+Initially reserve only 30 minutes for environment checks and measured G0 runs; installation/data transfer may take extra time, with no guarantee of finishing within 30 minutes. Measure peak memory with batch32 first; nominal 32 GB VRAM does not imply any configuration will fit. Retain OOM failure logs. Adjust batches consistently across groups and label new settings; changing one model's batch alone is not a strict comparison.
 
-初始建议总计算预算2小时（不含下载/安装）：先完成G1，再G2/G3，G4可省略。按G0实际的每epoch和dev评分时间估计后续预算：所有run预计epoch数×实测每epoch耗时，加特征准备/验证/保存开销；给30%余量。这是排期上限，不是已测5090耗时。GPU利用率低时先检查CPU特征和数据加载，别为占满显卡盲目扩大模型。
+Initial suggested compute budget: two hours excluding downloads/installation. Complete G1 first, then G2/G3; G4 is optional. Estimate later budgets from measured G0 epoch/dev scoring time: expected epochs across all runs × measured per-epoch time, plus feature preparation/validation/saving, with 30% contingency. This is a scheduling cap, not measured 5090 runtime. With low GPU utilization, check CPU features/data loading before blindly expanding models to fill the GPU.
 
-## 7. 请回传给 C 的材料
+## 7. Materials to return to C
 
-每个run放 `Dataset/local-research/vad/gpu-5090/<run_id>/`：
+Store every run in `Dataset/local-research/vad/gpu-5090/<run_id>/`:
 
 ```text
-config.json             # 所有设置、split、manifest/脚本哈希
-metrics.jsonl           # 每epoch训练损失与完整dev阈值评估
-result.json             # 最佳epoch/阈值、累计与逐会议计数
-best.pt                 # CPU可加载的权重和标准化统计
-verification.json       # 静音、边界、CPU/GPU差异、短段召回
-runtime.json            # 环境、GPU/CPU耗时和峰值显存
-stdout.log              # 包含失败原因，不删失败run
-SHA256SUMS              # 交付文件的校验清单
+config.json             # All settings, splits, manifest/script hashes
+metrics.jsonl           # Per-epoch training loss and complete dev threshold evaluation
+result.json             # Best epoch/threshold, aggregate/per-meeting counts
+best.pt                 # CPU-loadable weights and normalization statistics
+verification.json       # Silence, boundaries, CPU/GPU differences, short-segment recall
+runtime.json            # Environment, GPU/CPU durations and peak GPU memory
+stdout.log              # Failure reasons; retain failed runs
+SHA256SUMS              # Delivery file checksums
 ```
 
-再附 `comparison.csv`（每run一行）与 `README.md`（实际命令、复现步骤、未完成项、结论）。目录中不要放密钥或原始录音副本。实验包通过团队约定的文件渠道交付，不把权重和逐轮实验推到GitHub；本计划可以进入仓库协作资料。
+Also include `comparison.csv` (one row/run) and `README.md` (actual commands, reproduction steps, unfinished items and conclusions). Exclude secrets and raw-audio copies. Deliver experiment packages through the team's agreed file channel; do not push weights/per-run experiments to GitHub. This plan may be included in repository collaboration materials.
 
-C 收到后重新加载权重并重算dev，验证CPU部署成本，再实现候选运行器与版本锁；A/B做真实ASR/说话人联调。不要覆盖现有 `runtime.npz` 或修改 `model.lock.json`。本次仅交付训练计划，尚未访问组员机器、传输数据或运行任何5090任务。
+After receipt, C reloads weights and recomputes dev results, verifies CPU deployment cost, then implements candidate runners and version locks. A/B integrate real ASR/speakers. Do not overwrite existing `runtime.npz` or modify `model.lock.json`. This delivery is only a training plan; no teammate machine was accessed, data transferred or 5090 task run.

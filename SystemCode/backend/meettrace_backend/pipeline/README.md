@@ -1,22 +1,22 @@
-# 第7步：内部编排与显式模拟对接
+# Step 7: internal orchestration and explicit mock integration
 
-## 2026-10-28 当前生命周期补充
+## Current lifecycle update, 2026-10-28
 
-显式 HTTP 模型模式已将此编排接入持久模型队列和可终止子进程。装配使用真实 TCN VAD、冻结 medium/v5 整段 ASR、Robust 全局 CTC 与 B speaker/词级合并；默认普通启动仍只完成音频准备。服务配置和启动见[后端说明](../../README.md)，不采用 A 本地 turn/segment 候选。
+Explicit HTTP model mode connects this orchestration to a persistent model queue and terminable subprocesses. Assembly uses real TCN VAD, frozen medium/v5 whole-audio ASR, Robust global CTC and B speaker/word-level merge. Ordinary default startup still only prepares audio. See the [backend guide](../../README.md) for service configuration/startup; A's local turn/segment candidate is not selected.
 
-原同步调用默认仍为120秒协作 deadline；HTTP worker 使用显式受限 deadline，并由父进程执行硬超时、关停与取消。队列 owner 与子进程 pipeline owner 分开记录，子进程结束后才释放领取权。使用稳定 request key 恢复同输入/版本的 checkpoint；已原子发布的转写不重复执行前阶段或增加 revision。结果继续通过短事务、owner 与 current revision CAS 防止旧进程覆盖新结果。
+The original synchronous call still defaults to a 120-second cooperative deadline. HTTP workers use an explicit bounded deadline, with hard timeout, shutdown and cancellation enforced by the parent. Queue owners and child pipeline owners are recorded separately; claims are released only after child exit. Stable request keys restore checkpoints with matching inputs/versions. Atomically published transcripts never rerun earlier stages or increment revision. Short transactions, owners and current-revision CAS continue to prevent old processes from overwriting new results.
 
-`Services.summary=None` 是明确的禁用状态。完整转写发布后进入 `partial_success/summary`，没有 current summary，也不为静音生成空摘要；摘要 retry 在无服务时返回409。health 1.2.0 的 processing_ready 仅表示转写处理可用，summary 能力独立报告。GPU lease 只协调使用同一部署目录的调用；worker 硬杀后的清理必须核对确切 owner，不能删除其他活跃调用的锁。本机真实GPU/HTTP有限功能验收已通过，范围见后端说明；模型质量benchmark、LLM与跨平台验收仍单独进行。
+`Services.summary=None` explicitly disables summaries. After complete transcript publication, status becomes `partial_success/summary`, with no current summary or fabricated empty summary for silence; retry without a service returns 409. Health 1.2.0 processing_ready indicates transcription availability only; summary capability is separate. GPU leases coordinate only calls using the same deployment directory; cleanup after hard worker termination must check the exact owner without deleting another active call's lock. Limited local real-GPU/HTTP functional acceptance passed within the scope in the backend guide; model quality benchmarks, LLM and cross-platform acceptance remain separate.
 
-以下第7步说明保留历史边界；其中“无后台模型队列”和“普通 HTTP 不运行模型”仅适用于当时实现及当前默认无模型启动。
+The following Step 7 description retains historical boundaries. “No background model queue” and “ordinary HTTP does not run models” apply to that implementation and today's default startup without models.
 
-本页保留原 WordTimeline 编排顺序与契约。A 未发布的本地 turn/segment 候选由 A 直接构建粗时间转写，绕过词时间/B word merge，未接本编排或 HTTP。 参见[处理路线、调用前提与验证边界](../../../../Miscellaneous/A_PROCESSING_ROUTES.md)。
+This page retains the original WordTimeline order and contracts. A's unpublished local turn/segment candidate directly constructs coarse-timing transcripts, bypassing word timing/B word merge, and is not connected to this orchestration or HTTP. See [processing routes, prerequisites and validation limits](../../../../Miscellaneous/A_PROCESSING_ROUTES.md).
 
-本目录实现可复用服务契约、同步编排、短事务阶段/checkpoint、原录音版本与摘要单独重试。本目录负责编排，不承载模型算法或权重；A/B/C 独立服务与导出已在各模块交付，但未装配进普通 HTTP 模型生命周期。正常 HTTP 上传继续真实音频准备后停在 `queued/vad`、`is_demo=false`；应用 lifespan 不启动模型任务。health 的 `processing_ready=false` 和模型 `not_implemented` 保持真实含义。
+This directory implements reusable service contracts, synchronous orchestration, short-transaction stages/checkpoints, original-recording versions and summary-only retry. It owns orchestration rather than model algorithms/weights. A/B/C standalone services and export have been delivered in their modules but are not assembled into the ordinary HTTP model lifecycle. Normal HTTP uploads still prepare real audio, stop at `queued/vad` with `is_demo=false`, and start no model tasks in app lifespan. Health `processing_ready=false` and model `not_implemented` retain their literal meaning.
 
-## 显式模拟运行
+## Explicit mock execution
 
-在仓库根运行（脚本也能从任意 cwd 用绝对路径调用；相对 DB/storage 始终以仓库根解析）：
+Run from the repository root (the script also accepts absolute invocation from any cwd; relative DB/storage paths always resolve from the repository root):
 
 ```powershell
 .venv/Scripts/python.exe SystemCode/backend/run_pipeline_demo.py create --scenario success
@@ -25,11 +25,11 @@
 .venv/Scripts/python.exe SystemCode/backend/run_pipeline_demo.py create --scenario summary-failure
 ```
 
-每次创建新的两秒原创合成 WAV，使用相同真实解码/标准化入口。模拟语音内容并非从波形识别；固定输出 `[MOCK] Synthetic demonstration.`。默认隔离到忽略的 `Dataset/demo/meettrace.sqlite3` 与 `Dataset/demo/meetings`，拒绝生产默认 DB/storage。可以通过 `--database` 和 `--storage` 显式指定另一组隔离目录，两项放在子命令之前。
+Each call creates a new two-second original synthetic WAV using the same real decoder/normalizer. Mock speech content is not recognized from the waveform; output is fixed at `[MOCK] Synthetic demonstration.`. Defaults are isolated in ignored `Dataset/demo/meettrace.sqlite3` and `Dataset/demo/meetings`; production default DB/storage paths are rejected. Explicit `--database` and `--storage` can select another isolated pair; both precede the subcommand.
 
-创建会议、原文件与 `synthetic-pcm-demo-v1` provenance 在同一事务登记，任何 audio runner 领取前已提交；AudioRecord 首次发布时据会议 provenance 写入 `is_demo=true`，随后仍不可变。模拟 services 只接受带此 provenance 且已标记 demo 的会议，版本全部为 `mock-*`。正常 HTTP 上传即使使用这个数据库仍无 demo provenance，准备后 `is_demo=false`，不能交给这些模拟服务。
+Meeting, original file and `synthetic-pcm-demo-v1` provenance are registered in one transaction, committed before any audio runner claims them. Initial AudioRecord publication sets `is_demo=true` from meeting provenance and remains immutable. Mock services accept only meetings with that provenance and demo flag, using `mock-*` versions throughout. Ordinary HTTP uploads lack demo provenance even in this database, remain `is_demo=false` after preparation and cannot use these mock services.
 
-使用已有唯一后端查询模拟记录，无第二个 app：
+Query mock records using the existing single backend, without a second app:
 
 ```powershell
 $env:MEETTRACE_DATABASE_PATH='Dataset/demo/meettrace.sqlite3'
@@ -37,32 +37,32 @@ $env:MEETTRACE_STORAGE_PATH='Dataset/demo/meetings'
 .venv/Scripts/python.exe SystemCode/backend/run.py --port 8000
 ```
 
-CLI JSON 给出 meeting_id 和 ProcessingStatus。原有 `/api/v1/meetings`、详情、status、transcript、summary、audio/Range 都可查询。processing-failure 在 ASR 故意失败，公开安全错误，不发布伪转写；summary-failure 保留转写，状态为 `partial_success/summary` 与 `summary_failed`、无 current summary。静音只调用 VAD，生成空 intervals/words/speakers/segments 和空摘要，不调用 ASR/对齐/speaker/合并/摘要服务。
+CLI JSON gives meeting_id and ProcessingStatus. Existing `/api/v1/meetings`, detail, status, transcript, summary and audio/Range endpoints can query them. processing-failure deliberately fails at ASR with a safe public error and no fabricated transcript; summary-failure preserves the transcript with `partial_success/summary`, `summary_failed` and no current summary. Silence calls only VAD, creating empty intervals/words/speakers/segments and summary, without ASR/alignment/speaker/merge/summary service calls.
 
-对摘要失败记录单独重试：
+Retry only the summary of a failed record:
 
 ```powershell
 .venv/Scripts/python.exe SystemCode/backend/run_pipeline_demo.py retry-summary RETURNED_ID --transcript-revision 1 --request-key retry-1
 ```
 
-只调用 summary；校验确切当前 transcript_revision、历史下一 summary_revision，成功后同 key 重复调用幂等，不重复推理。可在已有后端运行时执行，或停服后执行并重启查询。旧 transcript、变更输入/配置、被其他请求更新的 summary 和已有成功 summary 的新 retry 请求均冲突；失败后可同 key 重试同配置，或用新 key 明确选择新摘要配置。HTTP `/summary/retry` 复用 `claim_summary`（请求内同步）与 `finish_summary`（后台），每次请求使用新 key，见[后端说明](../../README.md)的HTTP摘要重试。
+This calls only summary, checks the exact current transcript_revision and next historical summary_revision, and is idempotent for the same key after success without repeating inference. Run while the backend is active, or stop it, retry and restart to query. Stale transcripts, changed inputs/configuration, summaries updated by other requests and new retries for already successful summaries conflict. After failure, reuse the key with identical configuration or explicitly choose new summary configuration with a new key. HTTP `/summary/retry` reuses `claim_summary` (synchronous within the request) and `finish_summary` (background), with a new key per request; see HTTP summary retry in the [backend guide](../../README.md).
 
-## B/C 适配接口
+## B/C adapter interfaces
 
-见 [contracts.py](contracts.py) 的六个 Protocol 和严格 DTO。A 提供 `Pipeline(repository, audio_runner, services)`；B/C 只实现服务函数并构建 `Services`，无需另建 FastAPI 或读 SQLite。
+See the six Protocols and strict DTOs in [contracts.py](contracts.py). A provides `Pipeline(repository, audio_runner, services)`; B/C implement service functions and construct `Services`, without another FastAPI app or SQLite access.
 
-| 阶段 | 输入 | 返回类型 | 所属 |
+| Stage | Input | Return type | Owner |
 | --- | --- | --- | --- |
 | vad | Recording, Context | SpeechIntervals | C |
-| asr | Recording, predicted SpeechIntervals, Context | Recognition（无伪词时间） | A |
+| asr | Recording, predicted SpeechIntervals, Context | Recognition (no fabricated word timing) | A |
 | alignment | Recording, predicted SpeechIntervals, Recognition, target transcript_revision, Context | WordTimeline | A |
 | speaker | Recording, predicted SpeechIntervals, Context | SpeakerTimeline | B |
 | transcript | Recording, WordTimeline, SpeakerTimeline, target transcript_revision, Context | TranscriptResult | B |
 | summary | TranscriptResult, target summary_revision, Context | SummaryResult | C |
 
-`Recording` 只含录音身份、经 hash/真实 WAV 头/样本数验证的16k mono PCM16文件路径、时长和原秒时间轴，offset=0。函数参数没有 Repository、AMI references、真实人数或 physical speaker ID。原始录音通道/标题/人工标签也不作为预测提示。裁剪由适配器使用已有 ClipMap 正确加 offset，返回原秒时间；禁止整体缩放。服务不得修改输入文件。进程内对象在调用边界复制，不能通过修改前阶段对象绕过验证。
+`Recording` contains only recording identity, a 16k mono PCM16 path verified by hash/real WAV header/sample count, duration and original-seconds timeline, with offset=0. Arguments contain no Repository, AMI references, true speaker count or physical speaker ID. Original channels/titles/human labels are not prediction hints. Cropping adapters must use existing ClipMap offsets to return original seconds, never whole-axis scaling. Services must not modify input files. In-process objects are copied at call boundaries so mutation of previous-stage objects cannot bypass validation.
 
-构建示意（每个 callable 应按上表签名实现，真实实现留后续任务）：
+Construction example (each callable follows the table signature; actual implementations belong to later tasks):
 
 ```python
 from meettrace_backend.pipeline import Pipeline, Services, Versions
@@ -79,24 +79,24 @@ status = Pipeline(repository, audio_runner, services).run(meeting_id, request_ke
 # New deliberate transcript generation uses a new key, such as 'revision-2'.
 ```
 
-各服务在开始及长循环内调用 `context.check()`；返回后编排再次检查取消和 deadline。默认/上限120秒为**协作式 deadline**，不能硬中断任意 Python callback，也不宣称限制模型进程内存。未来真实模型若需硬超时/资源限制须另加可终止的 worker adapter；本步无额外依赖/模型 worker。现有音频解码子进程仍使用其独立硬限制。
+Each service calls `context.check()` at entry and in long loops; orchestration checks cancellation/deadline again after return. The default/maximum 120 seconds is a **cooperative deadline**: it cannot hard-interrupt arbitrary Python callbacks or limit model-process memory. Future real models needing hard timeout/resource limits require a terminable worker adapter; this step adds no dependencies/model worker. Existing audio decoder subprocesses retain their independent hard limits.
 
-每个输出重新执行公共模型验证，额外核对确切 meeting/duration/目标 revision 和声明 model_version（WordTimeline 的 model_version=ASR版本、alignment_version=对齐版本）。全套六服务版本保存在内部 job，不扩充19个公共 schema。Recognition word_id 唯一；alignment 不得改词身份、顺序和文本。合并片段必须顺序完整覆盖识别词，不拆分单个识别词；speaker 身份必须来自 SpeakerTimeline。aligned 片段的首尾时间必须来自其覆盖词，含 failed word 的片段必须保留 null 时间及 needs_review；其余片段可保持可靠时间。合并可改变空白，不能改写识别内容。摘要额外验证当前版本、历史序号及来源 segment ID；结构验证不评判 LLM 语义是否获证据支持。
+Every output undergoes public model validation again, plus exact meeting/duration/target revision/declared model_version checks (WordTimeline model_version=ASR version, alignment_version=alignment version). All six service versions stay in the internal job without extending the 19 public schemas. Recognition word_id is unique; alignment cannot change word identity, order or text. Merged segments must cover recognized words completely and in order, never splitting a word; speaker identities must come from SpeakerTimeline. Aligned segment boundaries must come from covered words. Segments containing failed words retain null times and needs_review; other segments may keep reliable timing. Merge may change whitespace, never recognition content. Summary additionally validates current version, historical sequence and source segment IDs; structural checks do not judge whether evidence semantically supports LLM conclusions.
 
-## 事务、恢复与局限
+## Transactions, recovery and limitations
 
-SQLite schema3 有序新增 demo_provenance、pipeline_jobs、pipeline_checkpoints 及唯一活跃会议索引，保留 v1/v2 会议、文件、音频 pointer 和结果历史。迁移失败整次 rollback。短事务领取 token/PID/进程创建 stamp；独立连接同会议不能双处理。服务调用期间不持 DB 写锁，不按 lease 过期抢活进程。恢复核对进程创建身份与同进程活跃 token，死亡/已退出的 owner 可恢复；不提供后台模型队列或自动失败重试。
+SQLite schema3 adds demo_provenance, pipeline_jobs, pipeline_checkpoints and a unique active-meeting index through ordered migration, retaining v1/v2 meetings, files, audio pointers and result history. Migration failure rolls back the whole operation. Short transactions claim token/PID/process-creation stamps; independent connections cannot process one meeting twice concurrently. Service calls hold no DB write lock; expired leases do not preempt live processes. Recovery checks process creation identity and active same-process tokens; dead/exited owners can recover. There is no background model queue or automatic failure retry.
 
-每阶段开始写 ProcessingStatus，验证完成后保存私有 checkpoint 和 job 配置/input hash；这些是持久化阶段记录。另经传入 AudioRunner 的 logger 发出结构化 `pipeline_stage` 事件，仅含生成的 job_id、固定 stage/outcome，不含转写、版本、原始异常或路径；显式 CLI 默认静默 logger，输出只保留结果 JSON。仅恢复同 request key、同规范化音频/元数据、同服务版本且仍匹配 current revisions 的已验证 checkpoint，不重新执行它们。阶段失败前已获得的预测保留在 checkpoint，但未经完整 bundle 的 words/speaker/transcript 不成为公共 current。配置改变须用新 request key；不会覆盖旧 checkpoint。
+Each stage begins by writing ProcessingStatus; after validation it saves private checkpoints and job configuration/input hashes as persistent stage records. Structured `pipeline_stage` events go through the supplied AudioRunner logger, containing only generated job_id and fixed stage/outcome, without transcripts, versions, raw exceptions or paths. Explicit CLI defaults to a silent logger and emits result JSON only. Recovery uses only validated checkpoints with the same request key, normalized audio/metadata, service versions and matching current revisions, without rerunning them. Predictions obtained before stage failure remain checkpoints; words/speaker/transcript are not public current results without a complete bundle. Configuration changes require a new request key and never overwrite old checkpoints.
 
-完成合并后 VAD/words/speaker/transcript、current pointers、转写状态与 job 的目标 revision 在同一事务发布；WordTimeline 与 transcript 一起推进，避免 alignment 成功但后来失败造成序号漂移。新转写清 current summary、保留旧 summary 历史。摘要事务再次 CAS 两个 current revision 和 owner，旧/inflight 摘要不能覆盖新转写。失去 CAS 的 owner 仅释放自身 job，不改后来会议状态，其他进程可立即领取新请求。
+After merge, VAD/words/speaker/transcript, current pointers, transcription status and job target revision publish in one transaction. WordTimeline advances with transcript to prevent sequence drift if alignment succeeds but a later stage fails. New transcripts clear current summary while preserving summary history. The summary transaction again CAS-checks both current revisions and owner, preventing stale/inflight summaries from overwriting new transcripts. Owners losing CAS release only their own job without changing later meeting status; other processes can immediately claim new requests.
 
-转写一旦发布，full 请求即使重启也不重跑前阶段；摘要失败或该时刻取消后必须显式 retry-summary。成功 full 同 key 幂等返回当前状态；新 full key 才明确创建下一转写版本。若其他内部调用方绕过 bundle 单独写 WordTimeline，造成 words/transcript 历史序号不一致，编排安全冲突，不强制覆盖已有历史。所有应用内模型调用应使用这套编排写入路径。
+Once published, transcripts never rerun earlier full-request stages even after restart. Summary failure or cancellation at that point requires explicit retry-summary. Successful full requests with the same key return current state idempotently; only a new full key deliberately creates another transcript version. If another internal caller bypasses bundle publication and writes WordTimeline alone, causing words/transcript history mismatch, orchestration safely conflicts without forcibly overwriting history. All in-app model calls should use this orchestration write path.
 
-原始异常内容不写公开状态/CLI；仅保留安全类别及阶段。服务错误不会伪装 completed。文件与 SQLite 仍遵循现有 FileStore 崩溃恢复边界；当前不支持恶意本地程序同时改写管理目录，也不把回调本身当作安全沙箱。
+Raw exceptions never enter public status/CLI; only safe categories and stages remain. Service failures never masquerade as completed. Files/SQLite retain FileStore's crash-recovery boundary. Malicious local programs concurrently rewriting managed directories are unsupported, and callbacks are not a security sandbox.
 
-测试覆盖真实合成音频→CLI跨cwd→已有 run.py→HTTP/Range→停止→摘要重试→重启查询、正常上传隔离、阶段顺序/空/失败、部分对齐/坏输出/引用、取消/事务rollback、checkpoint重启、两连接互斥、并发旧摘要、版本历史及 v2→3迁移/失败回滚。
+Tests cover real synthetic audio→cross-cwd CLI→existing run.py→HTTP/Range→stop→summary retry→restart query, ordinary-upload isolation, stage order/empty/failure, partial alignment/bad output/references, cancellation/transaction rollback, checkpoint restart, two-connection exclusion, concurrent stale summaries, version history and v2→3 migration/failure rollback.
 
-第8步ASR独立基线与Recognition adapter已实现，见SystemCode/models/asr/README.md；此处原有模型未实现描述指完整pipeline/lifecycle，普通HTTP与health readiness保持不变。
+Step 8 implemented the standalone ASR baseline and Recognition adapter; see SystemCode/models/asr/README.md. Earlier “models unimplemented” descriptions here refer to the full pipeline/lifecycle; ordinary HTTP and health readiness remain unchanged.
 
-第9步提供独立 `meettrace_alignment.runtime.CtcAlignmentService`，实现 `AlignmentService`，见[对齐说明](../../../models/alignment/README.md)。加入 models/alignment、models/asr、backend、data 的 import path，显式构造离线 Runtime、传 expected_asr_version，并注册 service.version 到 Services.versions.alignment。输入只有原音频/Recognition，speech仅核验身份不裁剪；模型版本/目标revision/词ID与原文保持，failed双null。aligned是通过冻结CTC heuristic的候选，不代表人工验证时间；新服务未注册普通HTTP生命周期或替代其它模拟服务。
+Step 9 provides standalone `meettrace_alignment.runtime.CtcAlignmentService` implementing `AlignmentService`; see the [alignment guide](../../../models/alignment/README.md). Add models/alignment, models/asr, backend and data to the import path; explicitly construct an offline Runtime, pass expected_asr_version and register service.version in Services.versions.alignment. Inputs are only original audio/Recognition; speech checks identity without cropping. Model version/target revision/word IDs/original text remain intact; failed timing is paired null. aligned means a candidate passing the frozen CTC heuristic, not human-verified timing. This service is not registered in the ordinary HTTP lifecycle and does not replace other mock services.

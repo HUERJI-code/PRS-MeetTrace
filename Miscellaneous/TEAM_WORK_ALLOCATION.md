@@ -1,259 +1,255 @@
-# MeetTrace 三人分工与接口对接表
+# MeetTrace team responsibilities and interface handoffs
 
-2026-10-28 当前交付状态：显式 `--model-services` 已接入真实 TCN VAD、冻结 medium/v5 整段 ASR/全局 CTC 与 B speaker/词级合并；独立 `--summary-services` 已接入真实摘要和重试。OpenAI `gpt-6-luna` / reasoning `none` 已通过多个短样本功能验证。普通启动仍仅准备音频并停 queued/vad。完整会议摘要语义、广泛定量质量评价和跨环境交接仍待验收；本地 turn/segment 候选不在本次发布范围。
+2026-10-28 delivery status: explicit `--model-services` connects real TCN VAD, frozen medium/v5 full-recording ASR/global CTC, and B's speaker/word merge. Independent `--summary-services` connects real summarization and retries. OpenAI `gpt-6-luna` / reasoning `none` passed functional checks on several short samples. Normal startup still only prepares audio and stops at queued/vad. Full-meeting summary semantics, broad quantitative quality evaluation, and cross-environment handoff await acceptance; the local turn/segment candidate is outside this release.
 
-以下带旧日期或分步编号的未接入/未完成描述记录当时边界；当前行为以本段、[后端说明](../SystemCode/backend/README.md)和[推理说明](../SystemCode/models/inference/README.md)为准。
+Older dated/numbered statements about unfinished integration record historical boundaries. Current behavior follows this opening update, the [backend guide](../SystemCode/backend/README.md), and the [inference guide](../SystemCode/models/inference/README.md).
 
-摘要集成补充：A 已为 C 来源校验服务接入独立 `--summary-services`、冻结非秘密配置、可终止摘要 worker 和 full/retry 共用 gate；默认关闭，支持已有转写的摘要-only HTTP 模式。用户选定 OpenAI `gpt-6-luna`/reasoning `none` 用于首轮验证，key 仅从服务器环境读取；未配置本机 key、未发真实 provider 请求。当前只完成离线验证，不改变 C 的摘要质量/证据人工核查职责，也不据此写最终报告。
+Summary integration supplement: A connected C's source-validation service through independent `--summary-services`, frozen non-secret configuration, a terminable summary worker, and a shared full/retry gate. It is disabled by default and supports summary-only HTTP for existing transcripts. The user selected OpenAI `gpt-6-luna`/reasoning `none` for initial validation; keys come only from the server environment. At this historical stage no local key was configured or real provider request sent. Only offline validation was complete; this neither changes C's summary-quality/manual-evidence responsibilities nor justifies a final report.
 
-2026-10-28 集成状态补充：A 已将冻结 medium/v5 整段 ASR + 全局 CTC、C 的真实 TCN VAD 与 B speaker/词级合并接入显式 HTTP 模型模式、持久队列及可终止 worker。普通启动仍只准备音频；摘要未配置时保留转写并报告 partial_success。health 1.2.0 分别报告转写与摘要能力；本机真实GPU/HTTP有限功能验收已覆盖一场完整会议、短语音、静音及取消/重启恢复；模型质量benchmark、LLM与跨平台验收仍待完成。职责不变，不启用 A 本地 turn/segment 候选。下文旧日期的待集成文字保留为历史进度，当前入口见[后端说明](../SystemCode/backend/README.md)。
+2026-10-28 integration supplement: A connected frozen medium/v5 full-recording ASR + global CTC, C's real TCN VAD, and B's speaker/word merge to explicit HTTP model mode, a durable queue, and terminable workers. Normal startup still only prepares audio. Without summaries, transcripts remain with partial_success. Health 1.2.0 reports transcription and summarization separately. Limited local real-GPU/HTTP acceptance covers one full meeting, short speech, silence, and cancellation/restart recovery. Model-quality benchmarks, LLM acceptance, and cross-platform acceptance remain pending. Responsibilities are unchanged; A's local turn/segment candidate is disabled. Older pending-integration text remains historical; current entries are in the [backend guide](../SystemCode/backend/README.md).
 
-路线交接不改变责任：A 负责本地 turn/segment 候选和整体集成；B 保留 speaker、旧词级合并、前端/导出；C 保留 VAD/摘要。候选代码未发布，真实全链未验收。 参见[处理路线、调用前提与验证边界](A_PROCESSING_ROUTES.md)。
+Route handoff does not change ownership: A owns the local turn/segment candidate and integration; B retains speakers, old word merge, frontend/exports; C retains VAD/summaries. Candidate code is unpublished and the real full chain unaccepted. See [processing routes, prerequisites, and validation boundaries](A_PROCESSING_ROUTES.md).
 
+**2026-10-25 current default:** subsequent ASR uses fine-tuned Whisper medium full/update 252 with frozen v5 bounded decoding controls. Public entry/default relative paths are in inference README. Old small configs, baselines, bundles, and results stay frozen for explicit historical reproduction. B/C integration, HTTP model lifecycle, and processing_ready=false were unchanged at that stage.
 
-**2026-10-25 当前默认决定：**后续项目 ASR 使用微调后的 Whisper medium full/update 252，采用已冻结 v5 有限解码控制；独立公开入口与默认相对路径见 inference README。旧 small 配置、基线、模型包和历史结果保持冻结，仅用于明确的历史复现。B/C integration、HTTP 模型生命周期和 processing_ready=false 状态不变。
+Created 2026-10-12; updated 2026-10-25. Historical status: public contracts v1.0.0, SQLite/file/version storage, uploads/queries, audio preparation, 16 shared AMI meetings, and internal orchestration implemented; independent A/B/C modules delivered. Current medium/v5 default is above. HTTP model lifecycle was unconnected, local turn/segment candidate unpublished, real full chain unaccepted.
 
-编制日期：2026 年 10 月 12 日。更新日期：2026 年 10 月 25 日。当前状态：公共契约 v1.0.0、SQLite/文件/版本存储、上传查询、音频准备、16 场 AMI 共享数据及内部编排已实现；A/B/C 独立模块已交付，当前默认 medium/v5 见上文。HTTP 模型生命周期仍未接入，本地 turn/segment 候选未发布且真实全链未验收。
+**2026-10-21 historical progress (old small initial run, not current medium):** Whisper fine-tuning completed 3 epochs/198 updates; best on 4 dev meetings: epoch1 WER 30.0305% (native baseline 38.0598%; test unused then). These retain the original reporting basis and describe neither current defaults nor local candidate quality.
 
-**2026-10-21 历史进度记录（旧 small 首轮，不是当前 medium 结果）：**首轮 Whisper 微调完成 3 epoch/198 updates，4 dev 最优 epoch1 WER 30.0305%（native 基线 38.0598%，test 当时未使用）。数字仅保留原进度记录口径，不代表当前默认或本地候选质量。
+Scope: small uploaded English meetings; VAD, transcription, diarization, word alignment, source-linked summaries, browser playback/export. Train lightweight VAD; fine-tune Whisper medium and ECAPA-TDNN speaker encoder; summarize through an external LLM API.
 
-项目范围：上传小型英文会议录音，完成语音活动检测、转写、说话人分离、词级时间对齐、带来源的会议摘要，以及网页回听和导出。模型工作包括训练轻量 VAD、微调 Whisper medium、微调 ECAPA-TDNN 说话人编码器；摘要使用外部 LLM API。
+Following MRP, you are provisionally A; others B/C, names pending. Each owns a model: A Whisper medium, B ECAPA-TDNN, C lightweight VAD. A also owns shared data/backend/integration; B clustering/word attribution/React/playback/export/summary-retry/user guide; C VAD/summaries/source checks. Directories/interfaces/acceptance below are agreements; completion is recorded separately.
 
-参照 MRP 的分工方式，暂将你列为 A，另外两名成员列为 B、C，姓名待填。每人至少负责一个模型：A 微调 Whisper medium，B 微调 ECAPA-TDNN，C 训练轻量 VAD。A 同时承担共享数据准备、后端基础和整体联调；B 负责说话人聚类、词级归属、React 网页、回听、导出、摘要重试接口与用户指南；C 负责 VAD、摘要服务和来源检查。下列目录、接口和验收条件是开发约定，功能完成情况另行记录。
+**2026-10-21 change:** B took C's React frontend (former C3/C4, UI of C6, C8 export converters/buttons) and implemented summary-retry/export HTTP. These became B8–B12. C retained VAD, LLM summaries, server source checks, long recordings, user guide, summary evaluation. See [B's work summary](B_WORK_SUMMARY.md).
 
-**2026-10-21 分工调整：**B 接手原属 C 的 React 前端（原 C3、C4、C6 的界面部分、C8 的导出转换与导出按钮），并实现了摘要重试与导出 HTTP 接口；对应条目移入 B 的 B8–B12，C 保留 VAD、摘要服务（LLM）、服务端来源检查、长录音处理、用户指南与摘要评估。B 的进度见 [B 工作总结](B_WORK_SUMMARY.md)。
+**2026-10-27 change:** user guide (former C8) moved to B13; B maintains guide/screenshots with UI. C retains VAD, LLM summaries, server source checks, long recordings, summary evaluation.
 
-**2026-10-27 分工调整：**用户指南（原 C8）转给 B，见 B13；B 随前端变更维护指南与界面截图。C 保留 VAD、摘要服务（LLM）、服务端来源检查、长录音处理与摘要评估。
+## 1 Team responsibilities
 
-## 1 三人职责总表
-
-| 成员 | 必须负责的模型 | 配套工作 | 最终交付 |
+| Member | Required model | Supporting work | Final deliverables |
 | --- | --- | --- | --- |
-| **A：你** | **Whisper medium：语音识别模型微调** | AMI 共享划分、音频预处理、词级时间对齐；FastAPI、SQLite、流程编排；联调、报告与提交包统筹 | ASR 训练和推理、WER 对比、词级转写、数据清单、共用后端、完整流程 |
-| **B：待填** | **ECAPA-TDNN：说话人编码器微调** | 声纹嵌入、层次聚类、说话人数估计、词级说话人归属；接收 C 的语音区间和 A 的词时间；React 网页（上传、进度、转写回听、摘要来源跳转、导出）；摘要重试与导出接口；用户指南 | 说话人模型与推理、带说话人的转写、DER 与人数实验、完整网页、导出服务、用户指南、算法与界面章节 |
-| **C：待填** | **轻量 VAD：语音活动检测模型训练** | 语音/静音标签、能量阈值基线；摘要服务（外部 LLM）、服务端来源检查与长录音分块 | VAD 模型与推理、Precision/Recall/F1 对比、摘要服务、人工评估与演示素材 |
+| **A: you** | **Whisper medium: ASR fine-tuning** | AMI split/preprocessing/word alignment; FastAPI/SQLite/orchestration; integration/report/submission | ASR training/inference, WER, word transcripts, manifests, backend, full flow |
+| **B: name pending** | **ECAPA-TDNN: speaker encoder fine-tuning** | Embeddings/hierarchical clustering/count/word attribution; C intervals/A word times; React upload/progress/transcript playback/summary navigation/export; retry/export endpoints; guide | Speaker model/inference, attributed transcripts, DER/count experiments, complete website, exports, guide, algorithm/UI chapters |
+| **C: name pending** | **Lightweight VAD training** | Speech/silence labels, energy baseline; external-LLM summaries, server source checks, long-recording chunks | VAD model/inference, Precision/Recall/F1 comparison, summaries, manual evaluation/demo assets |
 
-每个人都要完成自己模型的数据与标签准备、训练或微调、验证集调参、推理接入和最终评估，并保留配置、日志、模型权重、基线对比及实验记录；项目交接提供运行配置与模型获取说明，integration 后再汇总报告章节。共享数据划分由 A 维护，各模型负责人按该划分生成自己的训练样本。
+Each prepares model data/labels, trains/fine-tunes, tunes on dev, integrates inference, evaluates; retain configs/logs/weights/baselines/experiment records. Handoff includes runtime config/acquisition; consolidate report chapters after integration. A maintains splits; each generates samples from them. A coordinates; owners fix module defects. B/C need neither another backend nor completed training to begin.
 
-A 负责集成和汇总；各模块的问题由对应负责人修复。B、C 不需要另搭一套后端，也不需要等待模型训练完成才开始开发。
+## 2 A's work packages
 
-## 2 A 的详细工作包
-
-| 编号 | 模块 | 具体任务 | 交付物 | 完成标准与对接对象 |
+| ID | Module | Tasks | Deliverables | Acceptance/handoff |
 | --- | --- | --- | --- | --- |
-| A1 | 范围与公共接口 | 明确录音输入、支持格式、时长上限、时间单位、处理状态、结果版本和数据字段；准备固定对接样例 | 接口说明、字段字典、正常及失败样例 | B、C 使用同一套字段和原始录音时间轴；样例明确标为模拟 |
-| A2 | 共享数据划分 | 选择并记录 AMI 的公开划分；会议系列保持在同一划分；检查参与者跨划分重合；统计实际录音和标注覆盖 | 数据来源说明、训练/验证/测试清单、参与者核查表 | 在裁剪音频前冻结划分；三人实验使用同一测试清单；实际数据规模可核查 |
-| A3 | 音频与公共标注 | 解码录音、选择并记录麦克风通道、重采样；整理语音区间与转写标注；保留裁剪片段到原录音的时间映射 | 预处理脚本、音频元数据、标注读取器、训练片段索引 | 端到端测试采用约定的房间麦克风录音；单人通道和人工标注不作为系统推理的身份提示 |
-| A4 | Whisper ASR 微调 | 跑通预训练 Whisper medium；按同一划分微调；保存配置和日志；比较转写质量与耗时 | 微调和推理入口、权重或获取说明、转写样例、WER 结果 | 预训练与微调版本使用相同测试输入和文本规范化规则；不预设微调一定更好 |
-| A5 | 词级时间对齐 | 接入现有 forced alignment 工具；将识别文字与音频对齐；还原原录音中的词级时间；处理无语音和对齐失败 | WordTimeline、对齐服务、时间映射说明 | B 能拿到每个词的文字、起止时间和对齐状态；失败词明确标记，不生成伪时间 |
-| A6 | 共用后端与存储 | 建立 FastAPI 入口、配置、SQLite、文件目录、路由注册、统一错误；提供上传、状态、结果、音频和导出基础服务 | 后端工程、数据库定义、启动说明、公共查询服务 | 原录音和中间结果可查询；密钥在服务端配置；刷新页面后仍能找到处理记录 |
-| A7 | 流程编排与版本 | 接入 C 的 VAD 服务，编排 ASR、说话人、转写合并与摘要；记录阶段状态、模型版本和失败原因；支持摘要单独重试 | 处理服务、阶段日志、结果版本机制 | 摘要失败仍保留转写；重试摘要不重新训练或重复创建会议；更新转写会使旧摘要过期 |
-| A8 | 联调与交付统筹 | 连接 A/B/C 模块；组织端到端测试和时间测量；汇总报告、模型、数据说明与提交文件 | 联调记录、安装说明、总报告、提交清单 | 按用户指南可复现演示；报告、网页和视频中的结果一致；模块缺陷交回负责人修复 |
+| A1 | Scope/interfaces | Inputs/formats/duration/time/states/versions/fields; fixed examples | Guide/dictionary/success/failure fixtures | Shared B/C fields/original timeline; mocks labeled |
+| A2 | Shared split | Public AMI split; keep series together; participant overlap/coverage audit | Sources/train/dev/test manifests/participant audit | Freeze before crops; same test list; verifiable scale |
+| A3 | Audio/annotations | Decode/channel selection/resample; speech/transcript annotations; crop-to-original mapping | Scripts/metadata/readers/clip index | Agreed room microphone at end-to-end test; individual channels/manual labels never identity hints |
+| A4 | Whisper fine-tuning | Pretrained medium; same-split training; configs/logs; quality/runtime | Train/infer/weights or guide/examples/WER | Same inputs/normalization; no assumed improvement |
+| A5 | Word alignment | Existing forced alignment; text/audio alignment; original times; silence/failures | WordTimeline/service/mapping | B receives text/times/status; explicit failures, no fabricated times |
+| A6 | Backend/storage | FastAPI/config/SQLite/files/routes/errors; upload/status/results/audio/export foundations | Backend/DB/startup/shared queries | Original/intermediates queryable; server keys; refresh persistence |
+| A7 | Orchestration/versions | C VAD; ASR/speakers/merge/summary; stages/versions/failures; summary retry | Service/logs/versioning | Failure keeps transcript; retry no retraining/new meeting; new transcript stales summary |
+| A8 | Integration/delivery | A/B/C connection; end-to-end/timing; report/models/data/submission | Records/install/report/checklist | Reproducible guide; report/UI/video agree; defects to owners |
 
-**A 给 B：**冻结的数据清单、标注读取方式、原录音音频和元数据、词级转写、模拟样例，以及 ASR 和对齐版本信息。预测语音区间由 C 提供，经 A 的流程服务传递。
+**A to B:** frozen manifests/readers/original audio/metadata/word transcripts/mocks/ASR-alignment versions. C's predictions pass through A's pipeline.
 
-A 第9步独立对齐实现位于 `SystemCode/models/alignment/`：固定预训练CTC依赖与AlignmentService/CLI，非新增团队训练模型。B接收WordTimeline原词ID/文字/顺序与独立alignment_version；failed词时间双null，aligned只是通过冻结声学门槛的候选，归属/合并需保留复核语义。此对齐步骤本身不实现 B/C 模型；B/C 独立模块现已交付，但 HTTP 完整生命周期仍未接入。
+A step-9 standalone alignment: `SystemCode/models/alignment/`, pinned pretrained CTC and AlignmentService/CLI, not a new team-trained model. B receives original WordTimeline word IDs/text/order and independent alignment_version. Failed words have two null times; aligned only means a candidate passing frozen acoustic gates; attribution/merge preserves review semantics. This step implements neither B/C model. Their modules are delivered; HTTP lifecycle was historically unconnected.
 
-**A 给 C：**冻结的数据清单、标准音频、语音区间标注读取器、时间映射；上传与查询接口、处理进度、原录音访问地址、结果存储和查询服务、统一错误格式、模拟会议与转写样例。
+**A to C:** frozen manifests/standard audio/speech readers/mapping; upload/query/progress/original URLs/storage/queries/common errors/mock meeting-transcript fixtures.
 
-## 3 B 的详细工作包
+## 3 B's work packages
 
-| 编号 | 模块 | 具体任务 | 交付物 | 完成标准与对接对象 |
+| ID | Module | Tasks | Deliverables | Acceptance/handoff |
 | --- | --- | --- | --- | --- |
-| B1 | 说话人训练样本 | 根据 A 的数据清单和 AMI 身份标注，生成有清楚身份标签的非重叠语音片段；统计时长与人数 | 样本生成脚本、标签映射、样本统计 | 不重新随机拆分片段；所有片段继承所属会议的划分；测试录音不进入微调或调参 |
-| B2 | ECAPA-TDNN 微调 | 跑通预训练编码器；用训练集微调；保存损失、配置和模型；用验证数据选择版本 | 训练/推理入口、模型文件、训练日志 | 产出声纹嵌入；最终说话人标签由后续聚类生成；保留预训练版本作对照 |
-| B3 | 滑窗与嵌入提取 | 在 C 的 VAD 预测语音区间内生成短语音窗口，提取嵌入；记录窗口对应原录音的位置 | 窗口配置、嵌入服务、带时间索引的输出 | 短回复和无有效窗口有明确处理；所有时间能追溯到原录音 |
-| B4 | 层次聚类与人数 | 将相似嵌入聚为会议内说话人；在验证集选阈值；生成 Speaker 1 等匿名标签 | 聚类模块、阈值说明、SpeakerTimeline | 系统自行估计人数；最终测试不输入真实人数；标签只在当前录音内有效 |
-| B5 | 词级说话人归属 | 接收 A 的 WordTimeline，与说话人区间按时间重叠匹配；合并连续同说话人的词；标记重叠或归属不清 | 转写合并模块、TranscriptResult、不确定性字段 | 不能只按大段 ASR 结果分配一个说话人；无可靠归属时可保留为空并提示回听 |
-| B6 | 说话人评估 | 对预训练/微调编码器使用相同的测试录音和评分方法；计算 DER 与说话人数准确率；分析噪声、重叠和短回复 | 原始评估表、对比图表、失败案例、复现说明 | 冻结聚类参数后测试；明确 DER 的边界容差和重叠语音计分方式；参考标注仅用于评分 |
-| B7 | 对接与技术说明 | 接入 A 的流程；提供说话人颜色和筛选所需字段；撰写模型、聚类、归属和实验章节 | 可调用服务、接口样例、模块测试、报告和视频素材 | 前端可直接显示和筛选；同一转写版本的片段 ID 稳定；结果和原录音位置一致 |
-| B8 | React 基础与上传（原 C3） | 页面导航、统一 API 调用、契约类型生成、录音上传、会议列表、进度与错误状态 | 前端工程、上传页、会议列表和状态组件、设计规范 | 能区分处理中、成功、部分成功和失败；刷新后通过会议 ID 恢复记录 |
-| B9 | 转写与回听（原 C4） | 显示时间和 Speaker 标签；按说话人筛选；点击片段跳转回听；展示归属不清和重叠提示 | 转写页、播放器与说话人时间轴、筛选和定位交互 | 回听位置对应原录音；匿名标签不显示为真实姓名；不确定性不会在界面被隐藏 |
-| B10 | 摘要展示与来源跳转（原 C6 界面） | 展示要点、决定、行动项；从已保存转写查出来源时间并连接播放器；失败与过期摘要的重试入口 | 摘要卡片、来源定位交互、重试交互 | 不使用摘要自带时间回听；模拟摘要明确标注；摘要失败时转写仍可用 |
-| B11 | 导出（原 C8 导出部分） | JSON 与文本导出转换器、导出选择与下载接口、导出按钮 | `meettrace_backend/exports/`、导出路由、导出卡片 | 导出包含说话人、时间、摘要与来源；摘要失败时仍可导出转写；导出链接对应确定版本且不可变 |
-| B12 | 摘要重试接口 | 在 A 的任务与存储基础上注册 `POST /summary/retry`：同步认领、后台运行 summary-only 任务 | `summary_retry.py`、`Pipeline.claim_summary`/`finish_summary`、显式 `--demo-services` | 冲突即时返回；不重复处理语音模型；未接摘要服务时如实报告未就绪 |
-| B13 | 用户指南（原 C8，2026-10-27 起） | 整理安装与启动、操作步骤、界面截图和常见错误；随界面变更同步更新 | `ProjectReport/INSTALLATION_AND_USER_GUIDE.md` 与 `ProjectReport/images/user-guide/` | 步骤与实际界面一致；覆盖上传、回听、筛选、重试和导出；截图标明模拟或参考数据，不当作模型结果 |
+| B1 | Speaker samples | A manifests/AMI identities to clearly labeled non-overlap clips; duration/count | Scripts/labels/statistics | Inherit meeting split; no random re-split/test fine-tuning/tuning |
+| B2 | ECAPA-TDNN | Pretrained/fine-tuned encoder; loss/config/model; dev selection | Train/infer/model/logs | Embeddings; clustering makes labels; pretrained comparison retained |
+| B3 | Windows/embeddings | Short windows within C predictions; original positions | Config/service/time-indexed output | Explicit short reply/no-window handling; original-time traceability |
+| B4 | Clustering/count | Similar embeddings to meeting speakers; dev threshold; Speaker 1 labels | Module/threshold guide/SpeakerTimeline | Automatic count; no true count at final test; recording-local labels |
+| B5 | Word attribution | A WordTimeline overlap with speakers; same-speaker merge; overlap/uncertainty | Merge/TranscriptResult/uncertainty | No single speaker for large ASR blocks; nullable unknown plus playback notice |
+| B6 | Evaluation | Same inputs/scoring for encoders; DER/count; noise/overlap/short replies | Raw tables/plots/failures/reproduction | Frozen clustering; DER collar/overlap rules; reference for scoring only |
+| B7 | Integration/technical guide | A pipeline; color/filter fields; model/clustering/attribution/experiments | Services/examples/tests/report/video | Direct display/filter; stable same-revision IDs; original positions |
+| B8 | React/upload (former C3) | Navigation/API/generated types/upload/list/progress/errors | Frontend/pages/status/design | Processing/success/partial/failure distinct; ID recovery after refresh |
+| B9 | Transcript/playback (former C4) | Times/Speaker/filter/click playback/uncertainty/overlap | Transcript/player/timeline/filter/navigation | Original positions; no real-name anonymous labels; visible uncertainty |
+| B10 | Summary/sources (former C6 UI) | Points/decisions/actions; saved transcript source times/player; failed/stale retries | Cards/navigation/retry | No summary-generated playback times; mocks labeled; transcript survives |
+| B11 | Export (former C8 export) | JSON/text conversion/selection/download/buttons | `meettrace_backend/exports/`, routes/cards | Speakers/times/summaries/sources; transcript despite summary failure; immutable version links |
+| B12 | Summary retry | `POST /summary/retry` on A tasks/storage; sync claim/background summary-only | `summary_retry.py`, `Pipeline.claim_summary`/`finish_summary`, explicit `--demo-services` | Immediate conflicts; no repeated speech models; honest not-ready without service |
+| B13 | Guide (former C8, since 2026-10-27) | Install/startup/steps/screenshots/errors; maintain with UI | `ProjectReport/INSTALLATION_AND_USER_GUIDE.md`, `ProjectReport/images/user-guide/` | Matches UI; upload/playback/filter/retry/export; mock/reference screenshots labeled, not model results |
 
-**B 给 A：**说话人推理服务、转写合并服务、模型配置与权重获取说明、评分脚本、失败状态和依赖说明；前端工程、导出服务与摘要重试路由（公共入口变更由 A 复核）；用户指南。
+**B to A:** inference/merge/config/weight acquisition/scoring/failures/dependencies; frontend/export/retry routes (A reviews public entries); guide.
 
-**B 给 C：**摘要服务接入点 `create_app(summary_services=...)` 与重试语义；前端摘要展示所需字段反馈；界面截图与录屏素材供摘要与界面评估使用。界面不需要读取嵌入向量。
+**B to C:** `create_app(summary_services=...)`/retry semantics; UI field feedback; screenshots/recordings for evaluation. UI needs no embeddings.
 
-## 4 C 的详细工作包
+## 4 C's work packages
 
-| 编号 | 模块 | 具体任务 | 交付物 | 完成标准与对接对象 |
+| ID | Module | Tasks | Deliverables | Acceptance/handoff |
 | --- | --- | --- | --- | --- |
-| C1 | VAD 数据与基线 | 使用 A 的共享划分和语音区间标注，生成逐帧语音/静音标签；检查类别分布；实现能量阈值基线 | 标签生成脚本、样本统计、能量基线、语音区间样例 | 训练样本继承会议划分；不重新随机拆分片段；基线和模型使用相同评分口径 |
-| C2 | VAD 训练与评估 | 设计并训练轻量网络；在验证集选择模型、阈值和区间后处理；提供推理服务；计算 Precision/Recall/F1 | 训练/推理/评估入口、模型文件、配置与日志、基线对比、报告章节 | 测试集只用于最终评价；输出区间对应原录音；无语音返回空列表；静音删除不会重置时间轴 |
-| C3 | ~~React 基础与上传~~ | 2026-10-21 转给 B，见 B8 | — | — |
-| C4 | ~~转写与回听~~ | 2026-10-21 转给 B，见 B9 | — | — |
-| C5 | 摘要服务 | 在 A 的后端中接入外部 LLM；传入带 ID、说话人和时间的转写；生成要点、决定、行动项 | 摘要后端模块、提示模板、结构化输出、调用与重试说明 | 行动项包含内容、可空负责人/期限和来源 ID；未知信息保持为空；API 失败有明确反馈 |
-| C6 | 来源检查 | 摘要服务输出前检查来源 ID 存在且属于当前转写版本，拒绝或修复不存在的引用（界面展示与跳转已由 B10 完成） | 引用检查器 | 不使用 LLM 自行编造的时间作为回听位置；合法链接与内容正确性分别检查 |
-| C7 | 长录音处理 | 超过上下文上限时按转写片段分块；保留来源 ID；汇总时处理重复和冲突 | 分块/汇总流程、长度配置、长文本样例 | 不静默截断尾部；最终行动项仍能定位原始片段；不同片段的 Speaker 标签保持一致 |
-| C8 | ~~用户指南~~ | 2026-10-27 转给 B，见 B13 | — | — |
-| C9 | 摘要与界面评估 | 人工检查要点、决定、行动项、负责人、期限和引用；测试上传、回听、筛选、重试和导出 | 评估表、界面测试记录、报告章节、录屏素材 | 用固定测试清单；记录正确与失败例子；同时检验引用存在和引用是否支持结论 |
+| C1 | VAD data/baseline | A split/speech annotations to frame labels; class balance; energy baseline | Scripts/statistics/baseline/interval examples | Meeting split inherited; no random re-split; same scoring |
+| C2 | VAD training/evaluation | Lightweight network; dev model/threshold/postprocessing; inference; Precision/Recall/F1 | Train/infer/evaluate/model/config/logs/baseline/chapter | Test only final evaluation; original times; silence empty; no timeline reset |
+| C3 | ~~React/upload~~ | To B on 2026-10-21; B8 | — | — |
+| C4 | ~~Transcript/playback~~ | To B on 2026-10-21; B9 | — | — |
+| C5 | Summaries | External LLM in A backend; transcript IDs/speakers/times; points/decisions/actions | Backend/prompts/structured output/call-retry guide | Actions text/nullable owner-deadline/source IDs; unknown null; clear API failures |
+| C6 | Source checks | IDs exist in current revision; reject/repair invalid references (B10 UI/navigation done) | Validator | No invented playback times; check link validity and semantic correctness separately |
+| C7 | Long recordings | Chunk segments beyond context; preserve IDs; reconcile duplicates/conflicts | Chunk/consolidation flow/length config/examples | No silent tail truncation; actions trace to original; consistent Speaker labels |
+| C8 | ~~User guide~~ | To B on 2026-10-27; B13 | — | — |
+| C9 | Summary/UI evaluation | Manual points/decisions/actions/owners/deadlines/citations; upload/playback/filter/retry/export | Sheets/UI records/chapter/recordings | Fixed test list; successes/failures; citation existence and support |
 
-**C 给 A：**VAD 基线与模型推理服务、SpeechIntervals、VAD 模型版本和评估结果；摘要服务、LLM 配置和依赖、接口错误案例和端到端测试结果。
+**C to A:** VAD baseline/model/SpeechIntervals/version/evaluation; summary service/LLM config/dependencies/API failures/end-to-end results.
 
-**C 给 B：**VAD 预测语音区间及版本、静音和短回复样例；SummaryService（按 `Services.summary` 协议，经 `create_app(summary_services=...)` 接入重试）；由说话人归属错误造成的摘要案例。C 不自行重做说话人归属算法。
+**C to B:** predicted intervals/versions/silence/short replies; SummaryService (`Services.summary`, `create_app(summary_services=...)` retry); summaries affected by attribution errors. C does not redo attribution.
 
-## 5 代码与共享文件归属
+## 5 Code and shared-file ownership
 
-下列模型及公共目录已建立，业务子模块按后续任务逐步实现。公共文件由 A 维护；B、C 提供各自需要的配置、表定义和依赖，再由 A 汇总。
+Directories exist; business modules develop incrementally. A maintains shared files; B/C supply configs/table definitions/dependencies for consolidation.
 
-| 建议路径或内容 | 主负责人 | 对接规则 |
+| Path/content | Owner | Rules |
 | --- | --- | --- |
-| `SystemCode/data/` 和数据清单 | A 维护共享划分，三人各自生成模型样本 | B 的说话人样本、C 的 VAD 标签引用同一清单，不覆盖划分 |
-| `SystemCode/models/asr/` | A | 保存 Whisper 微调配置、权重位置和评估入口 |
-| `SystemCode/models/vad/`、`SystemCode/backend/meettrace_backend/vad/`（业务服务规划） | C | 保存 VAD 标签准备、训练、推理、阈值配置和评估入口 |
-| `SystemCode/models/speaker/` | B | 保存编码器训练、嵌入提取和模型说明 |
-| `SystemCode/backend/run.py`、`meettrace_backend.create_app`、公共配置、`meettrace_backend/persistence/` | A | B、C 提供路由和服务，由 A 统一注册 |
-| `SystemCode/backend/meettrace_backend/audio/`、`alignment/`、`meetings/`、`pipeline/` | A | 维护输入、词时间、处理状态和结果版本 |
-| `SystemCode/backend/meettrace_backend/diarization/`、`transcript/` | B | 负责说话人区间与最终转写合并 |
-| `SystemCode/backend/meettrace_backend/exports/`、`summary_retry.py` | B | 从公共存储读取指定版本结果，不复制一套会议数据库；路由注册在 A 的 `meetings.py`，公共入口变更由 A 复核 |
-| `SystemCode/backend/meettrace_backend/summary/`（业务服务规划） | C | 实现 SummaryService，由编排与摘要重试调用 |
-| `SystemCode/frontend/` | B（2026-10-21 起，原 C） | 展示 API 结果，所有时间以原录音为准 |
-| 本地 `SystemCode/experiments/`、`Dataset/local-research/` | 各自负责，不提交 GitHub | A：WER/对齐/耗时；B：DER/人数/归属；C：VAD/摘要；项目回归测试仍提交 |
-| `ProjectReport/`、`Video/` 与最终包 | A 汇总，三人提供 | 每人写自己的方法、实验、局限并讲解自己的部分 |
+| `SystemCode/data/` and manifests | A splits; each generates samples | B samples/C labels reference one manifest; never overwrite splits |
+| `SystemCode/models/asr/` | A | Whisper configs/weight paths/evaluation |
+| `SystemCode/models/vad/`, `SystemCode/backend/meettrace_backend/vad/` (planned service) | C | Labels/train/infer/thresholds/evaluation |
+| `SystemCode/models/speaker/` | B | Encoder/embeddings/guide |
+| `SystemCode/backend/run.py`, `meettrace_backend.create_app`, shared config, `meettrace_backend/persistence/` | A | A registers B/C routes/services |
+| `SystemCode/backend/meettrace_backend/audio/`, `alignment/`, `meetings/`, `pipeline/` | A | Inputs/word times/states/revisions |
+| `SystemCode/backend/meettrace_backend/diarization/`, `transcript/` | B | Speaker intervals/final merge |
+| `SystemCode/backend/meettrace_backend/exports/`, `summary_retry.py` | B | Read specified revisions in shared storage; no second DB; A's `meetings.py` registration/public-entry review |
+| `SystemCode/backend/meettrace_backend/summary/` (planned service) | C | SummaryService for pipeline/retry |
+| `SystemCode/frontend/` | B since 2026-10-21, formerly C | API display on original timeline |
+| Local `SystemCode/experiments/`, `Dataset/local-research/` | Each; not on GitHub | A WER/alignment/runtime; B DER/count/attribution; C VAD/summary; commit project regression tests |
+| `ProjectReport/`, `Video/`, final package | A consolidates, all provide | Each writes methods/experiments/limits and presents own part |
 
-## 6 统一数据接口首版摘要
+## 6 Initial shared data interfaces
 
-ID 使用字符串；所有音频起止时间使用相对原录音开头的秒数，区间统一为 `[start_sec, end_sec)`；采样率使用 Hz，置信度或评分的含义由对应模块说明。处理记录的日期时间若在后续步骤加入，使用带时区的 ISO 8601；本版尚未定义日期字段。音频裁剪、重采样或跳过静音后，输出时间仍映射回原录音。
+IDs are strings; audio times are seconds from original start with `[start_sec, end_sec)` intervals; sample rates use Hz. Modules define confidence/score meaning. Future processing timestamps use timezone-aware ISO 8601; no date fields yet. Crops/resampling/skipped silence still map to original time.
 
-| 数据对象 | 提供者与使用者 | 核心字段 | 关键约定 |
+| Object | Producer/consumer | Core fields | Rules |
 | --- | --- | --- | --- |
-| **AudioRecord** | A 给 B/C | `meeting_id`、`audio_url`、`duration_sec`、`sample_rate_hz`、`channels`、`original_channels`、`is_demo` | 内部单声道与上传通道分开；AMI已冻结Array1-01单远场通道；处理状态单独使用ProcessingStatus |
-| **SpeechIntervals** | C 给 A/B | `meeting_id`、`duration_sec`、`intervals`、`model_version` | 每个区间有起止秒数；区间有序且合法；无语音时为空列表 |
-| **WordTimeline** | A 给 B | `meeting_id`、`duration_sec`、`transcript_revision`、`words`、`model_version`、`alignment_version` | 每个词有 `word_id`、`text`、起止时间、`alignment_status`；失败时间可空，不填零伪装成功 |
-| **SpeakerTimeline** | B 给 A/B | `meeting_id`、`duration_sec`、`speakers`、`intervals`、`model_version` | 区间包含 `speaker_id` 和时间；重叠说话可保留多个区间；人数由 speakers 长度得到，无语音时列表为空；聚类参数由 B 的 model.lock.json 冻结 |
-| **TranscriptResult** | B 给 A/C/前端 | `meeting_id`、`transcript_revision`、`speakers`、`segments`、模型版本信息 | 每片段有 `segment_id`、`text`、起止时间、可空 `speaker_id`、`needs_review`、`overlap`；片段 ID 在同一版本内稳定 |
-| **SummaryResult** | C 给 A/前端 | `meeting_id`、`transcript_revision`、`summary_revision`、`key_points`、`decisions`、`action_items`、`status` | 每个条目携带 `source_segment_ids`；行动项的负责人和期限可空；负责人不等于自动发现的真实姓名 |
-| **ProcessingStatus** | A 给前端 | `meeting_id`、`stage`、`status`、`error`、可选 `progress_percent` | 不提供无法测量的百分比；摘要失败可返回部分成功并保留转写 |
-| **ExportResult** | B 经 A 的存储服务给前端 | `meeting_id`、结果版本、`format`、`download_url` | 导出内容和当前版本一致；旧摘要不可静默配到新转写 |
+| **AudioRecord** | A to B/C | `meeting_id`, `audio_url`, `duration_sec`, `sample_rate_hz`, `channels`, `original_channels`, `is_demo` | Separate internal mono/upload channels; frozen AMI Array1-01 single far-field; ProcessingStatus separate |
+| **SpeechIntervals** | C to A/B | `meeting_id`, `duration_sec`, `intervals`, `model_version` | Start/end seconds; ordered valid intervals; silence empty |
+| **WordTimeline** | A to B | `meeting_id`, `duration_sec`, `transcript_revision`, `words`, `model_version`, `alignment_version` | `word_id`, `text`, times, `alignment_status`; failed times null, not fake zero |
+| **SpeakerTimeline** | B to A/B | `meeting_id`, `duration_sec`, `speakers`, `intervals`, `model_version` | `speaker_id`/times; overlapping intervals allowed; count = speakers length; silence empty; B model.lock.json freezes clustering |
+| **TranscriptResult** | B to A/C/frontend | `meeting_id`, `transcript_revision`, `speakers`, `segments`, model versions | `segment_id`, `text`, times, nullable `speaker_id`, `needs_review`, `overlap`; stable IDs within revision |
+| **SummaryResult** | C to A/frontend | `meeting_id`, `transcript_revision`, `summary_revision`, `key_points`, `decisions`, `action_items`, `status` | `source_segment_ids` per item; nullable owner/deadline; owner not automatically real name |
+| **ProcessingStatus** | A to frontend | `meeting_id`, `stage`, `status`, `error`, optional `progress_percent` | No unmeasurable percentages; summary failure may retain transcript/partial success |
+| **ExportResult** | B through A storage to frontend | `meeting_id`, revisions, `format`, `download_url` | Matches current selected revisions; never silently pair old summary/new transcript |
 
-重新生成转写时递增 `transcript_revision`，摘要必须引用对应版本。摘要引用中的回听时间由服务查询原始转写获得；LLM 返回的文字和 ID 均须验证。
+Regeneration increments `transcript_revision`; summary references corresponding revision. Query original transcript for source playback times; validate LLM text and IDs.
 
-## 7 服务和 HTTP 接口责任
+## 7 Service and HTTP ownership
 
-使用 `/api/v1` 前缀；首版严格字段、时间/版本校验和请求响应以[公共契约](API_CONTRACT.md)与导出schema为准。本表为职责摘要，不重复完整字段字典。当前health/docs/OpenAPI与第4步上传/常用查询实际实现；summary retry HTTP路由已注册（真实摘要服务待C接入），JSON/TXT export路由与转换器（`meettrace_backend/exports/`）已实现。A 负责公共服务和会议结果存储，B、C 实现自己的处理服务。后端内部优先通过服务函数共享对象，避免为了内部调用重复上传录音。
+Use `/api/v1`; strict fields/time/version/request/response follow [public contract](API_CONTRACT.md) and exported schema. This table summarizes ownership only. Health/docs/OpenAPI and step-4 upload/queries exist; summary retry is registered (C real-service integration historically pending); JSON/TXT routes/converters (`meettrace_backend/exports/`) implemented. A owns shared services/result storage; B/C own their services. Prefer internal function/object sharing over duplicate uploads.
 
-| 内部服务 | 负责人 | 调用方 | 输入与输出 |
+| Internal service | Owner | Caller | Input/output |
 | --- | --- | --- | --- |
-| AudioPreparationService | A | 流程服务 | 原录音变为标准音频、元数据和裁剪时间映射 |
-| VADService | C | A 的流程服务 | 音频变为预测语音区间，供 A 的 ASR 和 B 的说话人模块使用 |
-| ASRAlignmentService | A | 流程服务 | 音频和预测语音区间变为词级文字与时间 |
-| DiarizationService | B | 流程服务 | 音频和预测语音区间变为说话人区间与人数 |
-| TranscriptMergeService | B | 流程服务 | WordTimeline 和 SpeakerTimeline 变为 TranscriptResult |
-| SummaryService | C | 流程服务、摘要重试接口 | 当前转写变为带来源的摘要 |
-| ExportService | B | 导出接口 | 指定版本的已保存结果变为 JSON 或文本文件（`exports/`） |
+| AudioPreparationService | A | Pipeline | Original to standard audio/metadata/crop mapping |
+| VADService | C | A pipeline | Audio to predictions for A ASR/B speakers |
+| ASRAlignmentService | A | Pipeline | Audio/predictions to word text/times |
+| DiarizationService | B | Pipeline | Audio/predictions to speaker intervals/count |
+| TranscriptMergeService | B | Pipeline | WordTimeline + SpeakerTimeline to TranscriptResult |
+| SummaryService | C | Pipeline/retry | Current transcript to source-linked summary |
+| ExportService | B | Export | Saved specified revisions to JSON/text (`exports/`) |
 
-| HTTP 接口 | 负责人 | 调用方 | 行为 |
+| HTTP interface | Owner | Caller | Behavior |
 | --- | --- | --- | --- |
-| `GET /health` | A | 前端、启动检查 | 返回服务和组件就绪状态 |
-| `POST /meetings` | A | 前端 | 上传录音，创建会议 ID 并提交处理任务 |
-| `GET /meetings` | A | 前端 | 返回会议列表、状态和结果版本 |
-| `GET /meetings/{id}` | A | 前端 | 返回会议信息和阶段状态 |
-| `GET /meetings/{id}/status` | A | 前端 | 查询公共ProcessingStatus，包括尚未解码和失败的任务 |
-| `GET /meetings/{id}/audio` | A | 前端 | 返回或流式提供原录音；支持播放器定位所需的读取方式 |
-| `GET /meetings/{id}/transcript` | A，B 提供结果 | 前端 | 查询已保存的说话人转写与不确定标记 |
-| `GET /meetings/{id}/summary` | A，C 提供结果 | 前端 | 查询当前转写版本对应的摘要和来源 |
-| `POST /meetings/{id}/summary/retry` | B 实现路由与后台执行（A 的任务与存储基础），C 提供 SummaryService | 前端 | 为指定转写版本重试摘要；不重复处理已完成的语音模型。已实现，未接摘要服务时 409 |
-| `GET /meetings/{id}/export?format=...` | B（版本选择与内容转换），A 提供存储基础 | 前端 | 校验所请求的是当前版本并返回不可变下载地址。已实现 |
-| `GET /meetings/{id}/exports/{export_id}` | B | 前端 | 下载指定版本的 JSON 或文本文件。已实现 |
+| `GET /health` | A | Frontend/startup | Service/component readiness |
+| `POST /meetings` | A | Frontend | Upload/create ID/submit job |
+| `GET /meetings` | A | Frontend | List/states/revisions |
+| `GET /meetings/{id}` | A | Frontend | Info/stages |
+| `GET /meetings/{id}/status` | A | Frontend | ProcessingStatus, including undecoded/failed |
+| `GET /meetings/{id}/audio` | A | Frontend | Original/stream with seeking |
+| `GET /meetings/{id}/transcript` | A; B result | Frontend | Saved attributed transcript/uncertainty |
+| `GET /meetings/{id}/summary` | A; C result | Frontend | Current transcript's summary/sources |
+| `POST /meetings/{id}/summary/retry` | B route/background on A tasks/storage; C SummaryService | Frontend | Specified revision; no repeated completed speech models; implemented; 409 without service |
+| `GET /meetings/{id}/export?format=...` | B selection/conversion; A storage | Frontend | Current-version validation/immutable URL; implemented |
+| `GET /meetings/{id}/exports/{export_id}` | B | Frontend | Versioned JSON/text download; implemented |
 
-统一错误结构至少包含 `code`、`message` 和可选 `details`。文件格式错误、文件过大、会议不存在、结果未就绪、旧版本冲突、模型失败和摘要 API 失败分别返回可辨别的状态。HTTP状态码和DTO已在第1步[公共契约](API_CONTRACT.md)冻结；服务函数和业务处理在对应后续任务实现。
+Common errors include `code`, `message`, optional `details`. Distinguish format/size/missing/not-ready/version/model/summary-API failures. HTTP codes/DTOs frozen in step-1 [public contract](API_CONTRACT.md); service/business logic comes in subsequent tasks.
 
-## 8 评估任务与统一口径
+## 8 Evaluation responsibilities and conventions
 
-| 评估内容 | 负责人 | 比较或检验方式 | 必须记录 |
+| Evaluation | Owner | Comparison/check | Required record |
 | --- | --- | --- | --- |
-| VAD | C | 能量阈值基线与训练网络 | Precision、Recall、F1；帧长、阈值和计分单位 |
-| ASR | A | 预训练 Whisper medium 与微调版本（small 历史对照保留） | WER、文本规范化规则、测试会议、模型版本 |
-| 说话人分离 | B | 预训练编码器与微调编码器，使用相同输入和评分方法 | DER、人数准确率、聚类设置、边界容差、重叠计分规则 |
-| 词级归属 | B，A 提供对齐结果 | 检查说话人切换、短回复、重叠和对齐失败案例；评估复核标记覆盖的错误比例 | 不确定词/片段、错误类型、复核覆盖率与精确度、原录音位置 |
-| 摘要 | C，三人共同人工核查 | 判断要点、决定、行动项及其证据；条件允许时比较参考转写与预测转写生成的摘要 | 引用是否存在、是否支持结论、负责人/期限是否正确、是否遗漏 |
-| 完整应用 | A 统筹，B 执行界面流程并复核说话人结果，C 复核 VAD 与摘要 | 上传、处理、筛选、回听、重试和导出 | 成功/失败记录、分阶段耗时、总耗时、设备与录音时长 |
+| VAD | C | Energy baseline/trained network | Precision/Recall/F1; frame length/threshold/scoring unit |
+| ASR | A | Pretrained/fine-tuned medium; small history retained | WER/normalization/test meetings/version |
+| Diarization | B | Same inputs/scoring for pretrained/fine-tuned | DER/count accuracy/clustering/collar/overlap rules |
+| Word attribution | B; A alignment | Changes/short replies/overlap/alignment failures; review error coverage | Uncertain words/segments/error types/review coverage/precision/original positions |
+| Summary | C; all manual review | Points/decisions/actions/evidence; reference vs predicted transcript if possible | Citation existence/support, owner/deadline correctness, omissions |
+| Full app | A coordinates; B UI/speaker review; C VAD/summary review | Upload/process/filter/playback/retry/export | Success/failure/stage and total times/hardware/duration |
 
-模型选择、阈值和聚类参数使用验证集；最终测试前冻结。各实验共享音频通道和测试会议清单。组件评估若使用参考语音区间，应单独标为组件实验；端到端结果使用系统预测的 VAD，不把人工标注当作系统输入。
+Dev selects models/thresholds/clustering; freeze before final test. Share channels/test manifest. Reference speech intervals must be labeled component experiments. End-to-end uses predicted VAD, never manual annotations as input.
 
-## 9 跨模块联调案例
+## 9 Cross-module cases
 
-| 场景 | A 的责任 | B 的责任 | C 的责任 | 验收结果 |
+| Case | A | B | C | Acceptance |
 | --- | --- | --- | --- | --- |
-| 正常多人录音 | 解码、接入 C 的 VAD、转写、词时间和状态保存 | 分离说话人并合并转写 | 输出语音区间；摘要、显示、回听和导出 | 摘要可定位到转写与原录音 |
-| 单人或纯静音录音 | 按 VAD 结果跳过无语音处理；不生成虚构文本 | 无语音时返回空结果；单人结果可用 | VAD 正确处理静音；展示空结果或单人记录 | 静音不会生成会议决定或行动项 |
-| 长静音后开始发言 | 保留裁剪到原录音的映射 | 使用同一时间轴归属 | VAD 保留语音区间的原时间；跳转到真实发言位置 | 不因裁剪静音而提前回听 |
-| 短回复或重叠说话 | 保留时间与对齐失败信息 | 标记重叠和归属不清 | 检查 VAD 是否漏检短回复；提示回听；摘要避免强行确定负责人 | 失败可解释、可定位，不隐藏不确定性 |
-| 摘要 API 不可用 | 保留语音与转写结果，记录部分成功 | 已完成结果可查询 | 展示失败、重试入口和转写导出 | 用户仍可阅读与回听转写 |
-| LLM 返回不存在的来源 | 提供当前版本查询 | 保持片段 ID 稳定 | 拒绝错误引用或触发修复，不创建回听链接 | 页面不展示无法追溯的来源 |
-| 新转写替换旧转写 | 更新版本并使旧摘要过期 | 为新版本生成明确片段 ID | 清楚显示摘要需要更新 | 不混用旧摘要和新转写 |
-| 长文本超过上下文 | 保存完整转写 | 保留完整有序片段 | 分块并保留来源，检查汇总遗漏 | 录音尾部内容没有被静默丢弃 |
+| Multi-speaker | Decode/C VAD/text/word times/state storage | Diarize/merge | Speech intervals; summary/display/playback/export | Summary traces to text/audio |
+| Single speaker/silence | Skip no-speech by VAD; no invented text | Empty silence/usable single speaker | Silence VAD; empty/single display | No invented silence decisions/actions |
+| Speech after silence | Original/crop mapping | Same timeline | Original intervals/correct navigation | No early playback after crops |
+| Short replies/overlap | Times/alignment failures | Mark overlap/uncertainty | Missed replies/playback advice/no forced owner | Explainable/localizable; uncertainty visible |
+| Summary API down | Preserve audio/text; partial success | Saved results queryable | Failure/retry/transcript export | Readable/playable transcript |
+| Invalid LLM source | Current version lookup | Stable IDs | Reject/repair; no link | No untraceable sources |
+| New transcript | Revision/stale summary | New IDs | Show update needed | No old-summary/new-text mix |
+| Context overflow | Full transcript | Full ordered segments | Chunk/preserve sources/check omissions | No silent tail loss |
 
-2026-10-21 起，上表 C 列中的界面展示部分（空结果、跳转、回听提示、重试入口、导出和摘要过期提示）由 B 的前端负责，C 负责 VAD 与摘要服务本身的行为。
+Since 2026-10-21, C-column UI (empty/navigation/playback advice/retry/export/stale notice) belongs to B; C owns service behavior.
 
-## 10 开发顺序与建议日期
+## 10 Development order and suggested dates
 
-以下是面向 2026 年 10 月 31 日提交的建议排期，可按已完成的工作调整。先交接口和模拟样例，使三人能同时推进各自模块。
+Suggested schedule for 2026-10-31 submission, adjustable for completed work. Interfaces/mocks first allow parallel work.
 
-| 阶段 | 建议日期 | A 交付 | B 交付 | C 交付 | 阶段完成条件 |
+| Stage | Date | A | B | C | Completion |
 | --- | --- | --- | --- | --- | --- |
-| M0 数据与接口 | 10 月 12 至 13 日 | 数据划分、字段、时间约定、公共后端入口 | 说话人区间与合并转写样例、评分口径 | VAD 标签与区间样例、页面字段、摘要与导出样例 | 三人使用相同会议样例和结果格式 |
-| M1 基线与独立模块 | 10 月 14 至 18 日 | 预训练 ASR、对齐、上传查询；开始 Whisper 微调 | 预训练嵌入、聚类、词级归属；开始编码器微调 | 能量阈值基线、VAD 训练；模拟数据下完成核心页面与摘要服务 | 三人模型均有训练入口；各模块可单独运行，基线可输出转写 |
-| M2 完整流程联调 | 10 月 19 至 23 日 | 接通流程、存储和 Whisper 模型版本 | 接通说话人和转写合并服务 | 接入 VAD 模型；替换模拟数据，接通摘要、回听、导出 | 三个模型均接入，上传到摘要来源回听的流程可演示 |
-| M3 固定系统与实验 | 10 月 24 至 27 日 | 冻结 ASR、完成 WER 与耗时实验 | 冻结编码器与聚类阈值、完成 DER/人数与失败分析 | 冻结 VAD 模型与阈值、完成 F1 对比；完成摘要人工评估和界面测试 | 三人各自的模型对比、原始实验表、图表和失败案例齐全 |
-| M4 报告与提交 | 10 月 28 至 30 日 | 完成 ASR 章节，汇总报告、安装指南和提交包 | 完成说话人算法与实验章节、技术讲解、用户指南与截图 | 完成 VAD 与应用章节、视频整理 | 从干净环境按指南复现，报告与演示一致 |
-| 正式提交 | 10 月 31 日 | 核对并提交团队材料 | 核对自己的模块和个人材料 | 核对自己的模块和个人材料 | 按课程规定提交团队 ZIP、个人报告和 Peer Review |
+| M0 Data/interfaces | October 12–13 | Split/fields/time/backend | Speaker/merge fixtures/scoring | VAD labels/intervals/UI fields/summary/export fixtures | Same meeting/result format |
+| M1 Baselines/modules | October 14–18 | Pretrained ASR/alignment/upload/query; start Whisper training | Pretrained embeddings/clustering/attribution; start encoder training | Energy baseline/VAD training; mock core UI/summary | Three training entries; standalone modules; baseline transcripts |
+| M2 Integration | October 19–23 | Pipeline/storage/Whisper versions | Speakers/merge | VAD; replace mocks; summary/playback/export | Three models; upload-to-summary-source playback demo |
+| M3 Freeze/experiments | October 24–27 | ASR/WER/runtime | Encoder/clustering/DER/count/failures | VAD/threshold/F1/manual summary/UI tests | Comparisons/raw tables/plots/failures complete |
+| M4 Report/submission | October 28–30 | ASR chapter/consolidation/guide/package | Speaker/experiment chapters/technical talk/guide/screenshots | VAD/app chapters/video | Clean reproduction; report/demo agree |
+| Submission | October 31 | Check/submit team | Own module/personal checks | Own module/personal checks | Course team ZIP/individual report/Peer Review |
 
-A 优先交公共接口和模拟输出；A、B、C 分别推进 Whisper、说话人编码器和 VAD 的训练工作。算力有限时由三人排定训练时段，记录实际数据子集与训练配置。C 优先交付 VAD 基线和训练入口，再完善网页与摘要。模型效果不足时，保留训练及对比证据，通过验证结果选择最终演示版本。
+A prioritizes interfaces/mock output; A/B/C train Whisper/encoder/VAD. Schedule limited compute and record actual subsets/configs. C prioritizes VAD baseline/training before UI/summaries. If quality falls short, retain evidence and select demo version from validation.
 
-## 11 报告视频和最终交付责任
+## 11 Report, video, and final delivery
 
-| 材料 | A | B | C |
+| Material | A | B | C |
 | --- | --- | --- | --- |
-| 最终报告 | 项目背景、共享数据、预处理、ASR、对齐、后端、耗时与总稿 | 编码器、聚类、人数、词级归属、DER 实验与局限；界面与导出 | VAD 训练与 F1 实验、摘要、来源检查、人工评估与用户流程 |
-| 系统与模型 | 公共后端、Whisper 模型、配置、安装与启动说明 | 说话人模型、算法配置、推理和评分入口；前端、导出与摘要重试接口 | VAD 模型、训练与推理入口、摘要服务与操作说明 |
-| 数据材料 | 汇总来源、实际子集、共享划分、ASR 音频与转写配对、获取与准备步骤 | 补充说话人样本生成和身份标注说明 | 补充 VAD 标签生成、样本统计、摘要评估样本及记录 |
-| 演示视频 | 讲项目目标、数据、Whisper 微调、对齐和整体流程；统筹最终文件 | 讲说话人模型、归属和实验结果；演示网页回听、筛选和导出 | 讲 VAD 模型与实验、摘要与来源；整理录屏 |
-| 个人报告与 Peer Review | 独立完成自己的贡献与反思 | 独立完成自己的贡献与反思 | 独立完成自己的贡献与反思 |
+| Report | Background/data/preprocessing/ASR/alignment/backend/timing/consolidation | Encoder/clustering/count/attribution/DER/limits/UI/export | VAD/F1/summary/source/manual evaluation/user flow |
+| System/models | Backend/Whisper/config/install/startup | Speaker/config/infer/score/frontend/export/retry | VAD/train/infer/summary/instructions |
+| Data | Sources/subsets/splits/ASR pairs/acquisition/preparation | Speaker sample/identity guide | VAD labels/statistics/summary evaluation samples/records |
+| Video | Goals/data/Whisper/alignment/full flow/final file | Speaker/attribution/results/UI playback/filter/export | VAD/results/summary/sources/recording assembly |
+| Individual report/Peer Review | Own contribution/reflection independently | Own contribution/reflection independently | Own contribution/reflection independently |
 
-PRS 课程要求团队交付可运行系统、数据集材料、最终报告、代码与模型等支持文件、两次展示的幻灯片，以及一份 **10 至 15 分钟的最终展示视频**。每人另交 **1 至 2 页个人项目报告**，并完成 Peer Review；团队材料按要求汇总为一个 ZIP。不要沿用 MRP 的视频时长或提交格式。
+PRS requires runnable system, dataset material, final report, code/models/supporting files, slides for two presentations, and **10–15 minute final video**. Each submits **1–2 page individual report** and Peer Review; team materials form one ZIP. Do not reuse MRP video/submission rules.
 
-建议最终视频 A 讲 4 至 5 分钟、B 讲 3 至 5 分钟、C 讲 3 至 5 分钟，整体控制在 10 至 15 分钟。各自提供方法、真实结果与演示素材；C 负责整理录屏不等于包办三人的讲稿和实验；网页操作片段由 B 提供。
+Suggested A 4–5 minutes, B 3–5, C 3–5; total 10–15. Each provides method/real results/assets. C assembling footage does not write everyone's scripts/experiments; B provides website footage.
 
-## 12 开发前需要冻结的选项与参考材料
+## 12 Options to freeze and references
 
-| 事项 | 首版建议 | 负责人 |
+| Item | Initial recommendation | Owner |
 | --- | --- | --- |
-| 成员姓名 | A 暂定为你，B/C 姓名待填 | 三人 |
-| 模型主责 | A：Whisper medium；B：ECAPA-TDNN；C：轻量 VAD；每人交付训练、推理、评估和模型说明 | 三人分别负责自己的模型 |
-| 输入边界 | 已冻结英文WAV/FLAC/MP3/M4A、1–2通道、8–96kHz、3600秒/200MiB；内部16kHz mono；第5步真实解码实现，限制见后端README | A，B 检查界面支持 |
-| 实际数据规模 | 先选择可完成训练和测试的 AMI 子集，公开记录会议 ID、时长和标注覆盖 | A，B 核查身份和样本可用性 |
-| 对齐工具 | 选择现有工具，验证和 Whisper 文字的兼容性及时间映射 | A |
-| VAD 结构与阈值 | 选择轻量网络和音频特征；验证集确定阈值、区间后处理和最短语音长度 | C，A/B 检查下游影响 |
-| 聚类与人数 | 验证集选阈值，测试不提供真实说话人数 | B |
-| 重叠和不确定归属 | 保留提示，允许未知说话人；不承诺恢复重叠语音的独立音轨 | B |
-| 摘要模型与费用 | 冻结 API 配置、调用长度、失败重试和预算；记录模型版本 | C，A 提供配置基础 |
-| 摘要负责人和期限 | 没有明确依据时为空；引用中的 Speaker 不自动转换为真实姓名 | C |
-| 结果编辑 | 首版提供阅读、筛选和回听；人工编辑转写若要纳入，须补充版本更新与摘要重生成设计 | A，B/C 共同评估工作量 |
-| 导出 | 已实现 JSON 和文本；其他格式按剩余时间决定 | B，A 提供存储基础 |
+| Names | You provisionally A; B/C pending | All |
+| Models | A Whisper medium; B ECAPA-TDNN; C lightweight VAD; each train/infer/evaluate/document | Respective owners |
+| Input | Frozen English WAV/FLAC/MP3/M4A; 1–2 channels, 8–96kHz, 3600 seconds/200MiB; internal 16kHz mono; step-5 decoding; backend limits | A; B UI |
+| Scale | Feasible AMI subset; publish IDs/durations/annotation coverage | A; B identity/sample usability |
+| Alignment | Existing tool; Whisper text/time mapping compatibility | A |
+| VAD | Lightweight network/features; dev threshold/postprocessing/min speech | C; A/B downstream checks |
+| Clustering/count | Dev threshold; no true test count | B |
+| Overlap/uncertainty | Visible notices/unknown speakers; no promise of separate overlap tracks | B |
+| Summary model/cost | Freeze API/length/retry/budget; record version | C; A config |
+| Owner/deadline | Null without evidence; Speaker never automatically real name | C |
+| Editing | Initial read/filter/playback; editing requires revision/summary regeneration design | A; B/C scope review |
+| Export | JSON/text implemented; other formats time-dependent | B; A storage |
 
-参考材料：
+References:
 
-- [MRP 三人分工与接口对接表](https://github.com/HUERJI-code/IRS-PM-2026-08-17-AIS08FT-GRP-Group7-RoadGuard/blob/main/Miscellaneous/TEAM_WORK_ALLOCATION.md)：分工结构及 A 承担较多统筹工作的安排。
-- [MeetTrace 英文项目提案](../ProjectReport/Proposal/MeetTrace_ProjectProposal_English.docx)。
-- [MeetTrace 修订首次展示](../ProjectReport/Presentations/MeetTrace_First_Presentation_15min_v6.pptx)：项目范围、三项模型工作、系统架构与评估方案。
-- [PRS Practice Module 课程要求](requirements/PRS-Practice-Module-7.0-FT.pdf)：第 8 页提交日期，第 9 页技术要求，第 15 至 16 页团队和个人交付。
+- [MRP team responsibilities/interfaces](https://github.com/HUERJI-code/IRS-PM-2026-08-17-AIS08FT-GRP-Group7-RoadGuard/blob/main/Miscellaneous/TEAM_WORK_ALLOCATION.md): structure/A coordination.
+- [MeetTrace English proposal](../ProjectReport/Proposal/MeetTrace_ProjectProposal_English.docx).
+- [MeetTrace revised first presentation](../ProjectReport/Presentations/MeetTrace_First_Presentation_15min_v6.pptx): scope/models/architecture/evaluation.
+- [PRS Practice Module requirements](requirements/PRS-Practice-Module-7.0-FT.pdf): page 8 dates, page 9 technical requirements, pages 15–16 team/individual delivery.
 
-课程技术覆盖由三人的实际实现共同支撑：监督训练与无监督聚类对应学习场景，VAD/Whisper/说话人编码器对应机器学习与深度学习，音频处理与会议内容理解对应智能感知与意义理解。最终报告使用可运行功能、模型对比和评估证据说明覆盖情况。
+Actual implementation supports course coverage: supervised training/unsupervised clustering cover learning; VAD/Whisper/encoder cover ML/deep learning; audio/meeting understanding cover perception/meaning. Final report uses runnable features/comparisons/evidence.
 
-第1步字段对接：TranscriptResult 的 Segment 是多词片段，含 segment_id，不强制单一 word_id；词身份仅在 WordTimeline 的 word_id 中。未知/重叠/不确定归属必须 needs_review=true，uncertain/overlap 分别表明原因。AudioRecord.is_demo 明确模拟状态。后续模型输出统一使用契约规定字段。
+Step-1 handoff: TranscriptResult Segment is multiword with segment_id, not necessarily one word_id; word identity exists only in WordTimeline.word_id. Unknown/overlap/uncertain requires needs_review=true; uncertain/overlap give reasons. AudioRecord.is_demo marks mock data. Later outputs use contract fields.
 
-实际公共持久化模块为SystemCode/backend/meettrace_backend/persistence/；audio/、diarization/、transcript/、exports/及summary_retry.py已实现；alignment/summary业务子目录仍为后续规划。第4步HTTP路由位于meettrace_backend/meetings.py，上传有界解析位于uploads.py；第5步专用音频runner位于audio/，不执行模型pipeline。
+Shared persistence is SystemCode/backend/meettrace_backend/persistence/. audio/, diarization/, transcript/, exports/, summary_retry.py implemented; alignment/summary business directories planned. Step-4 routes meettrace_backend/meetings.py; bounded parser uploads.py; step-5 audio/ runner does not run model pipeline.
 
-第6步共享数据现已冻结Scenario-only开发子集（train ES2002/ES2005、dev ES2011、test ES2004，各a/b/c/d）和Array1-01单远场输入；本地真实prepare/validate通过，B/C通过[数据reader](../SystemCode/data/README.md)读取reference和原时间轴并继承meeting split。VAD参考是含lexical的transcriber segment并集，speaker参考保留重叠；真实源13个坏nonlexical事件和1个坏nonlexical-only segment明确审计/排除。模型专用裁片仍由各模型负责人后续实现，端到端输入只有音频。
+Step 6 froze Scenario-only development subset (train ES2002/ES2005, dev ES2011, test ES2004, each a/b/c/d) and Array1-01 single far-field input. Real local prepare/validate passed. B/C use [data reader](../SystemCode/data/README.md) references/original timeline and inherit meeting splits. VAD references union transcriber segments containing lexical content; speaker references retain overlap. Real sources have 13 bad nonlexical events and 1 bad nonlexical-only segment explicitly audited/excluded. Model owners later implement crops; end-to-end input only audio.
 
-第8步新增独立Whisper small预训练基线与Recognition适配，见ASR模块README；服务未注册进HTTP生命周期，真实全流程仍待后续任务。19个公共schema/config形状保持不变。
+Step 8 added standalone pretrained Whisper small baseline/Recognition adaptation; see ASR README. Not registered in HTTP lifecycle; real full flow historically pending. The 19 public schema/config shapes unchanged.
 
+## Early handoff and submission rules (opening updates govern historical status)
 
-## 早期交接记录与提交规则（历史状态以页首更新为准）
-
-A 的独立模型包、ASR/AlignmentService 与 CLI 使用见[推理说明](../SystemCode/models/inference/README.md)。B 的说话人与合并服务、前端、导出和摘要重试接口已实现（见 [B 工作总结](B_WORK_SUMMARY.md)）；C 继续按公共契约实现 VAD 与摘要服务，HTTP 生命周期及端到端 integration 尚未完成。准确度实验代码、专属测试、逐轮报告和结果保留本地；当前不写最终报告，integration 后统一汇总模型调整全过程。
+A bundle/ASR/AlignmentService/CLI: [inference guide](../SystemCode/models/inference/README.md). B speaker/merge/frontend/export/retry implemented ([B work summary](B_WORK_SUMMARY.md)); C continues VAD/summary against contract. HTTP lifecycle/end-to-end integration historically unfinished. Accuracy code/dedicated tests/per-round reports/results stay local. No final report at that stage; consolidate model-adjustment history after integration.

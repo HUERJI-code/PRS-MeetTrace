@@ -1,33 +1,40 @@
-# MeetTrace 安装与用户指南
+# MeetTrace installation and user guide
 
-模型入口分为已发布默认 CLI 与 A 本地 turn/segment 候选。候选仅能在 A 已有本地实现工作区调用，普通克隆不含该代码；Dataset 输出不会自动显示于网页。 参见[处理路线、调用前提与验证边界](../Miscellaneous/A_PROCESSING_ROUTES.md)。
+## First-run model download
 
-更新：2026-10-28。维护人：B（2026-10-27 起由 C 转来，B 同时负责网页与导出）。本指南对应当前开发版本，不代表完整系统验收完成。
+With `--model-services`, a missing local Whisper medium/alignment bundle downloads automatically. The Meetings page and a meeting waiting for models show the actual downloaded size, total size and percentage. The message explains why recordings cannot be processed yet. Download is followed by model verification and runtime loading; queued recordings start when the services are ready. A valid local bundle is reused offline.
 
-## 当前可用范围
+A `failed` message means the server needs attention: check connectivity, model assets and runtime dependencies, then restart the backend and reload the page. A `disabled` message means the backend was started without model services. The automatic download covers A's bundle; follow the speaker instructions for B's assets. After pulling this update, restart the backend to load `/api/v1/model-status`.
 
-网页已提供上传、会议列表、处理进度、按话轮显示的转写与回听、Speaker 筛选、复核标记、摘要来源跳转、摘要重试和 TXT/JSON 导出。正常上传完成音频准备后仍停在 queued/vad；普通模式的 `processing_ready=false` 表示未启用模型处理，等待不会自动生成转写。显式模拟数据可用于界面联调，必须保留 Mock 标记。
 
-2026-10-28 当前交付状态：显式 `--model-services` 已接入真实 TCN VAD、冻结 medium/v5 整段 ASR/全局 CTC 与 B speaker/词级合并；独立 `--summary-services` 已接入真实摘要和重试。新克隆在同机 Windows/Python3.12 全新 venv 中通过依赖安装、A 公开包与 B 公开预训练 snapshot 匿名下载、B 私有 Release 微调权重授权获取（需仓库权限；C随仓库）、67.84秒语音及2秒静音、导出、原音频 Range206和重启持久化查询；不等于跨平台验收。原用户后端已完成1113.845375秒 ES2011a 真实 `gpt-6-luna` / reasoning `none` 摘要，19项引用ID/版本均合法；仍有轻微语气/范围增强、一项局部证据不完整、证据宽及冗长限制，不代表全面摘要质量通过。普通启动仍仅准备音频并停 queued/vad；以上功能验收不替代系统定量评价，DER 因缺原评分器仍未验收，本地 turn/segment 候选不在本次发布范围。
+Model entry points comprise the released default CLI and A's local turn/segment candidate. The candidate can only run in A's existing local implementation workspace; ordinary clones do not contain that code. Dataset output does not automatically appear on the website. See [processing routes, prerequisites and validation limits](../Miscellaneous/A_PROCESSING_ROUTES.md).
 
-## 安装与启动
+Updated: 2026-10-28. Maintainer: B (transferred from C on 2026-10-27; B also owns the website and export). This guide describes the current development version and does not establish complete system acceptance.
 
-从仓库根目录运行。后端支持 Windows/Linux，项目基线 Python 3.11；前端使用 Node 22.12+ 和 npm（CI 使用 Node 22）。macOS 上的音频工作进程目前不受支持，不能据此平台宣称上传完整流程通过。
+## Currently available features
+
+The website provides upload, meeting lists, processing progress, turn-based transcripts and playback, speaker filters, review markers, summary source navigation, summary retry and TXT/JSON export. Ordinary uploads still stop at queued/vad after audio preparation; `processing_ready=false` in ordinary mode means model processing is disabled, and waiting will not generate a transcript. Explicit mock data can be used for interface integration checks and must retain the Mock labels.
+
+Delivery status on 2026-10-28: explicit `--model-services` connects real TCN VAD, frozen medium/v5 whole-audio ASR/global CTC and B speaker/word-level merge; separate `--summary-services` connects real summaries and retry. A fresh clone in a new Windows/Python 3.12 venv on the same machine passed dependency installation, anonymous acquisition of A's public bundle and B's public pretrained snapshot, authorized acquisition of B's private Release fine-tuned weights (repository access required; C is included in the repository), 67.84-second speech and 2-second silence, export, original-audio Range206 and persistent queries after restart. This is not cross-platform acceptance. The user's original backend completed a real `gpt-6-luna` / reasoning `none` summary of the 1113.845375-second ES2011a meeting; all 19 reference IDs/versions were legal. Minor modality/scope strengthening, one locally incomplete citation, broad evidence and verbosity remain; comprehensive summary quality has not passed. Ordinary startup still only prepares audio and stops at queued/vad. These functional checks do not replace quantitative system evaluation; DER remains unaccepted because the original scorer is unavailable. The local turn/segment candidate is outside this release.
+
+## Installation and startup
+
+Run from the repository root. The backend supports Windows/Linux, with Python 3.11 as the project baseline. The frontend uses Node 22.12+ and npm (CI uses Node 22). The audio worker currently does not support macOS; do not claim that the complete upload workflow passed on that platform.
 
 ```bash
 python -m venv .venv
 ```
 
-Linux 激活：`source .venv/bin/activate`；Windows PowerShell 激活：`.\.venv\Scripts\Activate.ps1`。随后运行：
+Activate on Linux: `source .venv/bin/activate`; Windows PowerShell: `.\.venv\Scripts\Activate.ps1`. Then run:
 
 ```bash
 python -m pip install --only-binary=av,numpy -r SystemCode/backend/requirements.txt
 python SystemCode/backend/run.py --port 8000
 ```
 
-打开 `http://127.0.0.1:8000/api/v1/health` 检查后端状态。`backend=ready` 不代表处理模型已就绪。接口说明位于 `http://127.0.0.1:8000/docs`。
+Open `http://127.0.0.1:8000/api/v1/health` to check backend status. `backend=ready` does not mean processing models are ready. API documentation is at `http://127.0.0.1:8000/docs`.
 
-另开终端，从仓库根运行：
+In another terminal, run from the repository root:
 
 ```bash
 cd SystemCode/frontend
@@ -35,13 +42,13 @@ npm ci
 npm run dev
 ```
 
-浏览器访问 `http://localhost:5173`。默认前端将 `/api` 代理到 `http://127.0.0.1:8000`；更换后端端口时，在启动前端的环境中设置 `MEETTRACE_BACKEND_URL`。
+Visit `http://localhost:5173`. By default the frontend proxies `/api` to `http://127.0.0.1:8000`; when changing the backend port, set `MEETTRACE_BACKEND_URL` in the environment used to start the frontend.
 
-数据库和音频默认保存在本地 `Dataset/runtime/`，不要提交 Git。服务使用的数据库与文件目录成对绑定，不要仅移动其中之一。配置不会自动读取 `.env`；详细路径、恢复和环境说明见[后端 README](../SystemCode/backend/README.md)。
+The database and audio default to local `Dataset/runtime/`; do not commit them to Git. The service binds its database and file directory as a pair; do not move only one. Configuration does not automatically read `.env`; see the [backend README](../SystemCode/backend/README.md) for paths, recovery and environment details.
 
-## 显式真实模型与摘要模式
+## Explicit real model and summary mode
 
-须使用包含当前实现及固定发布配置的代码版本，在已激活的独立 venv 中安装完整模型依赖：
+Use a code version containing the current implementation and pinned release configuration. Install complete model dependencies in an activated, separate venv:
 
 ```bash
 python -m pip install torch==2.10.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cu128
@@ -49,25 +56,25 @@ python -m pip install --only-binary=av,numpy -r SystemCode/backend/requirements-
 python -m pip check
 ```
 
-需要可用 CUDA:0；CI 基线为 Python 3.11，已有本机模型验证环境为 Python 3.12。A 包在显式模型启动时，若默认目录不存在，会从固定[公开 Hugging Face 仓库](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium)校验下载约4.3 GB；有效本地包离线复用。全新使用者无需执行发布者的 `export`。按 [speaker 安装说明](../SystemCode/models/speaker/README.md)取得 B 的私有 GitHub Release 微调权重（需要仓库访问权限，本次已验证授权获取）及公开 HF snapshot（可匿名下载）；C 的 `SystemCode/models/vad/candidates/tcn.npz` 已随仓库提供。所有资产通过各自 lock 校验。普通启动和 health 不下载模型。
+A usable CUDA:0 is required. The CI baseline is Python 3.11; local model validation used Python 3.12. At explicit model startup, if A's default bundle directory is absent, approximately 4.3 GB is downloaded and verified from the pinned [public Hugging Face repository](https://huggingface.co/Mizhiwu306/prs-meettrace-whisper-medium). Valid local bundles are reused offline. New users need not run the publisher's `export`. Follow the [speaker installation guide](../SystemCode/models/speaker/README.md) to obtain B's private GitHub Release fine-tuned weights (repository access required; authorized acquisition was verified) and public HF snapshot (anonymous download available). C's `SystemCode/models/vad/candidates/tcn.npz` is included in the repository. Each asset is checked against its lock. Ordinary startup and health do not download models.
 
-按[后端说明](../SystemCode/backend/README.md)配置依赖与模型路径；按[摘要说明](../SystemCode/backend/meettrace_backend/summary/README.md)仅在服务器环境配置 provider 与密钥。配置不会自动读取 `.env`，不要把密钥写入命令或仓库。显式启用真实模式：
+Configure dependencies and model paths using the [backend guide](../SystemCode/backend/README.md). Configure the provider and key only in the server environment using the [summary guide](../SystemCode/backend/meettrace_backend/summary/README.md). Configuration does not automatically read `.env`; do not put keys in commands or the repository. Explicitly enable real mode:
 
 ```bash
 python SystemCode/backend/run.py --port 8000 --model-services --summary-services
 ```
 
-仅转写可省略 `--summary-services`；已有转写的摘要重试可只启用 `--summary-services`。启用摘要后实际生成或重试可能产生费用；启动不请求 provider。以 health 分别检查转写与摘要就绪；有限本机验证不替代目标设备完整验收。下方模拟演示和既有标注截图仅用于界面说明。
+For transcription only, omit `--summary-services`. Summary retry for existing transcripts can enable only `--summary-services`. Actual summary generation or retry may incur charges; startup does not contact the provider. Check transcription and summary readiness separately in health. Limited local checks do not replace complete acceptance on the target device. The mock demo and existing annotated screenshots below illustrate the interface only.
 
-## 显式模拟演示
+## Explicit mock demo
 
-在支持的后端平台、已激活环境下，从仓库根创建模拟会议：
+On a supported backend platform with an activated environment, create a mock meeting from the repository root:
 
 ```bash
 python SystemCode/backend/run_pipeline_demo.py create --scenario success
 ```
 
-停止普通后端，再使用模拟目录启动。Linux：
+Stop the ordinary backend and start it using the demo directories. Linux:
 
 ```bash
 export MEETTRACE_DATABASE_PATH=Dataset/demo/meettrace.sqlite3
@@ -75,7 +82,7 @@ export MEETTRACE_STORAGE_PATH=Dataset/demo/meetings
 python SystemCode/backend/run.py --port 8000 --demo-services
 ```
 
-Windows PowerShell：
+Windows PowerShell:
 
 ```powershell
 $env:MEETTRACE_DATABASE_PATH='Dataset/demo/meettrace.sqlite3'
@@ -83,111 +90,111 @@ $env:MEETTRACE_STORAGE_PATH='Dataset/demo/meetings'
 python SystemCode/backend/run.py --port 8000 --demo-services
 ```
 
-`--demo-services` 显式提供模拟摘要重试。其它演示场景为 `silence`、`processing-failure`、`summary-failure`。这些场景验证状态和界面，不衡量模型准确率；普通上传也不会因此变成真实模型流程。`--database`/`--storage` 的相对路径按仓库根解析。结束演示后关闭终端，避免将演示环境变量带入普通服务。
+`--demo-services` explicitly supplies mock summary retry. Other demo scenarios are `silence`, `processing-failure` and `summary-failure`. They check states and the interface, not model accuracy; ordinary uploads do not thereby become a real model workflow. Relative `--database`/`--storage` paths resolve from the repository root. Close the terminal after the demo to avoid carrying its environment variables into the ordinary service.
 
-## 网页操作
+## Using the website
 
-> 截图说明：除上传与等待页外，截图中的会议使用 AMI dev 会议 ES2011a/ES2011b 的真实录音，语音区间与说话人来自 C 的 TCN VAD 和 B 的微调说话人模型，但**词来自 AMI 人工参考文本而非 ASR**，摘要条目为界面示例脚本生成。截图保留的是旧版界面，按钮、摘要来源和导出以本文当前操作说明为准；不代表系统识别或摘要质量；会议标题中的 `[WALKTHROUGH]` 即此标记。
+> Screenshot note: except for upload and waiting pages, the screenshots use real audio from AMI dev meetings ES2011a/ES2011b, with speech intervals and speakers from C's TCN VAD and B's fine-tuned speaker model, but **words come from AMI human reference text rather than ASR**. Summary items were generated by an interface example script. Screenshots retain an older interface; follow the current instructions here for buttons, summary sources and export. They do not demonstrate recognition or summary quality. The `[WALKTHROUGH]` meeting title marks this distinction.
 
-### 1. 上传录音
+### 1. Upload a recording
 
-在 Meetings 页的 **Upload a recording** 中拖入或点击选择英文 WAV、FLAC、MP3、M4A 文件，可填写 Title（默认用文件名），再点击 **Upload**。上限为 200 MiB、60 分钟；支持 1–2 声道、8–96 kHz。上传进度条反映浏览器实际发送的字节；发送完成不等于处理完成，音频是否合法由后端解码检查。
+Under **Upload a recording** on Meetings, drag in or click to select an English WAV, FLAC, MP3 or M4A file. Optionally enter a Title (defaults to the filename), then click **Upload**. Limits are 200 MiB and 60 minutes; 1–2 channels and 8–96 kHz are supported. Upload progress reflects bytes actually sent by the browser. Sending is not processing completion; the backend checks audio validity during decoding.
 
-顶部黄色提示 "Speech processing is not connected on this server yet" 表示当前服务器未启用或未就绪真实模型处理；普通模式的录音完成解码后会排队等待，真实处理需按前文启用模型模式并检查 health。
+The yellow banner "Speech processing is not connected on this server yet" means real model processing is disabled or not ready on this server. In ordinary mode, recordings wait in the queue after decoding. Enable model mode as described above and check health for real processing.
 
-![会议列表与上传](images/user-guide/01-meetings.png)
+![Meeting list and upload](images/user-guide/01-meetings.png)
 
-### 2. 查看处理状态
+### 2. Check processing status
 
-在 **Recent meetings** 点击记录进入会议页；刷新页面或重新打开浏览器后仍可从列表找到它。处理卡片按阶段显示（Upload → Audio preparation → Speech detection → Speech recognition → Word alignment → Speaker analysis → Transcript merge → Summary），进行中时自动更新，不显示虚构的百分比。失败的阶段显示红色并在顶部说明原因。
+Click a record in **Recent meetings** to open its page. It remains available in the list after refreshing or reopening the browser. The processing card shows stages (Upload → Audio preparation → Speech detection → Speech recognition → Word alignment → Speaker analysis → Transcript merge → Summary), updating automatically while active without invented percentages. A failed stage turns red and its reason appears at the top.
 
-普通模式停在 Speech detection（queued/vad）并显示蓝色说明；启用模型模式且依赖就绪后才会继续处理。模型准备期间或真实队列等待也可能显示 queued/vad，应结合 health 和当前任务状态判断。Recording 卡片显示时长、文件、格式与源音频参数。
+Ordinary mode stops at Speech detection (queued/vad) with a blue explanation. Processing continues only when model mode is enabled and dependencies are ready. Model preparation or a real queue wait may also show queued/vad; interpret it alongside health and the current task state. The Recording card shows duration, file, format and source audio parameters.
 
-![等待模型处理](images/user-guide/02-waiting.png)
+![Waiting for model processing](images/user-guide/02-waiting.png)
 
-### 3. 阅读转写与回听
+### 3. Read transcripts and play audio
 
-有转写后，主栏依次为摘要、播放器和转写，处理状态与录音信息移到右侧。
+Once a transcript exists, the main column shows the summary, player and transcript; processing status and recording information move to the right.
 
-![会议页概览](images/user-guide/03-meeting.png)
+![Meeting page overview](images/user-guide/03-meeting.png)
 
-- **话轮**：同一说话人的相邻连续发言按话轮分组，内部按现有标点和阅读长度显示为短句段；不新增标点、不修改原文，也不生成新的句级时间。左侧时间是话轮开始时间。Speaker 标签（Speaker 1、Speaker 2…）只在本录音内有效，不代表真实姓名；颜色在转写、播放器时间轴和摘要来源中一致。
-- **回听**：点击左侧时间从该段开头播放；点击短句段从对应原始来源片段的起点播放（键盘可用 Tab 聚焦后按 Enter 或空格）；悬停可查看来源片段的精确起止时间和复核信息。同一来源被拆成多个显示切片时，它们仍共用原始 ID 和完整时间，不能视为各句精确对齐。拖动文字选择不会触发跳转。时间不可靠的文字共用原转写中前一个可靠片段的播放起点，连续失败也不另造时间；筛选不会改变起点，原说话人行与短句分段保持不变。
-- **播放器**：滚动时固定在顶部。时间轴按说话人着色，点击或拖动可跳转；聚焦时间轴后，方向键移动 5 秒，PageUp/PageDown 移动 30 秒，Home/End 跳至首尾。
-- **跟随**：播放中当前句子以说话人颜色高亮，段落左侧显示色条；**Follow playback** 开启时自动滚动到正在播放的位置，再次点击可关闭。
+- **Turns**: adjacent continuous speech from one speaker is grouped into a turn, displayed as short passages using existing punctuation and reading length. No punctuation, source text or new sentence-level timing is added. The left-hand time is the turn start. Speaker labels (Speaker 1, Speaker 2…) apply only within this recording and are not real names; colors match across the transcript, player timeline and summary sources.
+- **Playback**: click the left-hand time to play from the passage start; click a short passage to play from its original source segment start (or Tab to focus, then Enter/Space). Hover for exact source start/end times and review information. Multiple display slices of one source retain its original ID and complete timing; they are not precise sentence alignments. Selecting text by dragging does not seek. Text with unreliable timing shares the previous reliable segment's playback start in original transcript order; consecutive failures do not create new times. Filters do not change that start, original speaker rows or passage splitting.
+- **Player**: stays at the top while scrolling. Its timeline is colored by speaker; click or drag to seek. With the timeline focused, arrow keys move 5 seconds, PageUp/PageDown move 30 seconds and Home/End jump to the beginning/end.
+- **Follow**: the current sentence is highlighted in its speaker color during playback, with a color bar beside the paragraph. **Follow playback** automatically scrolls to the playing position; click again to disable it.
 
-![按话轮显示的转写与复核标记](images/user-guide/04-transcript.png)
+![Turn-based transcript and review markers](images/user-guide/04-transcript.png)
 
-### 4. 复核标记
+### 4. Review markers
 
-系统不会隐藏不确定的结果，需要人工核实的地方有两种显示方式：整段都适用的提示显示为说话人旁的徽章；只涉及其中几句且时间可靠的提示显示为这些词下方的虚线，鼠标悬停可看原因。时间不可靠的文字不显示虚线，仍可悬停查看说话人和重叠等复核原因。
+Uncertain results remain visible. Review hints applying to a whole turn appear as badges beside the speaker; hints affecting only some reliably timed passages appear as dashed underlines beneath those words, with reasons on hover. Text with unreliable timing has no dashed underline, but hovering still exposes speaker, overlap and other review reasons.
 
-| 标记 | 含义 | 建议 |
+| Marker | Meaning | Suggested action |
 | --- | --- | --- |
-| Check speaker（琥珀色） | 说话人归属不确定，或无法判断是谁 | 回听确认是谁在说 |
-| Unknown speaker（灰色说话人） | 这段话没有可靠的说话人 | 回听确认 |
-| Uncertain | 说话人置信度偏低，但未要求复核 | 有疑问时回听 |
-| Overlap（蓝色） | 多人同时说话，文字可能只归给其中一人 | 回听，注意被遮住的另一人 |
-| No timing | 这些词没有可靠时间 | 若前文有可靠片段，从前一个可靠片段起点近似回听；悬停明确说明。开头无前置起点时不可回听 |
-| Needs review | 因其它原因需要复核（例如时间只是粗略定位） | 回听核对文字和说话人 |
+| Check speaker (amber) | Speaker attribution is uncertain or unknown | Listen to confirm who is speaking |
+| Unknown speaker (gray speaker) | This passage has no reliable speaker | Listen to confirm |
+| Uncertain | Speaker confidence is low without a review requirement | Listen if in doubt |
+| Overlap (blue) | Several people speak at once; text may be assigned to only one | Listen for the other, masked speaker |
+| No timing | These words have no reliable timing | If a preceding reliable passage exists, approximate playback starts there, as explained on hover. No playback is available at the beginning without a preceding start |
+| Needs review | Review is needed for another reason, such as approximate timing | Listen to check text and speaker |
 
-### 5. 筛选
+### 5. Filter
 
-- 点击说话人标签只看这些人的发言，可多选；**All speakers** 恢复全部。标签旁的时间是该说话人的总发言时长。
-- **Needs review** 只列出需复核或无时间的句子，旁边数字是数量；可与说话人筛选叠加。筛选后每句通常单独成段，原因直接显示为徽章。筛选不会把原本不相邻的句子拼成一段。
-- 筛选时播放器时间轴上被隐藏说话人的色块会变淡。
+- Click speaker labels to show their speech; multiple selections are allowed. **All speakers** restores all. The time beside each label is that speaker's total speech duration.
+- **Needs review** lists only passages requiring review or lacking timing, with a count; it combines with speaker filters. Filtered sentences usually appear separately with reasons directly in badges. Filtering never joins originally nonadjacent sentences.
+- Hidden speakers' blocks fade on the player timeline.
 
-![只看需复核的内容](images/user-guide/05-needs-review.png)
+![Review-only filter](images/user-guide/05-needs-review.png)
 
-### 6. 摘要与来源
+### 6. Summaries and sources
 
-摘要卡片列出 **Key points**、**Decisions**、**Action items**；负责人（Owner）和期限（Due）只在已知时显示，不会自动填写真实姓名。点击摘要正文回听其引用的原录音（也支持 Tab 后按 Enter 或空格）：系统从该条全部来源中选择可回听起点最早的片段，滚动并标记被引用的转写；无可靠时间的引用从其前一个可靠片段起点近似回听，悬停会说明；如果筛选隐藏了它，会先清除筛选。当前界面不显示逐条来源时间按钮。没有自身可靠时间或可用前置起点时正文不可点击，并提示 “No timed source available.”；录音不可用时提示 “Recording unavailable.”。来源存在不等于结论正确，重要决定仍须核对原文。
+The summary card lists **Key points**, **Decisions** and **Action items**. Owner and Due appear only when known; real names are not filled automatically. Click summary text to play its cited original audio (also Tab then Enter/Space). The system chooses the earliest playable start among that item's sources, scrolls to and marks the cited transcript. Untimed references use approximate playback from the previous reliable passage, explained on hover. Filters hiding a source are cleared first. The current interface has no individual source-time buttons. Without reliable timing or an available preceding start, text is disabled with “No timed source available.”; unavailable audio shows “Recording unavailable.” References do not prove a conclusion correct; verify important decisions against the source.
 
-摘要卡片右上角的 Mock summary（转写为 Mock transcript）表示正在查看模拟结果。
+Mock summary in the card's top-right corner (Mock transcript for transcripts) indicates simulated results.
 
-### 7. 摘要失败与重试
+### 7. Summary failure and retry
 
-摘要失败时会议状态为 Partial success，转写仍可阅读、回听和导出。点击 **Retry summary** 重新生成；转写更新后旧摘要过期，显示 **Regenerate summary**，旧引用不再显示。服务器未接入摘要服务时会提示 "Summary generation is not connected on this server yet."。
+If the summary fails, the meeting becomes Partial success; its transcript remains readable, playable and exportable. Click **Retry summary** to regenerate. After a transcript update, the old summary becomes stale, **Regenerate summary** appears and old references disappear. A server without a summary service shows "Summary generation is not connected on this server yet.".
 
-![摘要失败时转写仍可用](images/user-guide/06-summary-failed.png)
+![Transcript remains available after summary failure](images/user-guide/06-summary-failed.png)
 
-### 8. 导出
+### 8. Export
 
-在右侧 **Export** 卡片选择 **Text** 或 **JSON**，再点击 **Download**。两种格式都包含说话人标签和发言文本，以及当前可用的完整摘要（要点、决定、行动项，负责人和期限有值时保留）；不包含时间、来源引用、ID、版本或模型信息。同一已知说话人的相邻片段合并，未知说话人保留为 Unknown speaker。当前摘要完成时自动附入，无需 Include summary 开关；摘要失败、过期或未完成时提示仅导出转写，不附旧摘要。遇到版本冲突时刷新页面后重新导出；若提示旧格式不支持，应更新并重启后端。
+In the right-hand **Export** card choose **Text** or **JSON**, then **Download**. Both contain speaker labels and speech text plus the complete current available summary (key points, decisions and action items, retaining owner/due when present). They exclude times, source references, IDs, versions and model information. Adjacent segments from the same known speaker merge; unknown speakers remain Unknown speaker. A completed current summary is included automatically without an Include summary switch. If it failed, is stale or unfinished, the interface states that only the transcript is exported; old summaries are excluded. Refresh and export again after a version conflict. If the old format is unsupported, update and restart the backend.
 
-![导出卡片](images/user-guide/07-export.png)
+![Export card](images/user-guide/07-export.png)
 
-### 9. 手机与窄屏
+### 9. Mobile and narrow screens
 
-窄屏时页面变为单栏，录音信息和导出卡片排在整份转写之后；点击标题旁的 **Export** 按钮可直接跳到导出卡片。播放器同样固定在顶部。
+On narrow screens the page becomes one column, with recording information and export below the entire transcript. Click **Export** beside the title to jump to the export card. The player still stays at the top.
 
-![手机布局](images/user-guide/08-mobile.png)
+![Mobile layout](images/user-guide/08-mobile.png)
 
-系统设置为深色模式时网页自动使用深色主题；开启"减少动态效果"时关闭动画与平滑滚动。
+The website automatically follows system dark mode. Reduced-motion settings disable animation and smooth scrolling.
 
-## 常见问题
+## Common issues
 
-| 现象 | 处理 |
+| Symptom | Action |
 | --- | --- |
-| 页面无法连接后端 | 检查后端进程、health 和前端代理端口 |
-| 上传按钮不可用或选择文件后报错 | 检查格式（WAV/FLAC/MP3/M4A）、大小（≤200 MiB）；前端预检不通过不会上传 |
-| 上传后音频准备失败 | 检查时长（≤60 分钟）、声道（1–2）和文件是否损坏；保留界面显示的 request_id 供排查 |
-| 一直停在 queued/vad（Speech detection） | 普通模式不会继续推理；检查是否启用 `--model-services` 或 `MEETTRACE_MODEL_SERVICES=true`、模型准备及 health。模型模式也可能正在排队 |
-| 点击某句不能播放 | 该句标为 No timing 且前文也无可靠片段可作为回听起点；或录音无法播放（播放器显示 "The recording cannot be played."） |
-| 说话人标签看起来不对 | 标签由聚类得到，只在本录音内有效；带 Check speaker/Overlap 的地方最需要回听 |
-| 摘要重试提示服务未连接 | 按摘要说明配置 provider 与服务端密钥，并用 `--summary-services` 或 `MEETTRACE_SUMMARY_SERVICES=true` 显式启用；检查摘要 health 后重试 |
-| 显示 Mock transcript / Mock summary | 正在查看模拟结果，不作为准确率证据 |
-| 摘要与原文不符 | 核对来源、保留错误条目及版本，记录到人工评估表 |
-| 手机上找不到导出 | 点击标题旁的 Export 按钮 |
+| Page cannot connect to the backend | Check the backend process, health and frontend proxy port |
+| Upload is disabled or selecting a file produces an error | Check format (WAV/FLAC/MP3/M4A) and size (≤200 MiB); failed frontend prechecks prevent upload |
+| Audio preparation fails after upload | Check duration (≤60 minutes), channels (1–2) and file integrity; keep the displayed request_id for troubleshooting |
+| Stuck at queued/vad (Speech detection) | Ordinary mode does not run inference; check `--model-services` or `MEETTRACE_MODEL_SERVICES=true`, model preparation and health. Model mode may also be waiting in the queue |
+| Clicking a sentence does not play | It has No timing and no preceding reliable playback start, or the recording cannot play (the player shows "The recording cannot be played.") |
+| Speaker labels seem wrong | Labels come from clustering and apply only within this recording; Check speaker/Overlap passages especially need listening |
+| Summary retry says the service is disconnected | Configure the provider and server key as described in the summary guide, explicitly enable `--summary-services` or `MEETTRACE_SUMMARY_SERVICES=true`, check summary health and retry |
+| Mock transcript / Mock summary appears | You are viewing simulated results, not accuracy evidence |
+| Summary disagrees with the source | Check sources, retain the incorrect item and version and record it in the human evaluation sheet |
+| Cannot find export on mobile | Click Export beside the title |
 
-摘要密钥仅由服务端管理。配置变量、独立调用方式和预算限制见[摘要服务说明](../SystemCode/backend/meettrace_backend/summary/README.md)；VAD 权重与服务交接见[VAD 说明](../SystemCode/models/vad/README.md)；说话人模型与权重获取见[说话人模型说明](../SystemCode/models/speaker/README.md)。
+Summary keys are managed only by the server. See the [summary service guide](../SystemCode/backend/meettrace_backend/summary/README.md) for variables, standalone invocation and budgets; the [VAD guide](../SystemCode/models/vad/README.md) for weights and service handoff; and the [speaker model guide](../SystemCode/models/speaker/README.md) for speaker models and acquisition.
 
-## 验证边界
+## Validation limits
 
-2026-10-28 当前前端已通过 111 项自动测试、TypeScript 检查、Vite 构建、ESLint 和契约检查；这些自动检查不替代模型准确率、摘要语义或目标环境浏览器验收。
+On 2026-10-28 the frontend passed 111 automated tests, TypeScript checks, Vite build, ESLint and contract checks. These do not replace model accuracy, summary semantics or target-environment browser acceptance.
 
-2026-10-27 前端 lint、94 项自动测试和构建通过。B 在 Windows 上用无头 Edge 对本地走查数据做了浏览器检查（1440 px、390 px 与深色模式），覆盖上传等待、转写回听、筛选、摘要来源、摘要失败和导出；这些数据的词来自 AMI 参考文本，不等同于真实 ASR、真实摘要或 Linux 全流程验收。
+On 2026-10-27 frontend lint, 94 automated tests and build passed. B checked local walkthrough data in headless Edge on Windows (1440 px, 390 px and dark mode), covering upload waiting, transcript playback, filters, summary sources, summary failure and export. Words in those data came from AMI references; this does not establish real ASR, real summaries or full Linux workflow acceptance.
 
-2026-10-28 依赖维护后，`npm audit` 剩余 React Router 两项 moderate 公告，无 high/critical；当前为声明式 BrowserRouter、无 SSR/hydration，导航使用固定站内路径。不能把版本匹配直接等同于应用可利用，也不能宣称零风险；适用性与后续迁移边界见[前端说明](../SystemCode/frontend/README.md#依赖维护边界)。
+After dependency maintenance on 2026-10-28, `npm audit` retained two moderate React Router advisories and no high/critical findings. The app uses declarative BrowserRouter without SSR/hydration and fixed internal navigation paths. A matching version does not directly establish exploitability, nor can zero risk be claimed. See the [frontend guide](../SystemCode/frontend/README.md#dependency-maintenance-boundaries) for applicability and later migration limits.
 
-多短样本真实模型与摘要功能已验证；广泛模型评价、完整会议摘要人工质量检查、跨平台安装复现和完整录屏仍待完成，按[评估清单](../Miscellaneous/C_EVALUATION_PLAN.md)记录。
+Real model and summary functionality has been checked on multiple short samples. Broad model evaluation, full-meeting human summary quality review, cross-platform installation reproduction and complete screen recording remain unfinished; record them using the [evaluation checklist](../Miscellaneous/C_EVALUATION_PLAN.md).
