@@ -48,6 +48,12 @@ def stop_process(process, job):
         process.stdout.close()
 
 
+def _file_identity(stat):
+    # Windows volume serials and file IDs are unsigned 64-bit; SQLite INTEGER
+    # is signed. Two's complement keeps the stored identity exact and unique.
+    return tuple(value - (1 << 64) if value >= 1 << 63 else value for value in (stat.st_dev, stat.st_ino))
+
+
 def observe_gpu_lease(db, directory, queue_token):
     """Journal an exact lease belonging to our registered actual Python PID."""
     with db.transaction() as c:
@@ -67,7 +73,7 @@ def observe_gpu_lease(db, directory, queue_token):
                         or type(owner.get('token')) is not str or len(owner['token']) != 32):
                     return
                 c.execute('INSERT OR REPLACE INTO model_gpu_leases VALUES(?,?,?,?,?,?)',
-                          (queue_token, worker['pid'], worker['stamp'], owner['token'], stat.st_dev, stat.st_ino))
+                          (queue_token, worker['pid'], worker['stamp'], owner['token'], *_file_identity(stat)))
             except (OSError, ValueError):
                 return
 
@@ -102,7 +108,7 @@ def cleanup_gpu_lease(db, directory, queue_token):
                 if stat.st_size > 4096:
                     return
                 owner = json.loads(path.read_text(encoding='utf8'))
-                if ((stat.st_dev, stat.st_ino) != (row['device'], row['inode'])
+                if (_file_identity(stat) != (row['device'], row['inode'])
                         or owner.get('pid') != row['pid'] or owner.get('token') != row['lease_token']):
                     return
                 path.unlink()
